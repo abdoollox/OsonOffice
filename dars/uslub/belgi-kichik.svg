@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+<!-- Kichik o'lchamlar (16–32 px) uchun soddalashtirilgan belgi: ko'k Oson shakli ichida katta oq doska (oq doira va ingichka halqasiz — maydalanmasin) -->
+<path d="M50 0A50 50 0 0 0 0 50A50 50 0 0 0 50 100H100V50A50 50 0 0 0 50 0Z" fill="#0074D6"/>
+<g transform="translate(19 19) scale(0.2421875)" fill="#fff" color="#fff"><path fill="currentColor" d="M240 192h-8V56a16 16 0 0 0-16-16H40a16 16 0 0 0-16 16v136h-8a8 8 0 0 0 0 16h224a8 8 0 0 0 0-16m-24 0h-72v-16a8 8 0 0 1 8-8h56a8 8 0 0 1 8 8Z"/></g>
+</svg>
