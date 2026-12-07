@@ -779,7 +779,7 @@ button.plitka-k { border: 0; font: inherit; text-align: left; cursor: pointer; }
 @keyframes bos-yozuv { 0% { opacity: 0; transform: translateY(4px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
 /* Faqat shu sahifaga xos joylashuv; rang, oraliq, tugma va maydonlar — dasturning o'z uslubi (uslub/). Suratlar — dasturning o'zidan (rasm-yasash.mjs) */
-:root { --chet: max(var(--ds-space-6), calc((100vw - 1152px) / 2)); --oraliq: 128px; --katta-radius: 24px; }
+:root { --chet: max(var(--ds-space-6), calc((100% - 1152px) / 2)); --oraliq: 128px; --katta-radius: 24px; }
 body { font-size: var(--ds-font-size-md); line-height: 1.5; overflow-x: clip; }
 .ustun { padding: 0 var(--chet); gap: var(--ds-space-2); }
 .ustun nav { display: flex; gap: var(--ds-space-6); margin: 0 var(--ds-space-6) 0 auto; }
@@ -795,7 +795,7 @@ img { display: block; max-width: 100%; height: auto; }
 .izoh { color: var(--ds-color-text-muted); max-width: 34em; }
 
 /* bosh qism */
-.kirish { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--ds-space-6) var(--ds-space-12); align-items: end; }
+.kirish { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--ds-space-6) var(--ds-space-12); align-items: end; }
 .kirish p { font-size: var(--ds-font-size-lg); line-height: 1.45; color: var(--ds-color-text-muted); }
 .tanlov { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); margin-top: var(--ds-space-6); }
 
@@ -815,13 +815,13 @@ img { display: block; max-width: 100%; height: auto; }
 #blokla[aria-pressed="true"] { background: var(--ds-color-text-default); color: var(--ds-color-bg-default); }
 
 /* bo'lim boshi: sarlavha chapda, izoh o'ngda */
-.bolim-bosh { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--ds-space-4) var(--ds-space-12); align-items: end; margin-bottom: var(--ds-space-10); }
+.bolim-bosh { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--ds-space-4) var(--ds-space-12); align-items: end; margin-bottom: var(--ds-space-10); }
 .taglik { border-radius: var(--katta-radius); background: var(--ds-color-accent-soft); overflow: hidden; }
 .taglik.kompyuter { padding: var(--ds-space-12) var(--ds-space-12) 0; }
 .taglik.kompyuter img { width: 100%; border-radius: var(--ds-radius-overlay) var(--ds-radius-overlay) 0 0; }
 
 /* bitta kompyuter: surat va amallar */
-.bitta { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--ds-space-12); align-items: center; margin-top: var(--ds-space-16); }
+.bitta { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 5fr); gap: var(--ds-space-12); align-items: center; margin-top: var(--ds-space-16); }
 .bitta > img { border-radius: var(--ds-radius-overlay); }
 .bitta .izoh { margin-top: var(--ds-space-3); }
 .bitta ul { list-style: none; margin: var(--ds-space-6) 0 0; padding: 0; display: grid; gap: var(--ds-space-3); }
@@ -897,7 +897,7 @@ img { display: block; max-width: 100%; height: auto; }
 </head>
 <body>
 <header class="ustun">
-  <img class="marka" src="uslub/belgi.svg" width="24" height="24" alt=""><span class="nom">Oson Akademiya</span>
+  <img class="marka" src="uslub/belgi.svg" width="24" height="24" alt=""><span class="nom">Oson Academy</span>
   <nav aria-label="Sahifa bo'limlari"><a href="#imkoniyat">Imkoniyatlar</a><a href="#ornatish">O'rnatish</a></nav>
   <a class="tugma" href="#yuklash">Yuklab olish</a>
 </header>
@@ -983,7 +983,7 @@ img { display: block; max-width: 100%; height: auto; }
           <label for="kod">Yuklab olish kodi</label>
           <input class="maydon katta" id="kod" name="kod" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="xxxx-xxxx" aria-describedby="hol">
           <button class="tugma katta" id="yukla"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 39 MB</span></button>
-          <span class="hol" id="hol" role="status">Kodni Oson Akademiya xodimi beradi.</span>
+          <span class="hol" id="hol" role="status">Kodni Oson Academy xodimi beradi.</span>
         </form>
       </article>
       <article>
@@ -1034,8 +1034,8 @@ img { display: block; max-width: 100%; height: auto; }
   </section>
 </main>
 <footer class="tag">
-  <span>Oson Dars 2026-12-07 19:10</span><span>Oson Sinf 17</span><span>Ikkala dastur o'zi yangilanadi</span>
-  <a href="https://osonacademy.uz/">Oson Akademiya blogi</a>
+  <span>Oson Dars 2026-12-07 19:29</span><span>Oson Sinf 17</span><span>Ikkala dastur o'zi yangilanadi</span>
+  <a href="https://osonacademy.uz/">Oson Academy blogi</a>
 </footer>
 <script>
 // ---- namuna: bitta tugma — hamma ekran ----
