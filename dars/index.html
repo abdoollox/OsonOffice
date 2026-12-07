@@ -14,9 +14,9 @@
 .yuklash { max-width: 880px; padding-top: var(--ds-space-10); }
 .yuklash h1 { font-size: var(--ds-font-size-2xl); line-height: var(--ds-line-height-2xl); margin-bottom: var(--ds-space-6); }
 .yuklash .bolim { padding: var(--ds-space-6); }
-.kod-q { margin-bottom: var(--ds-space-4); }
-.kod-q label { font-weight: var(--ds-font-weight-semibold); font-size: var(--ds-font-size-md); }
-.kod-q .maydon { width: 100%; max-width: 260px; font-family: var(--ds-font-mono); font-size: var(--ds-font-size-lg); }
+.kod-q { display: flex; flex-direction: column; gap: var(--ds-space-2); }
+.kod-q label { font-weight: var(--ds-font-weight-medium); }
+.kod-q .maydon { width: 100%; font-family: var(--ds-font-mono); }
 .kod-q .maydon[aria-invalid="true"] { border-color: var(--ds-color-danger-text); }
 .hol { min-height: var(--ds-space-6); }
 .yuklash .panjara { align-items: stretch; }
@@ -35,18 +35,16 @@
 <main class="w yuklash">
   <h1>Oson Dars va Oson Sinf'ni yuklab olish</h1>
 
-  <form class="bolim kod-q" id="forma">
-    <label for="kod">Yuklab olish kodi</label>
-    <input class="maydon katta" id="kod" name="kod" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="xxxx-xxxx" aria-describedby="kodHol" autofocus>
-    <span class="hol" id="kodHol" role="status">Kodni Oson Akademiya xodimi beradi.</span>
-  </form>
-
   <div class="panjara">
     <section class="bolim">
       <h2>Oson Dars</h2>
       <p class="kimga">O'qituvchi kompyuteriga. Windows va Mac.</p>
-      <button class="tugma katta" data-nima="dars"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 39 MB</span></button>
-      <span class="hol" id="darsHol" role="status"></span>
+      <form class="kod-q" id="forma">
+        <label for="kod">Yuklab olish kodi</label>
+        <input class="maydon katta" id="kod" name="kod" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="xxxx-xxxx" aria-describedby="hol">
+        <button class="tugma katta" id="yukla"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 39 MB</span></button>
+        <span class="hol" id="hol" role="status">Kodni Oson Akademiya xodimi beradi.</span>
+      </form>
       <h3>Windows</h3>
       <ol class="qadam">
         <li>Zip ustida o'ng tugma → <b>Extract All</b> («Извлечь все»).</li>
@@ -64,8 +62,7 @@
     <section class="bolim">
       <h2>Oson Sinf</h2>
       <p class="kimga">Har bir talaba kompyuteriga. Windows.</p>
-      <button class="tugma katta" data-nima="sinf"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 55 KB</span></button>
-      <span class="hol" id="sinfHol" role="status"></span>
+      <a class="tugma katta" id="sinf" href="oson-sinf.zip" download="Oson Sinf.zip"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 56 KB</span></a>
       <h3>O'rnatish</h3>
       <ol class="qadam">
         <li>Kompyuterda Shadow Defender bo'lsa, yuklashdan oldin Shadow Mode'dan chiqing (kompyuter qayta yonadi).</li>
@@ -81,45 +78,43 @@
     <p>«Windows protected your PC» («Система Windows защитила ваш компьютер») chiqsa: <b>More info</b> («Подробнее») → <b>Run anyway</b> («Выполнить в любом случае»).</p>
     <p>Chrome faylni ushlab qolsa: yuklanganlar ro'yxatida fayl yonidagi <b>Keep</b> («Сохранить») ni bosing.</p>
   </div></details>
-  <p class="yordam">Oson Dars versiyasi: 2026-12-07 16:59. Oson Sinf versiyasi: 16. Ikkala dastur keyin o'zi yangilanadi.</p>
+  <p class="yordam">Oson Dars versiyasi: 2026-12-07 17:45. Oson Sinf versiyasi: 17. Ikkala dastur keyin o'zi yangilanadi.</p>
 </main>
 <script>
-// Fayllar shifrlangan: kod → PBKDF2 → asosiy kalit → AES-GCM (yasash.mjs). Kod hech qayerga yuborilmaydi va saqlanmaydi.
+// Oson Dars shifrlangan: kod → PBKDF2 → asosiy kalit → AES-GCM (yasash.mjs). Kod hech qayerga yuborilmaydi va saqlanmaydi. Oson Sinf — oddiy ochiq fayl.
 // Kodli havola: https://office.osonacademy.uz/dars/#xxxx-xxxx (# dan keyingisi serverga ketmaydi).
 const $ = (id) => document.getElementById(id), S = crypto.subtle;
 const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
 const toza = (s) => s.toLowerCase().replace(/[^a-z0-9]/g, '');
-const hol = (el, matn, tur = '') => { el.textContent = matn; el.className = 'hol ' + tur; };
+const IZOH = $('hol').textContent;
+const hol = (matn, tur = '') => { $('hol').textContent = matn; $('hol').className = 'hol ' + tur; };
+const kodXato = (matn) => { $('kod').setAttribute('aria-invalid', 'true'); hol(matn, 'xato'); $('kod').focus(); };
 const INTERNET = "Yuklab bo'lmadi. Internetni tekshirib, qayta bosing.";
-let ochilgan = null, oxirgiKod = ''; // { m: manifest, kalit: CryptoKey }
+let ochilgan = null; // { kod, qulf: manifestdagi qulflangan kalit, kalit: CryptoKey }
 
 async function manifest() {
   const r = await fetch('yuklash.json', { cache: 'no-store' });
   if (!r.ok) throw new Error('manifest ' + r.status);
   return r.json();
 }
+// Kodni ochadi: kalit yoki null (kod noto'g'ri). Internet xatosi — throw
+async function kodOch(kod, m) {
+  if (ochilgan && ochilgan.kod === kod && ochilgan.qulf === m.kalit) return ochilgan.kalit;
+  const asos = await S.importKey('raw', new TextEncoder().encode(kod), 'PBKDF2', false, ['deriveKey']);
+  const kek = await S.deriveKey({ name: 'PBKDF2', salt: b64(m.tuz), iterations: m.iter, hash: 'SHA-256' }, asos, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
+  let xom;
+  try { xom = await S.decrypt({ name: 'AES-GCM', iv: b64(m.iv) }, kek, b64(m.kalit)); } catch { return null; }
+  ochilgan = { kod, qulf: m.kalit, kalit: await S.importKey('raw', xom, 'AES-GCM', false, ['decrypt']) };
+  return ochilgan.kalit;
+}
 async function kodTekshir() {
-  const kod = toza($('kod').value);
-  if (ochilgan && kod === oxirgiKod) return ochilgan;
-  ochilgan = null;
-  if (kod.length < 8) { $('kod').focus(); $('kod').setAttribute('aria-invalid', 'true'); hol($('kodHol'), kod ? "Kod 8 ta belgidan iborat." : 'Avval kodni yozing.', 'xato'); return null; }
-  hol($('kodHol'), 'Tekshirilmoqda…');
-  let m;
-  try { m = await manifest(); } catch { hol($('kodHol'), INTERNET, 'xato'); return null; }
+  const kod = toza($('kod').value), ozgardi = () => band || toza($('kod').value) !== kod; // tekshirilguncha kod o'zgardi yoki yuklash boshlandi
+  hol('Tekshirilmoqda…');
   try {
-    const asos = await S.importKey('raw', new TextEncoder().encode(kod), 'PBKDF2', false, ['deriveKey']);
-    const kek = await S.deriveKey({ name: 'PBKDF2', salt: b64(m.tuz), iterations: m.iter, hash: 'SHA-256' }, asos, { name: 'AES-GCM', length: 256 }, false, ['decrypt']);
-    const xom = await S.decrypt({ name: 'AES-GCM', iv: b64(m.iv) }, kek, b64(m.kalit));
-    const kalit = await S.importKey('raw', xom, 'AES-GCM', false, ['decrypt']);
-    if (toza($('kod').value) !== kod) return null; // tekshirilguncha kod o'zgardi
-    oxirgiKod = kod; ochilgan = { m, kalit };
-    $('kod').removeAttribute('aria-invalid');
-    hol($('kodHol'), "Kod to'g'ri. Kerakli dasturni yuklab oling.", 'yaxshi');
-    return ochilgan;
-  } catch {
-    if (toza($('kod').value) === kod) { $('kod').setAttribute('aria-invalid', 'true'); hol($('kodHol'), "Kod noto'g'ri. Qayta tekshirib yozing.", 'xato'); $('kod').focus(); }
-    return null;
-  }
+    const k = await kodOch(kod, await manifest());
+    if (ozgardi()) return;
+    if (k) hol("Kod to'g'ri.", 'yaxshi'); else kodXato("Kod noto'g'ri. Qayta tekshirib yozing.");
+  } catch { if (!ozgardi()) hol(INTERNET, 'xato'); }
 }
 async function faylOl(fayl, qosh) {
   const r = await fetch(fayl);
@@ -128,42 +123,38 @@ async function faylOl(fayl, qosh) {
   for (;;) { const { done, value } = await o.read(); if (done) break; qismlar.push(value); qosh(value.length); }
   return new Uint8Array(await new Blob(qismlar).arrayBuffer());
 }
-async function yukla(nima, tugma) {
-  const h = $(nima + 'Hol'), yozuv = tugma.querySelector('span'), asl = yozuv.textContent;
-  hol(h, '');
-  if (tugma.disabled) return;
-  tugma.disabled = true; tugma.classList.add('band');
+let band = false;
+async function yukla() {
+  const kod = toza($('kod').value), tugma = $('yukla'), yozuv = tugma.querySelector('span'), asl = yozuv.textContent;
+  if (band) return;
+  if (kod.length !== 8) return kodXato(kod ? 'Kod 8 ta belgidan iborat.' : 'Avval kodni yozing.');
+  band = tugma.disabled = true; tugma.classList.add('band'); hol('Tekshirilmoqda…');
   try {
-    const o = await kodTekshir();
-    if (!o) return;
-    // sahifa uzoq ochiq turgan bo'lsa, fayl nomlari yangilangan bo'lishi mumkin
-    const m = await manifest(), f = m[nima];
-    if (m.kalit !== o.m.kalit) { ochilgan = null; hol($('kodHol'), "Kod almashtirilgan. Yangi kodni yozing.", 'xato'); $('kod').focus(); return; }
-    const jami = f.hajm + (f.node ? f.node.hajm : 0);
+    const m = await manifest(), kalit = await kodOch(kod, m), f = m.dars;
+    if (!kalit) return kodXato("Kod noto'g'ri. Qayta tekshirib yozing.");
+    $('kod').removeAttribute('aria-invalid'); hol("Kod to'g'ri.", 'yaxshi');
+    const jami = f.hajm + f.node.hajm;
     let n = 0;
     const qosh = (k) => { n += k; yozuv.textContent = `Yuklanmoqda, ${Math.min(99, Math.floor(n / jami * 100))}%`; };
     qosh(0);
-    const [shifr, node] = await Promise.all([faylOl(f.fayl, qosh), f.node ? faylOl(f.node.fayl, qosh) : null]);
-    const ochiq = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: shifr.subarray(0, 12) }, o.kalit, shifr.subarray(12)));
-    let qismlar = [ochiq];
-    if (node) { // [boshi uzunligi][node sha256][boshi][oxiri] — node.exe o'rtasiga
-      const uz = new DataView(ochiq.buffer).getUint32(0, true), s = new Uint8Array(await S.digest('SHA-256', node));
-      if (s.some((b, i) => b !== ochiq[4 + i])) throw new Error('node.exe buzilgan');
-      qismlar = [ochiq.subarray(36, 36 + uz), node, ochiq.subarray(36 + uz)];
-    }
-    const nom = nima === 'dars' ? 'Oson Dars.zip' : 'Oson Sinf.zip', a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob(qismlar, { type: 'application/zip' })); a.download = nom;
+    const [shifr, node] = await Promise.all([faylOl(f.fayl, qosh), faylOl(f.node.fayl, qosh)]);
+    // [boshi uzunligi][node sha256][boshi][oxiri] — node.exe o'rtasiga
+    const ochiq = new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: shifr.subarray(0, 12) }, kalit, shifr.subarray(12)));
+    const uz = new DataView(ochiq.buffer).getUint32(0, true), s = new Uint8Array(await S.digest('SHA-256', node));
+    if (s.some((b, i) => b !== ochiq[4 + i])) throw new Error('node.exe buzilgan');
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([ochiq.subarray(36, 36 + uz), node, ochiq.subarray(36 + uz)], { type: 'application/zip' })); a.download = 'Oson Dars.zip';
     document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
-    hol(h, `«${nom}» yuklanganlar (Downloads) papkasida.`, 'yaxshi');
-  } catch (e) { console.error(e); hol(h, INTERNET, 'xato'); }
-  finally { tugma.disabled = false; tugma.classList.remove('band'); yozuv.textContent = asl; }
+    hol('«Oson Dars.zip» yuklanganlar (Downloads) papkasida.', 'yaxshi');
+  } catch (e) { console.error(e); hol(INTERNET, 'xato'); }
+  finally { band = tugma.disabled = false; tugma.classList.remove('band'); yozuv.textContent = asl; }
 }
-for (const t of document.querySelectorAll('[data-nima]')) t.addEventListener('click', () => yukla(t.dataset.nima, t));
-$('forma').addEventListener('submit', (e) => { e.preventDefault(); kodTekshir(); });
+$('forma').addEventListener('submit', (e) => { e.preventDefault(); yukla(); });
 $('kod').addEventListener('input', () => {
+  if (band) return;
   $('kod').removeAttribute('aria-invalid');
-  if (toza($('kod').value).length === 8) kodTekshir(); else { ochilgan = null; hol($('kodHol'), 'Kodni Oson Akademiya xodimi beradi.'); }
+  if (toza($('kod').value).length === 8) kodTekshir(); else hol(IZOH);
 });
 if (location.hash.length > 1) {
   $('kod').value = decodeURIComponent(location.hash.slice(1));
