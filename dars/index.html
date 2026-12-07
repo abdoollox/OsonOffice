@@ -7,7 +7,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
-<title>Oson Dars va Oson Sinf'ni yuklab olish</title>
+<meta name="description" content="Taqdimot, ekran va viktorina har talabaning kompyuterida bir vaqtda ochiladi. Oson Dars va Oson Sinf dasturlarini yuklab oling.">
+<title>Oson Dars va Oson Sinf: butun sinf bitta kompyuterdan</title>
 <link rel="icon" href="uslub/belgi-kichik.svg" type="image/svg+xml">
 <style>
 /* Shriftlar loyihaning o'zidan beriladi (dars internetsiz o'tadi): Inter va Geist Mono — SIL OFL 1.1, uslub/shrift/. */
@@ -777,77 +778,289 @@ button.plitka-k { border: 0; font: inherit; text-align: left; cursor: pointer; }
 .bos-yozuv.t2 { background: #ff9f0a; }
 @keyframes bos-yozuv { 0% { opacity: 0; transform: translateY(4px); } 10%, 80% { opacity: 1; transform: none; } 100% { opacity: 0; } }
 
-/* Faqat shu sahifaga xos joylashuv; qolgani — dasturning o'z uslubi (uslub/ilova.css) */
-.yuklash { max-width: 880px; padding-top: var(--ds-space-10); }
-.yuklash h1 { font-size: var(--ds-font-size-2xl); line-height: var(--ds-line-height-2xl); margin-bottom: var(--ds-space-6); }
-.yuklash .bolim { padding: var(--ds-space-6); }
-.kod-q { display: flex; flex-direction: column; gap: var(--ds-space-2); }
-.kod-q label { font-weight: var(--ds-font-weight-medium); }
+/* Faqat shu sahifaga xos joylashuv; rang, oraliq, tugma va maydonlar — dasturning o'z uslubi (uslub/). Suratlar — dasturning o'zidan (rasm-yasash.mjs) */
+:root { --chet: max(var(--ds-space-6), calc((100vw - 1152px) / 2)); --oraliq: 128px; --katta-radius: 24px; }
+body { font-size: var(--ds-font-size-md); line-height: 1.5; overflow-x: clip; }
+.ustun { padding: 0 var(--chet); gap: var(--ds-space-2); }
+.ustun nav { display: flex; gap: var(--ds-space-6); margin: 0 var(--ds-space-6) 0 auto; }
+.ustun nav a { color: var(--ds-color-text-default); font-size: var(--ds-font-size-base); font-weight: var(--ds-font-weight-medium); text-decoration: none; padding: var(--ds-space-2) 0; }
+.ustun nav a:hover { color: var(--ds-color-accent-text); }
+main { padding: 0 var(--chet); }
+main > section { margin-top: var(--oraliq); scroll-margin-top: 96px; }
+main > section:first-child { margin-top: var(--ds-space-16); }
+h1 { font-size: clamp(36px, 5.2vw, 64px); line-height: 1.04; letter-spacing: -0.035em; }
+h2 { font-size: clamp(29px, 3.4vw, 44px); line-height: 1.1; letter-spacing: -0.03em; }
+h3 { font-size: var(--ds-font-size-lg); line-height: var(--ds-line-height-lg); letter-spacing: -0.015em; }
+img { display: block; max-width: 100%; height: auto; }
+.izoh { color: var(--ds-color-text-muted); max-width: 34em; }
+
+/* bosh qism */
+.kirish { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--ds-space-6) var(--ds-space-12); align-items: end; }
+.kirish p { font-size: var(--ds-font-size-lg); line-height: 1.45; color: var(--ds-color-text-muted); }
+.tanlov { display: flex; flex-wrap: wrap; gap: var(--ds-space-2); margin-top: var(--ds-space-6); }
+
+/* jonli namuna: o'qituvchi va talabalar ekrani */
+.namuna { margin-top: var(--ds-space-12); padding: var(--ds-space-8); border-radius: var(--katta-radius); background: var(--ds-color-bg-default); color: var(--ds-color-text-default); }
+.ekranlar { display: grid; grid-template-columns: minmax(0, 1.56fr) minmax(0, 1fr); gap: var(--ds-space-3) var(--ds-space-8); }
+.kimniki { font-size: var(--ds-font-size-base); font-weight: var(--ds-font-weight-medium); color: var(--ds-color-text-muted); }
+.ekran { position: relative; overflow: hidden; border-radius: var(--ds-radius-control-sm); outline: 1px solid var(--ds-color-border-default); aspect-ratio: 16 / 9; }
+.ekran.bosh-ekran { border-radius: var(--ds-radius-surface); }
+.ekran img { width: 100%; height: 100%; }
+.sinf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-3); align-content: space-between; container-type: inline-size; }
+.ekran-qulf { position: absolute; inset: 0; display: grid; place-items: center; background: #191c21; color: #fff; text-align: center; font-weight: var(--ds-font-weight-semibold); font-size: 3.6cqw; line-height: 1.25; opacity: 0; transition: opacity var(--ds-duration-slow) var(--ds-easing-standard); }
+.bloklangan .ekran-qulf { opacity: 1; }
+.pult { display: flex; align-items: center; gap: var(--ds-space-2); margin-top: var(--ds-space-6); }
+.pult .nechta { color: var(--ds-color-text-muted); font-size: var(--ds-font-size-base); margin: 0 var(--ds-space-2); }
+#blokla { margin-left: auto; }
+#blokla[aria-pressed="true"] { background: var(--ds-color-text-default); color: var(--ds-color-bg-default); }
+
+/* bo'lim boshi: sarlavha chapda, izoh o'ngda */
+.bolim-bosh { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--ds-space-4) var(--ds-space-12); align-items: end; margin-bottom: var(--ds-space-10); }
+.taglik { border-radius: var(--katta-radius); background: var(--ds-color-accent-soft); overflow: hidden; }
+.taglik.kompyuter { padding: var(--ds-space-12) var(--ds-space-12) 0; }
+.taglik.kompyuter img { width: 100%; border-radius: var(--ds-radius-overlay) var(--ds-radius-overlay) 0 0; }
+
+/* bitta kompyuter: surat va amallar */
+.bitta { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--ds-space-12); align-items: center; margin-top: var(--ds-space-16); }
+.bitta > img { border-radius: var(--ds-radius-overlay); }
+.bitta .izoh { margin-top: var(--ds-space-3); }
+.bitta ul { list-style: none; margin: var(--ds-space-6) 0 0; padding: 0; display: grid; gap: var(--ds-space-3); }
+.bitta li { display: flex; gap: var(--ds-space-3); align-items: flex-start; }
+.bitta li .ik { width: 20px; height: 20px; margin-top: var(--ds-space-0-5); color: var(--ds-color-accent-text); }
+
+/* viktorina: uch surat bir balandlikda */
+.taglik.vik { display: grid; grid-template-columns: 1.5fr 0.6fr 0.933fr; gap: var(--ds-space-6); padding: var(--ds-space-8); background: var(--ds-color-mute-soft); }
+.vik figure { margin: 0; min-width: 0; }
+.vik img { width: 100%; border-radius: var(--ds-radius-surface); }
+.vik figcaption { margin-top: var(--ds-space-3); font-size: var(--ds-font-size-base); color: var(--ds-color-text-muted); }
+
+/* qisqa javoblar */
+.yana { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--ds-space-6) var(--ds-space-12); }
+.yana dl { margin: 0; }
+.yana dl > div { padding: var(--ds-space-5) 0; border-top: 1px solid var(--ds-color-border-default); display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--ds-space-1) var(--ds-space-6); }
+.yana dl > div:first-child { border-top: 0; padding-top: var(--ds-space-2); }
+.yana dt { font-weight: var(--ds-font-weight-semibold); }
+.yana dd { margin: 0; color: var(--ds-color-text-muted); }
+
+/* yuklab olish */
+.olish { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--ds-space-4); margin-top: var(--ds-space-10); }
+.olish article { background: var(--ds-color-surface-default); border-radius: var(--katta-radius); padding: var(--ds-space-8); display: flex; flex-direction: column; }
+.olish h3 { font-size: var(--ds-font-size-2xl); line-height: var(--ds-line-height-2xl); letter-spacing: -0.025em; }
+.olish .izoh { margin: var(--ds-space-2) 0 var(--ds-space-8); }
+.olish .tugma { width: 100%; font-variant-numeric: tabular-nums; }
+.kod-q { display: flex; flex-direction: column; gap: var(--ds-space-2); margin-top: auto; }
+.kod-q label { font-size: var(--ds-font-size-base); font-weight: var(--ds-font-weight-medium); }
 .kod-q .maydon { width: 100%; font-family: var(--ds-font-mono); }
 .kod-q .maydon[aria-invalid="true"] { border-color: var(--ds-color-danger-text); }
-.hol { min-height: var(--ds-space-6); }
-.yuklash .panjara { align-items: stretch; }
-.yuklash h2 { font-size: var(--ds-font-size-lg); line-height: var(--ds-line-height-lg); }
-.kimga { color: var(--ds-color-text-muted); }
-.yuklash .tugma { width: 100%; margin-top: var(--ds-space-2); font-variant-numeric: tabular-nums; }
-.qadam { margin: 0; padding-left: var(--ds-space-5); display: flex; flex-direction: column; gap: var(--ds-space-2); }
+.hol { min-height: var(--ds-space-6); font-size: var(--ds-font-size-base); }
+
+/* o'rnatish */
+.ornatish { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-10); margin-top: var(--ds-space-10); }
+.qadam { margin: var(--ds-space-4) 0 0; padding-left: var(--ds-space-6); display: flex; flex-direction: column; gap: var(--ds-space-3); font-size: var(--ds-font-size-base); }
+.qadam li { padding-left: var(--ds-space-1); }
 .qadam li::marker { color: var(--ds-color-text-muted); font-variant-numeric: tabular-nums; }
-.yuklash h3 { font-size: var(--ds-font-size-base); margin-top: var(--ds-space-2); }
-.yuklash .yordam { font-size: var(--ds-font-size-base); margin-top: var(--ds-space-4); }
-.yuklash .yordam p + p { margin-top: var(--ds-space-2); }
+.yordam { font-size: var(--ds-font-size-base); line-height: 1.5; margin-top: var(--ds-space-10); }
+.yordam summary { color: var(--ds-color-text-default); min-height: var(--ds-size-touch-target); }
+.yordam p + p { margin-top: var(--ds-space-2); }
+
+.tag { margin-top: var(--oraliq); padding: var(--ds-space-8) var(--chet); display: flex; flex-wrap: wrap; align-items: center; gap: var(--ds-space-2) var(--ds-space-6); font-size: var(--ds-font-size-base); color: var(--ds-color-text-muted); }
+.tag a { margin-left: auto; }
+
+@media (max-width: 860px) {
+  :root { --chet: var(--ds-space-4); --oraliq: 72px; --katta-radius: 20px; }
+  .ustun nav { display: none; }
+  .ustun .tugma { margin-left: auto; }
+  main > section:first-child { margin-top: var(--ds-space-8); }
+  .kirish, .bolim-bosh, .bitta, .yana, .olish, .ornatish { grid-template-columns: minmax(0, 1fr); }
+  .kirish p { font-size: var(--ds-font-size-md); }
+  .bolim-bosh { margin-bottom: var(--ds-space-6); }
+  .namuna { margin-top: var(--ds-space-8); padding: var(--ds-space-4); }
+  .ekranlar { grid-template-columns: minmax(0, 1fr); }
+  .bosh-ekran { order: 1; } .kimniki.ikki { order: 2; margin-top: var(--ds-space-2); } .sinf { order: 3; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ds-space-2); }
+  .ekran-qulf { font-size: 2.6cqw; }
+  .pult { margin-top: var(--ds-space-4); flex-wrap: wrap; }
+  .pult .tugma { height: var(--ds-size-control-lg); } .pult .kvadrat { width: var(--ds-size-control-lg); }
+  .taglik.kompyuter { padding: var(--ds-space-4) 0 0 var(--ds-space-4); }
+  .taglik.kompyuter img { width: 720px; max-width: none; border-radius: var(--ds-radius-surface) 0 0 0; }
+  .bitta { margin-top: var(--ds-space-10); gap: var(--ds-space-6); }
+  .taglik.vik { grid-template-columns: 0.6fr 0.933fr; gap: var(--ds-space-4); padding: var(--ds-space-4); }
+  .vik figure:first-child { grid-column: 1 / -1; }
+  .yana dl > div { grid-template-columns: minmax(0, 1fr); }
+  .olish article { padding: var(--ds-space-5); }
+  .olish, .ornatish, .yordam { margin-top: var(--ds-space-6); }
+  .tag a { margin-left: 0; }
+}
+@media (max-width: 480px) {
+  .tanlov .tugma, #blokla { width: 100%; }
+}
 </style>
 </head>
 <body>
-<header class="ustun"><img class="marka" src="uslub/belgi.svg" alt=""><span class="nom">Oson Akademiya</span></header>
-<main class="w yuklash">
-  <h1>Oson Dars va Oson Sinf'ni yuklab olish</h1>
+<header class="ustun">
+  <img class="marka" src="uslub/belgi.svg" width="24" height="24" alt=""><span class="nom">Oson Akademiya</span>
+  <nav aria-label="Sahifa bo'limlari"><a href="#imkoniyat">Imkoniyatlar</a><a href="#ornatish">O'rnatish</a></nav>
+  <a class="tugma" href="#yuklash">Yuklab olish</a>
+</header>
+<main>
+  <section>
+    <div class="kirish">
+      <h1>Butun sinfni bitta kompyuterdan boshqaring</h1>
+      <div>
+        <p>Taqdimot, ekran va viktorina har talabaning kompyuterida bir vaqtda ochiladi. Proyektor kerak emas.</p>
+        <div class="tanlov">
+          <a class="tugma katta" href="#yuklash" data-kod>Oson Dars, o'qituvchiga</a>
+          <a class="tugma katta ikkinchi" href="oson-sinf.zip" download="Oson Sinf.zip" data-sinf><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg>Oson Sinf, talabaga</a>
+        </div>
+      </div>
+    </div>
 
-  <div class="panjara">
-    <section class="bolim">
-      <h2>Oson Dars</h2>
-      <p class="kimga">O'qituvchi kompyuteriga. Windows va Mac.</p>
-      <form class="kod-q" id="forma">
-        <label for="kod">Yuklab olish kodi</label>
-        <input class="maydon katta" id="kod" name="kod" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="xxxx-xxxx" aria-describedby="hol">
-        <button class="tugma katta" id="yukla"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 39 MB</span></button>
-        <span class="hol" id="hol" role="status">Kodni Oson Akademiya xodimi beradi.</span>
-      </form>
-      <h3>Windows</h3>
-      <ol class="qadam">
-        <li>Zip ustida o'ng tugma → <b>Extract All</b> («Извлечь все»).</li>
-        <li><b>Oson Dars (Windows)</b> papkasidagi <b>Oson Dars.exe</b> ni oching.</li>
-        <li>Firewall so'rasa, <b>Allow access</b> («Разрешить доступ») ni bosing.</li>
-      </ol>
-      <h3>Mac</h3>
-      <ol class="qadam">
-        <li><b>Oson Dars.app</b> ni Applications papkasiga torting va oching.</li>
-        <li>Birinchi marta ochilmasa: System Settings → Privacy & Security → <b>Open Anyway</b>.</li>
-        <li>Node.js (<a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a>) va Google Chrome o'rnatilgan bo'lsin.</li>
-      </ol>
-    </section>
+    <div class="namuna" id="sahna" data-theme="dark" role="group" aria-label="Namuna: slaydni almashtirib ko'ring">
+      <div class="ekranlar">
+        <p class="kimniki">O'qituvchi ekrani</p><p class="kimniki ikki">Talabalar ekrani</p>
+        <div class="ekran bosh-ekran"><img id="oqEkran" src="rasm/slayd-0-oqituvchi.webp" width="1280" height="720" alt="O'qituvchi ekranida «Dorixonada savdo» taqdimoti"></div>
+        <div class="sinf" id="sinfEkran"></div>
+      </div>
+      <div class="pult">
+        <button class="tugma ikkinchi kvadrat" id="oldin" aria-label="Oldingi slayd" aria-disabled="true"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+        <button class="tugma" id="keyin">Keyingi slayd<svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+        <span class="nechta raqam" id="nechta" aria-live="polite">1 / 5</span>
+        <button class="tugma ikkinchi" id="blokla" aria-pressed="false"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Talabalarni bloklash</button>
+      </div>
+    </div>
+  </section>
 
-    <section class="bolim">
-      <h2>Oson Sinf</h2>
-      <p class="kimga">Har bir talaba kompyuteriga. Windows.</p>
-      <a class="tugma katta" id="sinf" href="oson-sinf.zip" download="Oson Sinf.zip"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 56 KB</span></a>
-      <h3>O'rnatish</h3>
-      <ol class="qadam">
-        <li>Kompyuterda Shadow Defender bo'lsa, yuklashdan oldin Shadow Mode'dan chiqing (kompyuter qayta yonadi).</li>
-        <li>Zip ustida o'ng tugma → <b>Extract All</b> («Извлечь все»).</li>
-        <li><b>O'rnatish.cmd</b> ustida o'ng tugma → <b>Run as administrator</b> («Запуск от имени администратора»).</li>
-        <li>«TAYYOR» yozuvi chiqadi. Oson Sinf endi kompyuter yonganda o'zi ishga tushadi.</li>
-        <li>Shadow Mode'ni qayta yoqing.</li>
-      </ol>
-    </section>
-  </div>
+  <section id="imkoniyat">
+    <div class="bolim-bosh">
+      <h2>Hamma kompyuter ko'z oldingizda</h2>
+      <p class="izoh">Kim darsda, kim boshqa narsa bilan band, bitta oynada ko'rinadi. Talaba hech narsa bosmaydi.</p>
+    </div>
+    <div class="taglik kompyuter"><img src="rasm/kompyuterlar.webp" width="2000" height="1125" loading="lazy" alt="Oson Dars'ning «Kompyuterlar» oynasi: o'n ikkita talaba kompyuterining ekrani yonma-yon"></div>
+    <div class="bitta">
+      <img src="rasm/jonli.webp" width="1688" height="1125" loading="lazy" alt="Bitta talaba kompyuterining kattalashtirilgan ekrani, tepasida boshqarish tugmalari">
+      <div>
+        <h3>Joyingizdan turmay yordam bering</h3>
+        <p class="izoh">Kompyuter ustiga bosing, ekrani kattalashadi.</p>
+        <ul>
+          <li><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.037 4.688a.495.495 0 0 1 .651-.651l16 6.5a.5.5 0 0 1-.063.947l-6.124 1.58a2 2 0 0 0-1.438 1.435l-1.579 6.126a.5.5 0 0 1-.947.063z"/></svg>Sichqoncha va klaviaturasini o'zingiz boshqarasiz</li>
+          <li><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>Ekranini bloklaysiz</li>
+          <li><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>Kerakli saytni ochib berasiz</li>
+          <li><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M12 12v6"/><path d="m15 15-3-3-3 3"/></svg>Fayl yuborasiz, u ish stoliga tushadi</li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-  <details class="yordam"><summary><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>Windows yoki brauzer faylni to'xtatsa</summary><div>
-    <p>«Windows protected your PC» («Система Windows защитила ваш компьютер») chiqsa: <b>More info</b> («Подробнее») → <b>Run anyway</b> («Выполнить в любом случае»).</p>
-    <p>Chrome faylni ushlab qolsa: yuklanganlar ro'yxatida fayl yonidagi <b>Keep</b> («Сохранить») ni bosing.</p>
-  </div></details>
-  <p class="yordam">Oson Dars versiyasi: 2026-12-07 19:02. Oson Sinf versiyasi: 17. Ikkala dastur keyin o'zi yangilanadi.</p>
+  <section>
+    <div class="bolim-bosh">
+      <h2>Dars oxirida viktorina</h2>
+      <p class="izoh">Talabalar ismini yozib qo'shiladi. Tez va to'g'ri javob ko'proq ball beradi.</p>
+    </div>
+    <div class="taglik vik">
+      <figure><img src="rasm/viktorina-savol.webp" width="1110" height="740" loading="lazy" alt="Viktorina savoli va to'rt javob, o'qituvchi ekrani"><figcaption>O'qituvchida savol va kim javob bergani</figcaption></figure>
+      <figure><img src="rasm/viktorina-talaba.webp" width="360" height="600" loading="lazy" alt="O'sha savol talaba ekranida"><figcaption>Talabada javoblar</figcaption></figure>
+      <figure><img src="rasm/viktorina-reyting.webp" width="840" height="900" loading="lazy" alt="Savoldan keyingi reyting: ismlar va ballar"><figcaption>Har savoldan keyin reyting</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="yana">
+    <h2>Darsga kerak bo'ladigan qolgan ishlar</h2>
+    <dl>
+      <div><dt>Ekranni ulashish</dt><dd>PowerPoint, PDF yoki istalgan dastur: ekraningizda nima bo'lsa, talabalarda ham ko'rinadi.</dd></div>
+      <div><dt>Birga video ko'rish</dt><dd>Video har kompyuterda o'zi o'ynaydi. Siz to'xtatsangiz, hammada to'xtaydi.</dd></div>
+      <div><dt>Diqqat rejimi</dt><dd>Siz ko'rsatayotganda talaba boshqa oynaga o'ta olmaydi.</dd></div>
+      <div><dt>Internetsiz dars</dt><dd>Dars paytida internet shart emas. Kompyuterlar bitta tarmoqda bo'lsa yetarli.</dd></div>
+      <div><dt>Dasturni o'rnatmasdan</dt><dd>Talaba brauzerda manzilni yozsa ham taqdimot va viktorinaga qo'shiladi. Oson Sinf kompyuterni ko'rish va boshqarish uchun kerak.</dd></div>
+    </dl>
+  </section>
+
+  <section id="yuklash">
+    <h2>Yuklab olish</h2>
+    <div class="olish">
+      <article>
+        <h3>Oson Dars</h3>
+        <p class="izoh">O'qituvchi kompyuteriga. Windows va Mac.</p>
+        <form class="kod-q" id="forma">
+          <label for="kod">Yuklab olish kodi</label>
+          <input class="maydon katta" id="kod" name="kod" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="20" placeholder="xxxx-xxxx" aria-describedby="hol">
+          <button class="tugma katta" id="yukla"><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 39 MB</span></button>
+          <span class="hol" id="hol" role="status">Kodni Oson Akademiya xodimi beradi.</span>
+        </form>
+      </article>
+      <article>
+        <h3>Oson Sinf</h3>
+        <p class="izoh">Har bir talaba kompyuteriga. Windows.</p>
+        <div class="kod-q">
+          <a class="tugma katta" id="sinf" href="oson-sinf.zip" download="Oson Sinf.zip" data-sinf><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg><span>Yuklab olish, 56 KB</span></a>
+          <span class="hol">Kod kerak emas.</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section id="ornatish">
+    <h2>O'rnatish</h2>
+    <div class="ornatish">
+      <div>
+        <h3>Oson Dars, Windows</h3>
+        <ol class="qadam">
+          <li>Zip ustida o'ng tugma → <b>Extract All</b> («Извлечь все»).</li>
+          <li><b>Oson Dars (Windows)</b> papkasidagi <b>Oson Dars.exe</b> ni oching.</li>
+          <li>Firewall so'rasa, <b>Allow access</b> («Разрешить доступ») ni bosing.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Oson Dars, Mac</h3>
+        <ol class="qadam">
+          <li><b>Oson Dars.app</b> ni Applications papkasiga torting va oching.</li>
+          <li>Birinchi marta ochilmasa: System Settings → Privacy & Security → <b>Open Anyway</b>.</li>
+          <li>Node.js (<a href="https://nodejs.org/" target="_blank" rel="noopener">nodejs.org</a>) va Google Chrome o'rnatilgan bo'lsin.</li>
+        </ol>
+      </div>
+      <div>
+        <h3>Oson Sinf, Windows</h3>
+        <ol class="qadam">
+          <li>Kompyuterda Shadow Defender bo'lsa, yuklashdan oldin Shadow Mode'dan chiqing (kompyuter qayta yonadi).</li>
+          <li>Zip ustida o'ng tugma → <b>Extract All</b> («Извлечь все»).</li>
+          <li><b>O'rnatish.cmd</b> ustida o'ng tugma → <b>Run as administrator</b> («Запуск от имени администратора»).</li>
+          <li>«TAYYOR» yozuvi chiqadi. Oson Sinf endi kompyuter yonganda o'zi ishga tushadi.</li>
+          <li>Shadow Mode'ni qayta yoqing.</li>
+        </ol>
+      </div>
+    </div>
+    <details class="yordam"><summary><svg class="ik" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>Windows yoki brauzer faylni to'xtatsa</summary><div>
+      <p>«Windows protected your PC» («Система Windows защитила ваш компьютер») chiqsa: <b>More info</b> («Подробнее») → <b>Run anyway</b> («Выполнить в любом случае»).</p>
+      <p>Chrome faylni ushlab qolsa: yuklanganlar ro'yxatida fayl yonidagi <b>Keep</b> («Сохранить») ni bosing.</p>
+    </div></details>
+  </section>
 </main>
+<footer class="tag">
+  <span>Oson Dars 2026-12-07 19:10</span><span>Oson Sinf 17</span><span>Ikkala dastur o'zi yangilanadi</span>
+  <a href="https://osonacademy.uz/">Oson Akademiya blogi</a>
+</footer>
 <script>
+// ---- namuna: bitta tugma — hamma ekran ----
+(() => {
+  const $ = (id) => document.getElementById(id), JAMI = 5, yol = (i, kim) => `rasm/slayd-${i}-${kim}.webp`;
+  $('sinfEkran').innerHTML = Array.from({ length: 6 }, (_, i) => `<div class="ekran"><img src="${yol(0, 'talaba')}" width="640" height="360" alt="${i ? '' : 'Olti talaba ekranida ham shu slayd'}"><div class="ekran-qulf" aria-hidden="true">Diqqat!<br>O'qituvchiga qarang</div></div>`).join('');
+  const talaba = [...$('sinfEkran').querySelectorAll('img')], tayyor = {};
+  const ol = (i) => tayyor[i] ||= Promise.all(['oqituvchi', 'talaba'].map((k) => { const r = new Image(); r.src = yol(i, k); return r.decode().catch(() => {}); }));
+  let n = 0;
+  const ot = async (q) => {
+    const i = Math.max(0, Math.min(JAMI - 1, n + q));
+    if (i === n) return;
+    n = i;
+    $('nechta').textContent = `${n + 1} / ${JAMI}`;
+    $('oldin').ariaDisabled = n === 0; $('keyin').ariaDisabled = n === JAMI - 1; // disabled emas: klaviatura fokusi yo'qolmasin
+    await ol(i);
+    if (n !== i) return; // tez-tez bosildi
+    $('oqEkran').src = yol(i, 'oqituvchi'); for (const t of talaba) t.src = yol(i, 'talaba');
+  };
+  $('oldin').onclick = () => ot(-1); $('keyin').onclick = () => ot(1);
+  $('sahna').addEventListener('keydown', (e) => { const q = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (q) { e.preventDefault(); ot(q); } });
+  $('blokla').onclick = (e) => e.currentTarget.setAttribute('aria-pressed', $('sahna').classList.toggle('bloklangan'));
+  addEventListener('load', () => { for (let i = 1; i < JAMI; i++) ol(i); });
+})();
+
 // Oson Dars shifrlangan: kod → PBKDF2 → asosiy kalit → AES-GCM (yasash.mjs). Kod hech qayerga yuborilmaydi va saqlanmaydi. Oson Sinf — oddiy ochiq fayl.
 // Kodli havola: https://osonacademy.uz/dars/#xxxx-xxxx (# dan keyingisi serverga ketmaydi).
 const $ = (id) => document.getElementById(id), S = crypto.subtle;
@@ -921,7 +1134,7 @@ async function yukla() {
   finally { band = tugma.disabled = false; tugma.classList.remove('band'); yozuv.textContent = asl; }
 }
 // Boshqa saytdagi faylga brauzer download nomini qo'llamaydi — «Oson Sinf.zip» nomi bilan saqlash uchun avval olinadi; bo'lmasa oddiy havola ishlaydi
-$('sinf').addEventListener('click', async (e) => {
+for (const x of document.querySelectorAll('[data-sinf]')) x.addEventListener('click', async (e) => {
   const h = e.currentTarget;
   if (h.origin === location.origin) return;
   e.preventDefault();
@@ -934,10 +1147,21 @@ $('kod').addEventListener('input', () => {
   $('kod').removeAttribute('aria-invalid');
   if (toza($('kod').value).length === 8) kodTekshir(); else hol(IZOH);
 });
-if (location.hash.length > 1) {
-  $('kod').value = decodeURIComponent(location.hash.slice(1));
+// Sahifa ichidagi havolalar: <base> boshqa saytga qaragani uchun brauzerning o'ziga qoldirilmaydi
+const BOLIM = ['imkoniyat', 'ornatish', 'yuklash'], sekin = matchMedia('(prefers-reduced-motion: reduce)');
+for (const h of document.querySelectorAll('a[href^="#"]')) h.addEventListener('click', (e) => {
+  if (e.ctrlKey || e.metaKey || e.shiftKey) return;
+  e.preventDefault();
+  $(h.getAttribute('href').slice(1)).scrollIntoView({ behavior: sekin.matches ? 'auto' : 'smooth' });
+  if ('kod' in h.dataset) $('kod').focus({ preventScroll: true });
+});
+const qism = location.hash.slice(1);
+if (BOLIM.includes(qism)) $(qism).scrollIntoView();
+else if (qism) {
+  $('kod').value = decodeURIComponent(qism);
   // umumiy kompyuterda kod manzil satrida va tarixda qolmasin; manzil to'liq yoziladi, chunki sahifada <base> boshqa saytga qaraydi
   history.replaceState(null, '', location.origin + location.pathname);
+  $('yuklash').scrollIntoView();
   kodTekshir();
 }
 </script>
