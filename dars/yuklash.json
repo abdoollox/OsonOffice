@@ -1,13 +1,13 @@
 {
- "versiya": "2026-12-07 17:45",
+ "versiya": "2026-12-07 18:00",
  "iter": 1000000,
  "tuz": "+5sllNCu3FQLHT0Rh0ImNA==",
  "iv": "PN6BU6BcdU/2QwCU",
  "kalit": "aiL0UtpYZpmErNryh+YFtRizifZY1VGP0GzXH5YEAGp8oCDBsHj08l5VP6Y+OmeM",
  "dars": {
-  "fayl": "oson-dars-2ae05a453b91.bin",
-  "hajm": 3183092,
-  "zip": 38752194,
+  "fayl": "oson-dars-d1378065fe39.bin",
+  "hajm": 3183305,
+  "zip": 38752407,
   "node": {
    "fayl": "node-v24.19.0-3602f2bb.bin",
    "hajm": 35569166
