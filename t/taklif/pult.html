@@ -91,6 +91,14 @@ body.royxat #parda{opacity:1;pointer-events:auto} body.royxat #varaq{transform:n
 /* Oson Pult — tomoshabin va pult sahifalarining umumiy qismi (yasash.mjs ichiga qo'shadi). */
 var RELAY = (new URLSearchParams(location.search).get('r')) || "https://updater-api.osonacademy.uz/pult";
 
+/* bosqich: sahifa o'zi ko'rsatadi (qaysi joyda to'xtagani ekranda ko'rinsin) */
+var BOSQICH = '', bosqichKor = function () {};
+function bosqich(t) { BOSQICH = t; bosqichKor(t) }
+/* kutilmagan xato aylanib turgan ekranda qolib ketmasin */
+var xatoKor = function () {};
+addEventListener('error', function (e) { xatoKor(e.message || String(e.error)) });
+addEventListener('unhandledrejection', function (e) { var r = e.reason; xatoKor((r && (r.name + ': ' + r.message)) || String(r)) });
+
 function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0) }) }
 function kalitlar() { var h = location.hash.slice(1).split('.'); return h.length === 2 && h[0].length > 30 ? h : null }
 
@@ -101,9 +109,11 @@ async function xonaId(p) {
 
 /* taqdimot.bin = iv(12) + AES-GCM(gzip(html)) */
 async function ochish(k) {
+  bosqich('Taqdimot yuklab olinmoqda…');
   var r = await fetch('taqdimot.bin', { cache: 'no-cache' });
   if (!r.ok) throw new Error('fayl');
   var b = new Uint8Array(await r.arrayBuffer());
+  bosqich('Taqdimot shifrdan ochilmoqda…');
   var key = await crypto.subtle.importKey('raw', b64u(k), 'AES-GCM', false, ['decrypt']);
   var gz;
   try { gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)) }
@@ -113,17 +123,26 @@ async function ochish(k) {
 }
 
 /* taqdimotni iframe'ga joylaydi; Deck tayyor bo'lganda oynani qaytaradi */
+/* srcdoc — sahifa bilan bir manbada (blob: havolani iPhone Safari begona deb hisoblashi mumkin) */
 function joyla(fr, html, css) {
-  return new Promise(function (ok) {
-    fr.onload = function () {
+  bosqich('Slaydlar chizilmoqda…');
+  return new Promise(function (ok, yoq) {
+    var tayyor = false;
+    function tek() {
+      if (tayyor) return;
       var w = fr.contentWindow;
+      try { if (!w.Deck) return } catch (e) { tayyor = true; return yoq(e) }
+      tayyor = true;
       try {
         var st = w.document.createElement('style'); st.textContent = css || ''; w.document.head.appendChild(st);
         w.history.replaceState = function () {};
       } catch (e) {}
       ok(w);
-    };
-    fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    }
+    fr.onload = tek;
+    var t = setInterval(function () { if (tayyor) clearInterval(t); else tek() }, 250);
+    html = html.replace(/<head>/i, '<head><base target="_blank">');
+    fr.srcdoc = html;
   });
 }
 
@@ -155,6 +174,10 @@ var $ = function (id) { return document.getElementById(id) };
 var W, D, P, X, slaydlar = [], yuborilgan = '', kutilmoqda = null, birinchi = true, ruxsat = false, aloqaBor = false, soni = 0;
 
 function xato(s, m) { $('kart').innerHTML = '<h1></h1><p></p>'; $('kart').querySelector('h1').textContent = s; $('kart').querySelector('p').textContent = m }
+var ochildi = false;
+bosqichKor = function (t) { var p = $('kart').querySelector('p'); if (p && !ochildi) p.textContent = t };
+xatoKor = function (m) { if (!ochildi) xato('Pult ochilmadi', (BOSQICH ? BOSQICH.replace('…', '') + ' paytida xato: ' : '') + m + '. Sahifani yangilang, takrorlansa — shu ekranni suratga olib yuboring.') };
+setTimeout(function () { if (!ochildi) xato('Pult hali ochilmadi', 'To‘xtagan joyi: ' + (BOSQICH || 'boshlanish') + ' Internetni tekshirib, sahifani yangilang. Takrorlansa — shu ekranni suratga olib yuboring.') }, 30000);
 
 function chip() {
   var c = $('chip'), t;
@@ -220,6 +243,7 @@ document.addEventListener('visibilitychange', function () { if (document.visibil
     if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); amal(D.prev) }
   });
   chiz();
+  ochildi = true;
   $('oyna').classList.add('yopiq');
   setTimeout(function () { if (!ruxsat) { ruxsat = true; birinchi = false; yubor() } }, 4000);
   /* taqdimot o'zi qadam ochsa ham (savol slaydi) — tomoshabinlarga yetkaziladi */

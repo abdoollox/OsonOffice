@@ -58,6 +58,14 @@ button:focus-visible{outline:3px solid var(--on-dark);outline-offset:3px}
 /* Oson Pult — tomoshabin va pult sahifalarining umumiy qismi (yasash.mjs ichiga qo'shadi). */
 var RELAY = (new URLSearchParams(location.search).get('r')) || "https://updater-api.osonacademy.uz/pult";
 
+/* bosqich: sahifa o'zi ko'rsatadi (qaysi joyda to'xtagani ekranda ko'rinsin) */
+var BOSQICH = '', bosqichKor = function () {};
+function bosqich(t) { BOSQICH = t; bosqichKor(t) }
+/* kutilmagan xato aylanib turgan ekranda qolib ketmasin */
+var xatoKor = function () {};
+addEventListener('error', function (e) { xatoKor(e.message || String(e.error)) });
+addEventListener('unhandledrejection', function (e) { var r = e.reason; xatoKor((r && (r.name + ': ' + r.message)) || String(r)) });
+
 function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0) }) }
 function kalitlar() { var h = location.hash.slice(1).split('.'); return h.length === 2 && h[0].length > 30 ? h : null }
 
@@ -68,9 +76,11 @@ async function xonaId(p) {
 
 /* taqdimot.bin = iv(12) + AES-GCM(gzip(html)) */
 async function ochish(k) {
+  bosqich('Taqdimot yuklab olinmoqda…');
   var r = await fetch('taqdimot.bin', { cache: 'no-cache' });
   if (!r.ok) throw new Error('fayl');
   var b = new Uint8Array(await r.arrayBuffer());
+  bosqich('Taqdimot shifrdan ochilmoqda…');
   var key = await crypto.subtle.importKey('raw', b64u(k), 'AES-GCM', false, ['decrypt']);
   var gz;
   try { gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)) }
@@ -80,17 +90,26 @@ async function ochish(k) {
 }
 
 /* taqdimotni iframe'ga joylaydi; Deck tayyor bo'lganda oynani qaytaradi */
+/* srcdoc — sahifa bilan bir manbada (blob: havolani iPhone Safari begona deb hisoblashi mumkin) */
 function joyla(fr, html, css) {
-  return new Promise(function (ok) {
-    fr.onload = function () {
+  bosqich('Slaydlar chizilmoqda…');
+  return new Promise(function (ok, yoq) {
+    var tayyor = false;
+    function tek() {
+      if (tayyor) return;
       var w = fr.contentWindow;
+      try { if (!w.Deck) return } catch (e) { tayyor = true; return yoq(e) }
+      tayyor = true;
       try {
         var st = w.document.createElement('style'); st.textContent = css || ''; w.document.head.appendChild(st);
         w.history.replaceState = function () {};
       } catch (e) {}
       ok(w);
-    };
-    fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+    }
+    fr.onload = tek;
+    var t = setInterval(function () { if (tayyor) clearInterval(t); else tek() }, 250);
+    html = html.replace(/<head>/i, '<head><base target="_blank">');
+    fr.srcdoc = html;
   });
 }
 
@@ -120,6 +139,10 @@ addEventListener("hashchange", function () { location.reload() });
 
 var fr = document.getElementById('fr'), oyna = document.getElementById('oyna'), kart = document.getElementById('kart'), holatEl = document.getElementById('holat');
 var W = null, oxirgi = null, holatT;
+var ochildi = false;
+bosqichKor = function (t) { var p = kart.querySelector('p'); if (p && !ochildi) p.textContent = t };
+xatoKor = function (m) { if (!ochildi) xato('Taqdimot ochilmadi', (BOSQICH ? BOSQICH.replace('…', '') + ' paytida xato: ' : '') + m + '. Sahifani yangilang yoki Chrome brauzerida oching.') };
+setTimeout(function () { if (!ochildi) xato('Taqdimot hali ochilmadi', 'To‘xtagan joyi: ' + (BOSQICH || 'boshlanish') + ' Internetni tekshirib, sahifani yangilang.') }, 30000);
 
 function xato(sarlavha, matn) {
   kart.innerHTML = '<h1></h1><p></p>';
@@ -149,6 +172,7 @@ function toliqEkran() {
       : xato('Taqdimot yuklanmadi', 'Internet aloqasini tekshirib, sahifani yangilang.');
   }
   W = await joyla(fr, html, '#hud,#toast{display:none!important}');
+  ochildi = true;
   document.body.classList.add('tayyor');
   if (oxirgi) moslash(W, oxirgi);
   kart.innerHTML = '<h1></h1><p>Slaydlarni taqdimotchi telefonidan boshqaradi, ular shu ekranda o‘zi almashadi.</p>' +
