@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>O'qitish tizimi taklifi · Oson Academy</title>
+<style>
+:root{
+  --blue:#1A6DE0; --blue-2:#1B57B8; --green:#17A05E; --red:#DF5548;
+  --bg:#EEF4FB; --card:#FFFFFF; --ink:#0E1B2E; --ink-2:#3E5270; --stage:#0E1B2E;
+  --on-dark:#FFFFFF; --on-dark-2:rgba(255,255,255,.72); --on-dark-fill:rgba(255,255,255,.10);
+  --f:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--stage);font-family:var(--f);color:var(--on-dark);overflow:hidden}
+iframe{position:fixed;inset:0;width:100%;height:100%;border:0;display:block;opacity:0;transition:opacity .3s}
+body.tayyor iframe{opacity:1}
+/* tomoshabin o'zi varaqlay olmasin: taqdimot ustida shaffof qatlam */
+#qopqoq{position:fixed;inset:0;z-index:2}
+body.jim #qopqoq{cursor:none}
+
+#oyna{position:fixed;inset:0;z-index:5;display:grid;place-items:center;padding:32px;background:var(--stage);transition:opacity .3s}
+body.tayyor #oyna{background:rgba(14,27,46,.78);backdrop-filter:blur(6px)}
+#oyna.yopiq{opacity:0;pointer-events:none}
+.kart{max-width:30rem;text-align:center}
+.kart h1{font-size:28px;line-height:1.2;letter-spacing:-.02em;margin:0 0 8px;text-wrap:balance}
+.kart p{font-size:16px;line-height:1.5;color:var(--on-dark-2);margin:0;text-wrap:pretty}
+.tugmalar{display:flex;flex-direction:column;gap:12px;margin-top:28px}
+button{font:inherit;cursor:pointer;border:0}
+.asosiy{height:56px;border-radius:28px;background:var(--blue);color:var(--on-dark);font-size:17px;font-weight:600;padding:0 28px}
+.asosiy:hover{background:var(--blue-2)}
+.ikkinchi{height:44px;border-radius:22px;background:var(--on-dark-fill);color:var(--on-dark);font-size:15px;font-weight:500;padding:0 22px}
+button:focus-visible{outline:3px solid var(--on-dark);outline-offset:3px}
+.aylana{width:36px;height:36px;margin:0 auto 20px;border-radius:50%;border:3px solid var(--on-dark-fill);border-top-color:var(--on-dark);animation:ayl 0.9s linear infinite}
+@keyframes ayl{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.aylana{animation-duration:3s}}
+
+#holat{position:fixed;left:16px;bottom:16px;z-index:4;display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:16px;
+  background:rgba(14,27,46,.82);color:var(--on-dark);font-size:13px;font-weight:500;transition:opacity .3s;opacity:0;pointer-events:none}
+#holat.kor{opacity:1}
+#holat i{width:8px;height:8px;border-radius:50%;background:var(--green)}
+#holat.uzildi i{background:var(--red)}
+</style>
+</head>
+<body>
+<iframe id="fr" title="O'qitish tizimi taklifi" tabindex="-1"></iframe>
+<div id="qopqoq"></div>
+<div id="holat" role="status" aria-live="polite"><i></i><span>Jonli</span></div>
+<div id="oyna">
+  <div class="kart" id="kart">
+    <div class="aylana" aria-hidden="true"></div>
+    <h1>O'qitish tizimi taklifi</h1>
+    <p>Taqdimot ochilmoqda…</p>
+  </div>
+</div>
+<script>
+/* Oson Pult — tomoshabin va pult sahifalarining umumiy qismi (yasash.mjs ichiga qo'shadi). */
+var RELAY = (new URLSearchParams(location.search).get('r')) || "https://updater-api.osonacademy.uz/pult";
+
+function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0) }) }
+function kalitlar() { var h = location.hash.slice(1).split('.'); return h.length === 2 && h[0].length > 30 ? h : null }
+
+async function xonaId(p) {
+  var d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p)));
+  return btoa(String.fromCharCode.apply(null, d)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 22);
+}
+
+/* taqdimot.bin = iv(12) + AES-GCM(gzip(html)) */
+async function ochish(k) {
+  var r = await fetch('taqdimot.bin', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('fayl');
+  var b = new Uint8Array(await r.arrayBuffer());
+  var key = await crypto.subtle.importKey('raw', b64u(k), 'AES-GCM', false, ['decrypt']);
+  var gz;
+  try { gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)) }
+  catch (e) { throw new Error('kalit') }
+  var oqim = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(oqim).text();
+}
+
+/* taqdimotni iframe'ga joylaydi; Deck tayyor bo'lganda oynani qaytaradi */
+function joyla(fr, html, css) {
+  return new Promise(function (ok) {
+    fr.onload = function () {
+      var w = fr.contentWindow;
+      try {
+        var st = w.document.createElement('style'); st.textContent = css || ''; w.document.head.appendChild(st);
+        w.history.replaceState = function () {};
+      } catch (e) {}
+      ok(w);
+    };
+    fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  });
+}
+
+/* tomoshabinni berilgan holatga keltiradi: qo'shni qadam bo'lsa — animatsiya bilan */
+function moslash(w, h) {
+  var D = w.Deck; if (!D || !h) return;
+  var s = D.state();
+  if (s.i === h.i && s.k === h.k) return;
+  if (s.i === h.i && h.k === s.k + 1) return D.next();
+  if (s.i === h.i && h.k === s.k - 1) return D.prev();
+  if (h.i === s.i + 1 && h.k === -1 && s.k === s.steps - 1) return D.next();
+  D.go(h.i, h.k);
+}
+
+/* signal oqimiga ulanish: holat(h, n) har xabarda, aloqa(true|false) ulanish o'zgarganda */
+function ulan(x, pult, holat, aloqa) {
+  var es = new EventSource(RELAY + '/oqi?x=' + encodeURIComponent(x) + (pult ? '&pult=1' : ''));
+  es.onopen = function () { aloqa(true) };
+  es.onerror = function () { aloqa(false) };
+  es.onmessage = function (e) { try { var d = JSON.parse(e.data); holat(d.h, d.n) } catch (er) {} };
+  return es;
+}
+
+/* havola shu yorliqda almashtirilsa — sahifa yangi kalit bilan qayta ochiladi */
+addEventListener("hashchange", function () { location.reload() });
+
+
+var fr = document.getElementById('fr'), oyna = document.getElementById('oyna'), kart = document.getElementById('kart'), holatEl = document.getElementById('holat');
+var W = null, oxirgi = null, holatT;
+
+function xato(sarlavha, matn) {
+  kart.innerHTML = '<h1></h1><p></p>';
+  kart.querySelector('h1').textContent = sarlavha; kart.querySelector('p').textContent = matn;
+}
+function holat(t, uzildi, doim) {
+  holatEl.querySelector('span').textContent = t; holatEl.classList.toggle('uzildi', !!uzildi); holatEl.classList.add('kor');
+  clearTimeout(holatT); if (!doim) holatT = setTimeout(function () { holatEl.classList.remove('kor') }, 3000);
+}
+function toliqEkran() {
+  var d = document, el = d.documentElement;
+  try {
+    if (d.fullscreenElement || d.webkitFullscreenElement) (d.exitFullscreen || d.webkitExitFullscreen).call(d);
+    else (el.requestFullscreen || el.webkitRequestFullscreen).call(el);
+  } catch (e) {}
+}
+
+(async function () {
+  var k = kalitlar();
+  if (!k) return xato('Havola to‘liq emas', 'Taqdimotchidan havolani qayta so‘rang va uni to‘liq nusxalab oching.');
+  if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return xato('Brauzer eski', 'Taqdimotni Chrome yoki Edge brauzerining yangi versiyasida oching.');
+  var html;
+  try { html = await ochish(k[0]) }
+  catch (e) {
+    return e.message === 'kalit'
+      ? xato('Havola eskirgan', 'Bu havola bilan taqdimot ochilmadi. Taqdimotchidan yangi havola so‘rang.')
+      : xato('Taqdimot yuklanmadi', 'Internet aloqasini tekshirib, sahifani yangilang.');
+  }
+  W = await joyla(fr, html, '#hud,#toast{display:none!important}');
+  document.body.classList.add('tayyor');
+  if (oxirgi) moslash(W, oxirgi);
+  kart.innerHTML = '<h1></h1><p>Slaydlarni taqdimotchi telefonidan boshqaradi, ular shu ekranda o‘zi almashadi.</p>' +
+    '<div class="tugmalar"><button class="asosiy" id="b-toliq">To‘liq ekranda ko‘rish</button><button class="ikkinchi" id="b-oyna">Oynada ko‘rish</button></div>';
+  kart.querySelector('h1').textContent = document.title.split(' · ')[0];
+  document.getElementById('b-toliq').onclick = function () { toliqEkran(); oyna.classList.add('yopiq') };
+  document.getElementById('b-oyna').onclick = function () { oyna.classList.add('yopiq') };
+  document.getElementById('b-toliq').focus();
+  ulan(k[1], false, function (h) { oxirgi = h; if (W) moslash(W, h) }, function (bor) {
+    if (bor) holat('Jonli: taqdimotchiga ulandi'); else holat('Aloqa uzildi, qayta ulanmoqda…', true, true);
+  });
+})();
+
+/* F yoki ikki marta bosish — to'liq ekran; sichqoncha 2 s qimirlamasa yashirinadi */
+document.addEventListener('keydown', function (e) { if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toliqEkran() } });
+document.getElementById('qopqoq').addEventListener('dblclick', toliqEkran);
+var jimT; document.addEventListener('mousemove', function () { document.body.classList.remove('jim'); clearTimeout(jimT); jimT = setTimeout(function () { document.body.classList.add('jim') }, 2000) });
+</script>
+</body>
+</html>

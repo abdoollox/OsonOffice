@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#EEF4FB">
+<title>Pult · O'qitish tizimi taklifi</title>
+<style>
+:root{
+  --blue:#1A6DE0; --blue-2:#1B57B8; --blue-50:#EAF2FE; --green:#17A05E; --green-50:#E7F7EF; --red:#DF5548; --red-50:#FDF1EF;
+  --bg:#EEF4FB; --card:#FFFFFF; --ink:#0E1B2E; --ink-2:#3E5270; --sunken:#E2EAF5; --shade:rgba(14,27,46,.48);
+  --on-accent:#FFFFFF;
+  --f:"Inter","Segoe UI",system-ui,-apple-system,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button{touch-action:manipulation}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--f)}
+body{display:flex;flex-direction:column;height:100dvh;padding:calc(env(safe-area-inset-top) + 12px) 16px calc(env(safe-area-inset-bottom) + 16px);
+  user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;cursor:pointer;background:none}
+button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+
+.bosh{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:40px}
+.bosh b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chip{display:flex;align-items:center;gap:8px;height:32px;padding:0 12px;border-radius:16px;background:var(--sunken);font-size:13px;font-weight:600;white-space:nowrap;color:var(--ink-2)}
+.chip i{width:8px;height:8px;border-radius:50%;background:var(--ink-2)}
+.chip.bor{background:var(--green-50);color:var(--green)} .chip.bor i{background:var(--green)}
+.chip.yoq{background:var(--red-50);color:var(--red)} .chip.yoq i{background:var(--red)}
+
+.ekran{position:relative;margin-top:12px;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:var(--card)}
+.ekran iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+
+.joy{margin-top:16px;display:flex;align-items:baseline;gap:12px}
+.raqam{font-size:40px;font-weight:700;letter-spacing:-.045em;font-variant-numeric:tabular-nums;line-height:1}
+.raqam small{font-size:20px;color:var(--ink-2);font-weight:600;letter-spacing:-.02em}
+.nom{font-size:17px;font-weight:600;line-height:1.3;margin-top:8px;text-wrap:balance}
+.qadam{font-size:14px;color:var(--ink-2);margin-top:4px}
+
+.bo{flex:1}
+.xabar{font-size:14px;color:var(--red);text-align:center;min-height:20px;margin-bottom:8px}
+.pastki{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+.orqaga,.oldinga{height:112px;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:0 12px;text-align:center;
+  transition:transform .12s, background .12s}
+.orqaga{background:var(--card);color:var(--ink)}
+.oldinga{background:var(--blue);color:var(--on-accent)}
+.orqaga:active,.oldinga:active{transform:scale(.97)}
+.oldinga:active{background:var(--blue-2)}
+.orqaga span,.oldinga span{font-size:20px;font-weight:700;letter-spacing:-.01em}
+.orqaga small,.oldinga small{font-size:13px;line-height:1.3;font-weight:500;opacity:.8;max-width:100%;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+button:disabled{opacity:.4;cursor:default}
+.royxat-b{margin-top:12px;height:48px;width:100%;border-radius:24px;background:var(--sunken);font-size:15px;font-weight:600;color:var(--ink-2)}
+
+/* slaydlar ro'yxati */
+#parda{position:fixed;inset:0;background:var(--shade);opacity:0;pointer-events:none;transition:opacity .2s;z-index:5}
+#varaq{position:fixed;left:0;right:0;bottom:0;max-height:78dvh;background:var(--card);border-radius:24px 24px 0 0;z-index:6;transform:translateY(105%);
+  transition:transform .28s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+body.royxat #parda{opacity:1;pointer-events:auto} body.royxat #varaq{transform:none}
+#varaq h2{font-size:17px;margin:0;padding:20px 20px 12px}
+#varaq ol{list-style:none;margin:0;padding:0 8px 12px;overflow:auto}
+#varaq li button{width:100%;display:flex;gap:12px;align-items:center;min-height:52px;padding:8px 12px;border-radius:12px;text-align:left;font-size:15px;line-height:1.3}
+#varaq li button em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--ink-2);width:24px;flex:none;text-align:right;font-weight:600}
+#varaq li button.joriy{background:var(--blue-50);color:var(--blue);font-weight:600}
+#varaq li button.joriy em{color:var(--blue)}
+
+#oyna{position:fixed;inset:0;z-index:9;background:var(--bg);display:grid;place-items:center;padding:32px;text-align:center}
+#oyna.yopiq{display:none}
+#oyna h1{font-size:22px;margin:0 0 8px;text-wrap:balance} #oyna p{margin:0;color:var(--ink-2);line-height:1.5;text-wrap:pretty}
+.aylana{width:32px;height:32px;margin:0 auto 16px;border-radius:50%;border:3px solid var(--sunken);border-top-color:var(--blue);animation:ayl .9s linear infinite}
+@keyframes ayl{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.aylana{animation-duration:3s}#varaq,.orqaga,.oldinga{transition:none}}
+</style>
+</head>
+<body>
+<div class="bosh"><b>O'qitish tizimi taklifi</b><div class="chip" id="chip" role="status" aria-live="polite"><i></i><span>Ulanmoqda…</span></div></div>
+<div class="ekran"><iframe id="fr" title="Joriy slayd" tabindex="-1"></iframe></div>
+<div class="joy"><div class="raqam" id="raqam">–</div></div>
+<div class="nom" id="nom"></div>
+<div class="qadam" id="qadam"></div>
+<div class="bo"></div>
+<div class="xabar" id="xabar" role="alert"></div>
+<div class="pastki">
+  <button class="orqaga" id="b-orqa" aria-label="Orqaga"><span>Orqaga</span><small id="orqa-iz"></small></button>
+  <button class="oldinga" id="b-old" aria-label="Oldinga"><span>Oldinga</span><small id="old-iz"></small></button>
+</div>
+<button class="royxat-b" id="b-royxat">Slaydlar ro‘yxati</button>
+<div id="parda"></div>
+<div id="varaq" role="dialog" aria-label="Slaydlar ro‘yxati"><h2>Qaysi slaydga o‘tamiz?</h2><ol id="ol"></ol></div>
+<div id="oyna"><div id="kart"><div class="aylana" aria-hidden="true"></div><h1>Pult tayyorlanmoqda…</h1><p>Taqdimot shifrdan ochilmoqda.</p></div></div>
+<script>
+/* Oson Pult — tomoshabin va pult sahifalarining umumiy qismi (yasash.mjs ichiga qo'shadi). */
+var RELAY = (new URLSearchParams(location.search).get('r')) || "https://updater-api.osonacademy.uz/pult";
+
+function b64u(s) { s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0) }) }
+function kalitlar() { var h = location.hash.slice(1).split('.'); return h.length === 2 && h[0].length > 30 ? h : null }
+
+async function xonaId(p) {
+  var d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(p)));
+  return btoa(String.fromCharCode.apply(null, d)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 22);
+}
+
+/* taqdimot.bin = iv(12) + AES-GCM(gzip(html)) */
+async function ochish(k) {
+  var r = await fetch('taqdimot.bin', { cache: 'no-cache' });
+  if (!r.ok) throw new Error('fayl');
+  var b = new Uint8Array(await r.arrayBuffer());
+  var key = await crypto.subtle.importKey('raw', b64u(k), 'AES-GCM', false, ['decrypt']);
+  var gz;
+  try { gz = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)) }
+  catch (e) { throw new Error('kalit') }
+  var oqim = new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return await new Response(oqim).text();
+}
+
+/* taqdimotni iframe'ga joylaydi; Deck tayyor bo'lganda oynani qaytaradi */
+function joyla(fr, html, css) {
+  return new Promise(function (ok) {
+    fr.onload = function () {
+      var w = fr.contentWindow;
+      try {
+        var st = w.document.createElement('style'); st.textContent = css || ''; w.document.head.appendChild(st);
+        w.history.replaceState = function () {};
+      } catch (e) {}
+      ok(w);
+    };
+    fr.src = URL.createObjectURL(new Blob([html], { type: 'text/html' }));
+  });
+}
+
+/* tomoshabinni berilgan holatga keltiradi: qo'shni qadam bo'lsa — animatsiya bilan */
+function moslash(w, h) {
+  var D = w.Deck; if (!D || !h) return;
+  var s = D.state();
+  if (s.i === h.i && s.k === h.k) return;
+  if (s.i === h.i && h.k === s.k + 1) return D.next();
+  if (s.i === h.i && h.k === s.k - 1) return D.prev();
+  if (h.i === s.i + 1 && h.k === -1 && s.k === s.steps - 1) return D.next();
+  D.go(h.i, h.k);
+}
+
+/* signal oqimiga ulanish: holat(h, n) har xabarda, aloqa(true|false) ulanish o'zgarganda */
+function ulan(x, pult, holat, aloqa) {
+  var es = new EventSource(RELAY + '/oqi?x=' + encodeURIComponent(x) + (pult ? '&pult=1' : ''));
+  es.onopen = function () { aloqa(true) };
+  es.onerror = function () { aloqa(false) };
+  es.onmessage = function (e) { try { var d = JSON.parse(e.data); holat(d.h, d.n) } catch (er) {} };
+  return es;
+}
+
+/* havola shu yorliqda almashtirilsa — sahifa yangi kalit bilan qayta ochiladi */
+addEventListener("hashchange", function () { location.reload() });
+
+
+var $ = function (id) { return document.getElementById(id) };
+var W, D, P, X, slaydlar = [], yuborilgan = '', kutilmoqda = null, birinchi = true, ruxsat = false, aloqaBor = false, soni = 0;
+
+function xato(s, m) { $('kart').innerHTML = '<h1></h1><p></p>'; $('kart').querySelector('h1').textContent = s; $('kart').querySelector('p').textContent = m }
+
+function chip() {
+  var c = $('chip'), t;
+  c.className = 'chip ' + (!aloqaBor ? 'yoq' : soni ? 'bor' : '');
+  t = !aloqaBor ? 'Aloqa yo‘q' : soni ? soni + ' kishi ko‘ryapti' : 'Hali hech kim ochmagan';
+  c.querySelector('span').textContent = t;
+}
+
+function chiz() {
+  var s = D.state(), sl = slaydlar[s.i] || {};
+  $('raqam').innerHTML = (s.i + 1) + ' <small>/ ' + s.total + '</small>';
+  $('nom').textContent = sl.nom || '';
+  $('qadam').textContent = s.steps ? (s.k + 1) + ' / ' + s.steps + ' qadam ochilgan' : 'Bu slaydda qadam yo‘q';
+  var oxiri = s.k >= s.steps - 1, boshi = s.k < 0;
+  $('old-iz').textContent = !oxiri ? (s.k + 2) + '-qadamni ochish' : s.i < s.total - 1 ? (s.i + 2) + '. ' + (slaydlar[s.i + 1] || {}).nom : 'Oxirgi slayd';
+  $('orqa-iz').textContent = !boshi ? 'Qadamni yopish' : s.i > 0 ? (s.i) + '-slayd' : '';
+  $('b-old').disabled = oxiri && s.i >= s.total - 1;
+  $('b-orqa').disabled = boshi && s.i === 0;
+  [].forEach.call($('ol').children, function (li, j) { li.firstChild.classList.toggle('joriy', j === s.i) });
+}
+
+/* holatni serverga yuborish (bir vaqtda bittadan, oxirgisi yutadi) */
+function yubor() {
+  var s = D.state(), h = { i: s.i, k: s.k }, j = JSON.stringify(h);
+  if (!ruxsat || j === yuborilgan || kutilmoqda) return;
+  kutilmoqda = j;
+  fetch(RELAY + '/yoz', { method: 'POST', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ p: P, h: h }) })
+    .then(function (r) { if (!r.ok) throw 0; return r.json() })
+    .then(function (d) { yuborilgan = kutilmoqda; $('xabar').textContent = ''; if (typeof d.n === 'number') { soni = d.n; chip() } })
+    .catch(function () { $('xabar').textContent = 'Slayd tomoshabinlarga yetmadi, qayta yuborilmoqda…' })
+    .finally(function () { kutilmoqda = null; setTimeout(yubor, yuborilgan === j ? 0 : 1500) });
+}
+
+function amal(f) { f(); chiz(); yubor(); if (navigator.vibrate) navigator.vibrate(8); uyg() }
+
+/* ekran o'chib qolmasin */
+var qulf = null;
+function uyg() { if (qulf || !navigator.wakeLock) return; navigator.wakeLock.request('screen').then(function (l) { qulf = l; l.onrelease = function () { qulf = null } }).catch(function () {}) }
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') uyg() });
+
+(async function () {
+  var k = kalitlar();
+  if (!k) return xato('Havola to‘liq emas', 'Pult havolasini to‘liq nusxalab oching.');
+  if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return xato('Brauzer eski', 'Pultni Chrome yoki Safari’ning yangi versiyasida oching.');
+  P = k[1]; X = await xonaId(P);
+  var html;
+  try { html = await ochish(k[0]) }
+  catch (e) { return xato(e.message === 'kalit' ? 'Havola eskirgan' : 'Taqdimot yuklanmadi', e.message === 'kalit' ? 'Bu havola bilan taqdimot ochilmadi.' : 'Internet aloqasini tekshirib, sahifani yangilang.') }
+  W = await joyla($('fr'), html, '#hud,#toast,#prog{display:none!important}');
+  try { W.AudioContext = null; W.webkitAudioContext = null } catch (e) {}
+  D = W.Deck;
+  slaydlar = [].map.call(W.document.querySelectorAll('#stage .slide'), function (s) { return { nom: s.getAttribute('data-title') || '' } });
+  $('ol').innerHTML = slaydlar.map(function (s, j) { return '<li><button data-j="' + j + '"><em>' + (j + 1) + '</em><span></span></button></li>' }).join('');
+  [].forEach.call($('ol').querySelectorAll('span'), function (sp, j) { sp.textContent = slaydlar[j].nom });
+  $('ol').onclick = function (e) { var b = e.target.closest('button'); if (!b) return; document.body.classList.remove('royxat'); amal(function () { D.go(+b.dataset.j, -1) }) };
+  $('b-old').onclick = function () { amal(D.next) };
+  $('b-orqa').onclick = function () { amal(D.prev) };
+  $('b-royxat').onclick = function () { document.body.classList.add('royxat') };
+  $('parda').onclick = function () { document.body.classList.remove('royxat') };
+  /* klaviatura/kliker telefonga ulangan bo'lsa ham ishlaydi */
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ' || e.key === 'Enter') { e.preventDefault(); amal(D.next) }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); amal(D.prev) }
+  });
+  chiz();
+  $('oyna').classList.add('yopiq');
+  setTimeout(function () { if (!ruxsat) { ruxsat = true; birinchi = false; yubor() } }, 4000);
+  /* taqdimot o'zi qadam ochsa ham (savol slaydi) — tomoshabinlarga yetkaziladi */
+  setInterval(function () { var s = D.state(); if (JSON.stringify({ i: s.i, k: s.k }) !== yuborilgan) { chiz(); yubor() } }, 300);
+  ulan(X, true, function (h, n) {
+    soni = n || 0; chip();
+    /* pult qayta ochilsa — taqdimot to'xtagan joyidan davom etadi */
+    if (birinchi) { birinchi = false; ruxsat = true; if (h) { D.go(h.i, h.k); yuborilgan = JSON.stringify({ i: D.state().i, k: D.state().k }); chiz() } else yubor() }
+  }, function (bor) { aloqaBor = bor; chip(); if (bor) yubor() });
+})();
+</script>
+</body>
+</html>
