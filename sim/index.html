@@ -6,6 +6,15 @@
 <title>Oson Kassa — amaliy vazifalar simulyatsiyasi</title>
 <!-- O'quvchi simulyatsiyasi: bitta sahifada Oson Kassa (kassa-sim.js) + Admin (motion-video/assets/admin-v2) + Sinxronizator («Обмен данных»).
      Ma'lumot umumiy (localStorage 'oson-sim-talaba'), o'ylab topilgan. ?vazifa=1.3-mijoz — vazifaning boshlang'ich holati (holatlar.js). README.md ga qarang. -->
+<script>
+// Exode custom page Init Data'ni iframe manzilining # qismida beradi (#exodeInitData=…): sahifa boshida olinadi va manzildan olib tashlanadi
+// (SIM.vazifa history.replaceState qiladi). Imzoni faqat server tekshiradi — bu yerda o'qilmaydi.
+(function () { try {
+  const h = new URLSearchParams(location.hash.slice(1)).get('exodeInitData');
+  if (h) { window.SIM_INIT = h; sessionStorage.setItem('oson-sim-init', h); history.replaceState(null, '', location.pathname + location.search); }
+  else window.SIM_INIT = sessionStorage.getItem('oson-sim-init') || '';
+} catch (e) { window.SIM_INIT = window.SIM_INIT || ''; } })();
+</script>
 <link rel="stylesheet" href="../../motion-video/assets/admin-v2/admin.css">
 <style>
   html, body { margin:0; height:100%; background:#1B2029; font-family:'Segoe UI', Tahoma, sans-serif; overflow:hidden; }
@@ -34,6 +43,15 @@
   #pan .kod button, #pan .ft button { font:inherit; font-size:12px; border:1px solid #C9B76A; background:#FFF6CC; border-radius:4px; cursor:pointer; padding:2px 7px; white-space:nowrap; }
   #pan .ft { display:flex; gap:8px; margin-top:12px; } #pan .x { float:right; cursor:pointer; color:#999; font-size:18px; line-height:1; }
   #pan .mut { color:#777; font-size:12.5px; }
+  #bar .bt.top { background:#1E8E3E; border-color:#2FB457; font-weight:600; } #bar .bt.top:hover { background:#24A347; } #bar .bt[hidden] { display:none; }
+  #topM { position:fixed; inset:0; background:rgba(10,13,18,.6); display:none; place-items:center; z-index:1000; }
+  #topM.on { display:grid; }
+  #topM .q { width:min(440px, 92vw); background:#fff; color:#1E1E1E; border-radius:12px; padding:22px 24px 18px; text-align:center; box-shadow:0 16px 50px rgba(0,0,0,.5); }
+  #topM .nat { font-size:26px; font-weight:700; margin:4px 0 10px; } #topM .nat.ha { color:#1E8E3E; } #topM .nat.yoq { color:#C62828; }
+  #topM .kd { font-family:Consolas, monospace; font-size:28px; letter-spacing:.06em; background:#F1FAF3; border:1px dashed #2FB457; border-radius:8px; padding:10px; margin:8px 0; user-select:all; }
+  #topM .mut { color:#666; font-size:13.5px; line-height:1.45; } #topM .ur { color:#999; font-size:12.5px; margin-top:10px; }
+  #topM .ft { display:flex; gap:8px; justify-content:center; margin-top:14px; }
+  #topM button { font:inherit; font-size:14px; border:1px solid #C9CFD8; background:#F4F6F9; border-radius:6px; padding:7px 16px; cursor:pointer; }
 </style>
 </head>
 <body>
@@ -45,11 +63,13 @@
     <button data-o="sync" id="tSync"><img src="../../motion-video/assets/kassa/yorliq-sync.png" alt="">SyncOsonApteka</button>
   </div>
   <span class="s" id="sNom">Haqiqiy dastur emas: ma'lumotlar o'ylab topilgan, faqat shu brauzerda saqlanadi.</span>
+  <button class="bt top" id="bTop" hidden>Vazifani topshirish</button>
   <button class="bt ye" id="bVaz">Vazifa</button>
   <button class="bt" id="bReset">Boshidan</button>
 </div>
 <div id="st"><div class="vp" id="vpK"></div><div class="vp" id="vpA"></div></div>
 <div id="pan"></div>
+<div id="topM"><div class="q"></div></div>
 <div id="toast"></div>
 
 <script src="../../motion-video/assets/admin-v2/data.js"></script>
@@ -93,6 +113,7 @@
 <script src="holatlar-4.js"></script>
 <script src="holatlar-5.js"></script>
 <script src="vazifalar.js"></script>
+<script src="sim-tekshir.js"></script>
 <script>
 (function () {
   const $ = s => document.querySelector(s);
@@ -208,7 +229,40 @@
       const pb = pan.querySelector('#pBosh'); if (pb) pb.onclick = () => bosh();
     }
     pan.querySelector('.x').onclick = () => pan.classList.remove('on');
+    $('#bTop').hidden = !(id && window.SIM_TEKSHIR && SIM_TEKSHIR.PILOT[id]);
   }
+
+  // ---------- «Vazifani topshirish» (pilot: sim-tekshir.js PILOT) ----------
+  // Holat serverga yuboriladi, server o'zi tekshiradi va yozib qo'yadi; to'g'ri bo'lsa — Exode'ga yoziladigan kod.
+  // Javob faqat «Tasdiqlandi» / «Tasdiqlanmadi»: nima xatoligi aytilmaydi (o'quvchi o'zi topadi).
+  const API = (prm.get('api') || 'https://updater-api.osonacademy.uz/sim-api').replace(/\/+$/, '');
+  const topM = $('#topM'), topQ = topM.querySelector('.q');
+  const anon = (() => { try { let a = localStorage.getItem('oson-sim-anon'); if (!a) { a = Math.random().toString(36).slice(2, 12); localStorage.setItem('oson-sim-anon', a); } return a; } catch (e) { return 'nomalum'; } })();
+  function urinishOl(id, qosh) { try { const m = JSON.parse(localStorage.getItem('oson-sim-urinish') || '{}'); if (qosh) { m[id] = (m[id] || 0) + 1; localStorage.setItem('oson-sim-urinish', JSON.stringify(m)); } return m[id] || 0; } catch (e) { return 0; } }
+  function topKorsat(html) { topQ.innerHTML = html + '<div class="ft"><button id="topYop">Yopish</button></div>'; topM.classList.add('on'); topQ.querySelector('#topYop').onclick = () => topM.classList.remove('on'); }
+  let topBand = false;
+  async function topshir() {
+    const id = SIM.D.sim.vazifa; if (!id || !SIM_TEKSHIR.PILOT[id] || topBand) return;
+    topBand = true; $('#bTop').disabled = true; SIM.saqla();
+    topKorsat('<div class="mut">Tekshirilmoqda…</div>');
+    try {
+      const r = await fetch(API + '/topshir', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ vazifa: id, holat: SIM_TEKSHIR.ajrat(SIM.D, id), urinish: urinishOl(id) + 1, initData: window.SIM_INIT || '', anon }) });
+      const j = await r.json();
+      if (!r.ok) throw new Error((j && j.xato) || r.status);
+      urinishOl(id, true);
+      const ur = `<div class="ur">${j.urinish}-urinish</div>`;
+      if (j.ok) topKorsat(`<div class="nat ha" data-t="top-natija">Tasdiqlandi</div>` + (j.kod
+        ? `<div class="mut">Kodni Exode'dagi amaliy topshiriq javobiga yozing:</div><div class="kd" data-t="top-kod">${j.kod}</div><div class="ft"><button id="topNus">Nusxa olish</button></div>`
+        : `<div class="mut">${j.xato || ''}</div>`) + ur);
+      else topKorsat(`<div class="nat yoq" data-t="top-natija">Tasdiqlanmadi</div><div class="mut">Ishingizni qayta ko'rib chiqing va yana topshiring.</div>` + ur);
+      const nb = topQ.querySelector('#topNus');
+      if (nb) nb.onclick = () => navigator.clipboard && navigator.clipboard.writeText(j.kod).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.'));
+    } catch (e) {
+      topKorsat(`<div class="nat yoq" data-t="top-natija">Ulanib bo'lmadi</div><div class="mut">Server bilan bog'lanib bo'lmadi. Internetni tekshirib, qayta bosing.</div>`);
+    } finally { topBand = false; $('#bTop').disabled = false; }
+  }
+  $('#bTop').onclick = topshir;
   $('#bVaz').onclick = () => { panelChiz(); pan.classList.toggle('on'); };
   function bosh() { if (confirm('Hamma o\'zgarishlar o\'chib, vazifa boshlang\'ich holatiga qaytadi. Davom etasizmi?')) { yangiHolat(SIM.D.sim.vazifa); pan.classList.add('on'); panelChiz(); toast('Boshlang\'ich holat tiklandi.'); } }
   $('#bReset').onclick = bosh;
