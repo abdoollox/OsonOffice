@@ -31,7 +31,10 @@
       otkazlar: (K.otkazlar || []).filter(o => o.filial === f).map(o => ({ t: tv[o.tovar] || o.tovar, soni: o.soni, avto: !!o.avto, sinx: !!o.sinx, sana: o.sana, vaqt: o.vaqt })),
     };
     const S = SHART[vazifa];
-    if (S && typeof S.ol === 'function') { try { r.x = S.ol(D, Y(D)); } catch (e) { r.x = null; } }
+    // x — faqat JSON ma'lumot (takroriy havola va DOM elementlari tashlanadi), aks holda yuborishda xato bo'lardi
+    if (S && typeof S.ol === 'function') { try { const ko = new WeakSet();
+      r.x = JSON.parse(JSON.stringify(S.ol(D, Y(D)), (k, v) => { if (v && typeof v === 'object') { if (ko.has(v) || v.nodeType || (typeof Window !== 'undefined' && v instanceof Window)) return undefined; ko.add(v); } return v; }));
+    } catch (e) { r.x = null; } }
     return r;
   }
 

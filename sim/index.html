@@ -259,6 +259,7 @@
       const nb = topQ.querySelector('#topNus');
       if (nb) nb.onclick = () => navigator.clipboard && navigator.clipboard.writeText(j.kod).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.'));
     } catch (e) {
+      console.warn('topshirish:', e && e.message || e);
       topKorsat(`<div class="nat yoq" data-t="top-natija">Ulanib bo'lmadi</div><div class="mut">Server bilan bog'lanib bo'lmadi. Internetni tekshirib, qayta bosing.</div>`);
     } finally { topBand = false; $('#bTop').disabled = false; }
   }
