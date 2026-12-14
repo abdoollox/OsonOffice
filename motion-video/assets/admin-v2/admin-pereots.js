@@ -198,7 +198,9 @@
     const ex = exB(A, !r.qatorlar.length); ex.onclick = () => {};
     const ps = A.h('span', 'pe-ps', PSCH); ps.title = 'Пересчитать'; ps.onclick = () => pereschitat(A, r);
     const udl = A.tugma('Удалить', 'rd', () => A.modal('Уведомление об удалении', '<div>Вы не можете вернуть свое действие</div>', { w: 380, tugmalar: [['Отменить', 'wh'], ['Подтвердить', '', () => { D.pereotsenkalar = D.pereotsenkalar.filter(x => x !== r); A.saqla(); A.och('pereots'); }]] }));
-    A.sarlavha('Переоценка', { orqaga: () => A.och('pereots'), tugmalar: [xlB, ex].concat(akt ? [] : [udl, ps]) });
+    A.sarlavha('Переоценка', { orqaga: () => A.och('pereots'), tugmalar: (akt && window.SIM_TALABA === true ? [nds118()] : []).concat([xlB, ex], akt ? [] : [udl, ps]) });
+    // o'quvchi rejimi — haqiqiy 1.1.8 (solishtirish-admin.md 13-band): aktiv hujjatda qizil «Сделать ставку НДС как в поступлений»; simulyatsiyada NDS stavkasi kirimdagidek — o'zgarish yo'q
+    function nds118() { return A.tugma('Сделать ставку НДС как в поступлений', 'rd', () => A.xabar('Сделать ставку НДС как в поступлений: simulyatsiyada stavka kirimdagidek (oyna surati olinmagan)', 'w')); }
     const wrap = h('div', null, null, 'position:absolute;inset:0;display:flex;flex-direction:column'); bd.appendChild(wrap);
     // yuqori qator: Активировать | Редактировать | yig'ish | (savat) ............ Поиск ⟳ Подбор товаров › Редактировать цены ›
     const ap = h('div', 'pe-bt', null, 'height:40px;padding:6px 6px 0 6px;background:#fff;margin:0 6px 0 6px');

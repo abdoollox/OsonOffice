@@ -122,6 +122,7 @@
     A.inv2 = Object.assign(A.inv2 || {}, { tb, yangi: () => yangi(A) });
   });
 
+  const TL118 = () => window.SIM_TALABA === true;
   // ======================= «НОВЫЙ» (7 yorliq) =======================
   function yangi(A) {
     const { D, h } = A;
@@ -150,7 +151,19 @@
       if (b === 0) {
         const fw = h('div', 'fld'); fw.innerHTML = '<label>Филиалы <b>*</b></label>'; const fl = h('div', 'i2-fil');
         D.filiallar.filter(f => !f.tizim).forEach(f => { const l = A.belgi(A.filNom(f.id), F.fil.has(f.id)); l.inp.onchange = () => { l.inp.checked ? F.fil.add(f.id) : F.fil.delete(f.id); fw.classList.remove('err'); }; fl.appendChild(l); });
-        fw.appendChild(fl); tana.append(sana, fw, izoh); A.inv2.forma.filW = fw; return;
+        fw.appendChild(fl); A.inv2.forma.filW = fw;
+        if (!TL118()) { tana.append(sana, fw, izoh); return; }
+        // o'quvchi rejimi — haqiqiy 1.1.8 «Основное» (qoshimcha-2026-12-14.md): Дата · Филиалы (☐ Выбрать все филиалы) · Примечание · ☐ Объединять по серии и сроку ·
+        //   Порядок распределения (◉ Сначала дорогие ○ Сначала дешёвые) · qizil izoh
+        const fils = D.filiallar.filter(f => !f.tizim);
+        const hm = A.belgi('Выбрать все филиалы', F.fil.size === fils.length); hm.style.display = 'block'; hm.style.margin = '2px 0 4px';
+        hm.inp.onchange = () => { fils.forEach(f => hm.inp.checked ? F.fil.add(f.id) : F.fil.delete(f.id)); fw.classList.remove('err'); chiz(); };
+        fl.querySelectorAll('input').forEach(i => { const o0 = i.onchange; i.onchange = () => { o0(); hm.inp.checked = F.fil.size === fils.length; }; });
+        fw.insertBefore(hm, fl);
+        const bl = A.belgi('Объединять по серии и сроку', !!F.birlash); bl.inp.onchange = () => { F.birlash = bl.inp.checked; }; bl.style.display = 'block'; bl.style.margin = '6px 0';
+        const tr = h('div', 'fld', '<label>Порядок распределения</label>'); [['qimmat', 'Сначала дорогие'], ['arzon', 'Сначала дешёвые']].forEach(([k, n]) => { const l = h('label', 'chk', `<input type="radio" name="i2tr"${(F.tartib || 'qimmat') === k ? ' checked' : ''}><span>${n}</span>`); l.style.marginRight = '18px'; l.querySelector('input').onchange = () => { F.tartib = k; }; tr.appendChild(l); });
+        tana.append(sana, fw, izoh, bl, tr, h('div', 'i2-ogoh', 'Если вы не выберете, будет выбрано все.'));
+        Object.assign(A.inv2.forma, { hammasi: hm, birlash: bl, tartib: tr }); return;
       }
       const [ust, qat] = MAN[b], S = F[KEY[b]];
       const tep = h('div', 'i2-ro'), pas = h('div', 'i2-ro');
@@ -174,7 +187,13 @@
     }
     const md = A.modal('Инвентаризация (v2) | Новый', t, { w: 1100 });
     const mf = h('div', 'mf'); const bN = A.tugma('Назад', 'wh', () => { if (b > 0) { b--; chiz(); } }), bS = A.tugma('Следующий', 'wh', () => { if (b < YOR.length - 1) { b++; chiz(); } }), bZ = A.tugma('Завершить', '', zav);
-    mf.append(bN, bS, bZ); md.el.appendChild(mf);
+    if (TL118()) {
+      // haqiqiy 1.1.8: «Основное» da Создать | Следующий (filial tanlanmasa o'tmaydi), keyingi yorliqlarda Назад | Создать | Следующий
+      bZ.textContent = 'Создать'; bS.onclick = () => { if (b === 0 && !F.fil.size) { A.inv2.forma.filW.classList.add('err'); return A.xabar('Выберите филиал', 'e'); } if (b < YOR.length - 1) { b++; chiz(); } };
+      const c0 = chiz; chiz = () => { c0(); bN.style.display = b ? '' : 'none'; };
+      mf.append(bN, bZ, bS);
+    } else mf.append(bN, bS, bZ);
+    md.el.appendChild(mf);
     function zav() {
       if (!F.fil.size) { b = 0; chiz(); A.inv2.forma.filW.classList.add('err'); return A.xabar('Выберите филиал', 'e'); }
       const yangi = [...F.fil].map(f => yangiHujjat(A, f, sana.inp.value || D.bugun, izoh.inp.value, F));

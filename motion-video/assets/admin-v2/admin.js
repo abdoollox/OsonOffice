@@ -559,5 +559,5 @@
 
   // boshqa modullar o'z bo'limi ostidagi ro'yxatlarni qo'shadi (masalan admin-m3.js)
   function submenyu(id, royxat) { SUBMENYU[id] = royxat; }
-  window.AdminSim = { build, sahifa, submenyu, fmt, fmtq };
+  window.AdminSim = { build, sahifa, submenyu, fmt, fmtq, sahifaOl: nom => SAHIFALAR[nom] };
 })();

@@ -94,7 +94,7 @@
       ong.innerHTML = '';
       if (!tanl) { ong.appendChild(h('div', 'ok-bo', BOSH + '<h5>Пожалуйста, выберите товар!</h5>')); return; }
       const t = A.tovar(tanl.tovar), d30 = AdminData.kunQosh(D.bugun, -30), d15 = AdminData.kunQosh(D.bugun, -15);
-      const rows = D.filiallar.map(f => { const s = (dan) => D.cheklar.filter(c => c.filial === f.id && c.sana >= dan).reduce((a, c) => a + c.qatorlar.filter(x => x.tovar === t.id).reduce((b, x) => b + x.dona, 0), 0) / t.qadoq;
+      const rows = D.filiallar.filter(f => !(window.SIM_TALABA === true && A._okOst) || A._okOst.includes(f.id)).map(f => { const s = (dan) => D.cheklar.filter(c => c.filial === f.id && c.sana >= dan).reduce((a, c) => a + c.qatorlar.filter(x => x.tovar === t.id).reduce((b, x) => b + x.dona, 0), 0) / t.qadoq;
         const pt = D.partiyalar.filter(p => p.filial === f.id && p.tovar === t.id && p.dona > 0); const q0 = pt.reduce((a, p) => a + p.dona, 0) / t.qadoq;
         const mn = pt.length ? Math.min(...pt.map(p => p.chakana)) : 0;
         return { f, q0, s15: s(d15), s30: s(d30), mn }; });

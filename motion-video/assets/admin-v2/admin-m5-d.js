@@ -186,10 +186,15 @@
     ['Ставка НДС при продаже', 'В данной настройке можно выбрать ставку НДС при продаже товаров (0%, 6% или 12%).'],
     ['Запрет продаж выше референтной цены', 'Запретить продажу, если цена товара выше референтной цены'],
     ['Настройка мест хранения', 'Источник управления местами хранения']];
+  // o'quvchi rejimi — haqiqiy Admin 1.1.8 (etalon-1.1.8/nastr.jpg, qoshimcha-2026-12-14.md): 2-qator matni yangi, 9 va 10-qatorlar qo'shilgan; video rejimida NASTR (1.1.7) qoladi
+  const NASTR118 = NASTR.map((r, i) => i === 1 ? [r[0], 'Укажите ИНН и API-ключ, управляйте интеграцией и обновляйте ключ. Ключ проверяется при сохранении.'] : r).concat([
+    ['Автооткрытие накладной на внутреннее перемещение (58 мм)', 'После успешной активации исходящего перемещения накладная открывается в новой вкладке. По умолчанию выключено.'],
+    ['Запрет продажи товаров с истекшим или истекающим сроком годности', 'Запретить добавление в чек и продажу на кассе товаров, срок годности которых истёк или истекает через указанное количество дней или раньше.']]);
   // admin-210.js dagi 'nastr' (2.10–2.12 darslari) o'zgarmaydi; 5.9 uchun etalon 1.1.7 bo'yicha alohida nusxa — 'nastr-5' (menyuda «Настройки» belgilanadi)
   sah('nastr-5', (A, bd) => {
     A.sarlavha('Настройки'); menyuPast(A);
-    const tb = jadval(A, { toliq: true, rows: NASTR, ust: [{ n: 'Наименование', k: r => A.esc(r[0]), w: 230, wr: 1 }, { n: 'Описание', k: r => A.esc(r[1]), wr: 1 }],
+    const ROWS = AdminSim.talaba() ? NASTR118 : NASTR;
+    const tb = jadval(A, { toliq: true, rows: ROWS, ust: [{ n: 'Наименование', k: r => A.esc(r[0]), w: 230, wr: 1 }, { n: 'Описание', k: r => A.esc(r[1]), wr: 1 }],
       ik: () => PEN, ikW: 40, ichki: (tr, r, i) => { tr.querySelector('.m5-pen').onclick = () => och(i); } });
     tb.querySelectorAll('thead th')[2].insertAdjacentHTML('afterbegin', '<span class="sa">↑</span>');
     bd.appendChild(tb);
@@ -202,7 +207,9 @@
       if (i === 5) return bitta('Ставка НДС при продаже', 'Ставка НДС', '', 500, 'nds', ['0%', '6%', '12%']);   // 13.12: ro'yxat — etalon a5-nds-royxat.jpg (1.1.8)
       if (i === 6) return bitta('Запрет продаж выше референтной цены', 'Тип цены', 'Макс цена', 560, 'zapret', ['Макс цена', 'Мин цена']);   // 12.12: ro'yxat — etalon referent-narx/manba/sahifalar/sahifa-8.mhtml (1.1.7-33)
       if (i === 7) return bitta('Настройка мест хранения', 'Источник управления', 'Админ', 560, 'mesta');
-      A.xabar(NASTR[i][0] + ': simulyatsiyada oyna yo\'q', 'w');
+      if (i === 8) return avto58();
+      if (i === 9) return muddat();
+      A.xabar(ROWS[i][0] + ': simulyatsiyada oyna yo\'q', 'w');
     }
     // «Настройки распределение» (etalon a5-nastr-raspr: 1100×650, sarlavha shunday — «распределение»): Поиск (F2), ⟳, ⤢, ✕; Филиал ↑1, Тип, Приоритет, Коэффициент
     function raspr() {
@@ -278,6 +285,22 @@
       const m = modal(A, tt, '', t, w, [['Сохранить', '', () => { const S = M(A); S.sozlama = S.sozlama || {}; S.sozlama[kalit] = f.v; A.saqla(); A.xabar('Успешно'); }]]);
       A.m5[kalit] = { el: m.el, f, yop: m.yop, sq: [...m.el.querySelectorAll('button,[class*=btn]')].find(b => b.textContent.trim() === 'Сохранить'),
         band: n => f.dd && [...f.dd.children].find(d => d.textContent === n) }; return A.m5[kalit];
+    }
+    // 9. haqiqiy oyna: sarlavha + bitta belgi (shu nom) + tavsif + «Сохранить»; qiymat D.m5.sozlama.avto58
+    function avto58() {
+      const SZ = M(A).sozlama || {}; const t = A.h('div'); const c = A.belgi(ROWS[8][0], !!SZ.avto58); t.append(c, A.h('div', null, A.esc(ROWS[8][1]), 'font-size:12px;color:#6B7280;margin-top:6px'));
+      const m = modal(A, ROWS[8][0], '', t, 560, [['Сохранить', '', () => { const S = M(A); S.sozlama = S.sozlama || {}; S.sozlama.avto58 = c.inp.checked; A.saqla(); A.xabar('Успешно'); }]]);
+      A.m5.avto58 = { el: m.el, c, yop: m.yop, sq: [...m.el.querySelectorAll('button,[class*=btn]')].find(b => b.textContent.trim() === 'Сохранить') }; return A.m5.avto58;
+    }
+    // 10. haqiqiy oyna: «Дней до окончания срока годности» (0) · «История изменений» · Статус (Выкл/Вкл) · «Сохранить»; qiymat D.m5.sozlama.muddat = { kun, on }
+    function muddat() {
+      const SZ = M(A).sozlama || {}; const v = SZ.muddat || { kun: 0, on: false }; const t = A.h('div');
+      const f = fld(A, 'Дней до окончания срока годности', 'num', String(v.kun)); const ist = A.h('div', null, 'История изменений', 'color:#3873D3;font-size:12px;margin:6px 0 10px;cursor:pointer'); ist.onclick = () => A.xabar('История изменений: o\'zgarishlar yo\'q', 'w');
+      const sw = A.h('div', null, '<span style="font-size:12px;color:#6B7280;margin-right:10px">Статус</span><span class="m5-sw' + (v.on ? '' : ' off') + '"></span><b style="font-weight:400;margin-left:8px">' + (v.on ? 'Вкл' : 'Выкл') + '</b>', 'display:flex;align-items:center;cursor:pointer');
+      let on = !!v.on; sw.onclick = () => { on = !on; sw.querySelector('.m5-sw').classList.toggle('off', !on); sw.querySelector('b').textContent = on ? 'Вкл' : 'Выкл'; };
+      t.append(f, ist, sw);
+      const m = modal(A, ROWS[9][0], '', t, 560, [['Сохранить', '', () => { const S = M(A); S.sozlama = S.sozlama || {}; S.sozlama.muddat = { kun: Math.max(0, parseInt(f.v, 10) || 0), on }; A.saqla(); A.xabar('Успешно'); }]]);
+      A.m5.muddat = { el: m.el, f, sw, yop: m.yop, sq: [...m.el.querySelectorAll('button,[class*=btn]')].find(b => b.textContent.trim() === 'Сохранить') }; return A.m5.muddat;
     }
     A.m5.nastr = { jadval: tb, qator: i => tb.qator(i), och, pen: i => tb.qator(i).querySelector('.m5-pen') };
   });
@@ -510,18 +533,22 @@
     if (A.m5.ballTab == null) A.m5.ballTab = 1;
     const holat = r => r.gacha && r.gacha < b ? 2 : 1;
     const bC = btn(A, 'Создать', '', () => forma());
-    A.sarlavha('Система баллов', { orqaga: () => A.och('dop'), tugmalar: [bC, syncB(A), fltB(A), qB(A)] });
+    // tugmalar — haqiqiy 1.1.8 (solishtirish-admin.md 0-bo'lim 9-band): Удалить(Отменить) (o'chiq) · Создать · ⟳ · Экспорт (o'chiq) · Импорт/Экспорт (to'q sariq) · Фильтр · Поиск
+    const ochiqB = m => { const x = h('span', 'm5-btn dis', m); x.style.cssText = 'color:rgba(0,0,0,.26);background:rgba(0,0,0,.12);border:none'; return x; };
+    const bIE = btn(A, 'Импорт/Экспорт', 'or', () => A.xabar('Импорт/Экспорт: simulyatsiyada fayl yuklanmaydi', 'w'));
+    A.sarlavha('Система баллов', { orqaga: () => A.och('dop'), tugmalar: [ochiqB('Удалить(Отменить)'), bC, syncB(A), ochiqB('Экспорт'), bIE, fltB(A), qB(A)] });
     const box = h('div', 'm5-part'); box.style.cssText = 'top:6px;bottom:6px';
     const RANG = ['', '#22A45D', '#E5484D'];
     const tabs = h('div', 'm5-tabs', ['Все', 'Активные', 'Прошедшие'].map((n, i) => `<span class="${i === A.m5.ballTab ? 'on' : ''}" style="cursor:pointer;color:${RANG[i]};${i === A.m5.ballTab ? 'border-bottom:2px solid currentColor' : ''}">${n}</span>`).join(''));
     [...tabs.children].forEach((s, i) => { s.onclick = () => { A.m5.ballTab = i; A.yangila(); }; });
     const rows = L.filter(r => !A.m5.ballTab || holat(r) === A.m5.ballTab);
     const tv = id => A.tovar(id);
-    const tb = jadval(A, { toliq: 1, rows, ust: [{ n: 'Филиал', sa: 1, k: r => r.filial ? filN(A, r.filial) : 'Все', w: 120 }, { n: 'Oson ID', k: r => 120000 + (parseInt(String(r.tovar).slice(1), 10) || 0) * 37, w: 70, o: 'n' },
+    const CBX = '<span class="ch-cb"></span>';
+    const tb = jadval(A, { toliq: 1, rows, ust: [{ n: '', nh: CBX, k: () => CBX, w: 30 }, { n: 'Филиал', sa: 1, k: r => r.filial ? filN(A, r.filial) : 'Все', w: 120 }, { n: 'Oson ID', k: r => 120000 + (parseInt(String(r.tovar).slice(1), 10) || 0) * 37, w: 70, o: 'n' },
       { n: 'Наименование', sa: 2, k: r => A.esc(tv(r.tovar).nom || ''), w: 230 }, { n: 'Производитель', k: r => A.esc(tv(r.tovar).ich || ''), w: 160 }, { n: 'Балл', k: r => fm(A, r.qiymat), o: 'n', w: 70 },
       { n: 'Тип (балл)', k: r => r.tur, w: 110 }, { n: 'Уровень (балл)', k: () => '<span style="background:#2196F3;color:#fff;padding:2px 6px;border-radius:2px">Товар</span>', w: 90 },
       { n: 'Дата с', k: r => ruS(r.dan), w: 90 }, { n: 'По', k: r => ruS(r.gacha), w: 90 },
-      { n: 'Статус', k: r => holat(r) === 2 ? '<span style="color:#E5484D">Прошедший</span>' : '<span style="color:#22A45D">Активный</span>', w: 100 }],
+      { n: 'Поставщик', k: () => '', w: 110 }, { n: 'Срок годности', k: () => '', w: 90 }, { n: 'Серия', k: () => '', w: 60 }, { n: 'Партия', k: () => '', w: 60 }],   // «Уровень: Товар» — partiya maydonlari bo'sh
       ik: () => PEN + SAV, ikW: 64,
       ichki: (tr, r) => { tr.dataset.tovar = tv(r.tovar).nom || '';
         tr.querySelector('.m5-pen').onclick = e => { e.stopPropagation(); forma(r); };

@@ -31,8 +31,8 @@
   // ======================= КЛИЕНТЫ (1.10, 1.11) =======================
   // Etalon — haqiqiy Admin 1.1.8 (oson-kassa-kurs/admin/etalon/a5-klientlar-1412.md; a5-klientlar.jpg, a5-klient-novyj.jpg, a5-klient-platezhi.jpg, a5-vzaimoraschety.jpg).
   //   Menyu «Клиенты» → Клиенты · Платежи · Взаиморасчеты.
-  //   ETALONSIZ (surat olinmagan): «Платежи» ustunlari «Описание» dan o'ngi («Пользователь») va «Обновить» dan keyingi tugmalar; «Взаиморасчеты» ning
-  //   «Задолженность кассиров по клиентам» va «Должники клиенты» yorliqlari ustunlari; «Клиент | Редактировать» (qator bosilganda); validatsiya matnlari.
+  //   14.12 haqiqiy Admin'dan qo'shimcha (oson-kassa-kurs/admin/etalon-1.1.8/qoshimcha-2026-12-14.md): «Платежи» ustunlari va filtri, «Взаиморасчеты» ning 3 yorlig'i ustunlari.
+  //   ETALONSIZ: «Клиент | Редактировать» (qator bosilganda); validatsiya matnlari; «Должники кассиры» / «Задолженность…» yorliqlaridagi filtr.
   // MA'LUMOT — kassa simulyatsiyasi bilan umumiy D.klientlar (oson-kassa-kurs/simulyatsiya/sim-ombor.js, kassa-sim.js):
   //   [{ id, fio, tel:'+998 90 123-45-67', karta, skidka:3 (%), limit:1000000 (so'm), qarz:0 (so'm, musbat — qarz), tarix:[matn],
   //      + shu sahifa qo'shadi: faol, tug:'YYYY-MM-DD', jins:'Мужчина'|'Женщина'|'', rassrochka (kun), yaratildi, kim, ozg, ozgKim }]
@@ -120,16 +120,22 @@
       { n: 'Дата', k: p => A.sana(p.sana), w: 70 }, { n: 'Номер', k: p => p.nomer, o: 'n', w: 48 }, { n: 'Филиал', k: p => A.filNom(p.filial), w: 120 },
       { n: 'Клиент', k: p => A.esc(kl(p.klient).fio), w: 110 }, { n: 'Номер телефона', k: p => A.esc(telKor(kl(p.klient).tel)), w: 110 },
       { n: 'Сумма', k: p => dot(p.summa || 0), o: 'n', w: 120 }, { n: 'Тип оплаты', nh: 'Тип<br>оплаты', k: p => A.esc(p.vid || ''), w: 70 },
-      { n: 'Описание', k: p => A.esc(p.opis || ''), w: 160 }, { n: 'Пользователь', k: p => A.esc(p.kim || ''), w: 100 }] });
+      { n: 'Описание', k: p => A.esc(p.opis || ''), w: 160 }, { n: 'Пользователь', k: p => A.esc(p.kim || ''), w: 100 },
+      { n: 'Изменен', k: p => p.vaqt ? A.sanaVaqt(String(p.sana).slice(0, 10) + ' ' + p.vaqt) : A.sana(p.sana), w: 120 }] });   // filtr (Филиал · Клиент · Дата с | По · Только активные) — admin-118.js
     bd.appendChild(tb);
     A.sarlavha('Платежи', { tugmalar: [A.qidiruv(v => { q = v; tb.qayta(ruy()); }), A.yangilaTugma(), A.filtrTugma(), eksport(A)] });
   });
   // «Взаиморасчеты» — etalon a5-vzaimoraschety: Обновить · Фильтр · Экспорт EXCEL; yorliqlar «Должники кассиры» · «Задолженность кассиров по клиентам» · «Должники клиенты».
   //   «Должники кассиры» (asl): № · Кассир · Баланс · Дата последней покупки · Сумма последней покупки — hamma kassirlar, qarzsizlari 0; pastda soni va Баланс yig'indisi.
-  //   Qarz — qarzga bergan kassir nomiga yoziladi (transkript 29:16–30:27). Qolgan 2 yorliq ustunlari — ETALONSIZ (taxmin).
+  //   Qarz — qarzga bergan kassir nomiga yoziladi (transkript 29:16–30:27). Hamma yorliqlarda «Сумма последнего платежа»; 2–3-yorliq ustunlari va
+  //   «Должники клиенты» filtri (На дату · ☐ Только должники; filtrsiz — hamma mijozlar, qarzsizi 0) — haqiqiy Admin 14.12 (qoshimcha-2026-12-14.md).
   AdminSim.sahifa('klient-vz', (A, bd) => {
     const { D, h } = A; const L = mijozlar(D); const tab = A._klVz || 0; const K = D.kassa || {};
-    A.sarlavha('Взаиморасчеты', { tugmalar: [A.yangilaTugma(), A.filtrTugma(), eksport(A)] });
+    const FS = A._klVzF || (A._klVzF = { sana: '', qarz: false });
+    const filtr = () => { const t = h('div'); const s = A.maydon('На дату', 'date', FS.sana || D.bugun); const q = A.belgi('Только должники', FS.qarz); q.style.display = 'block'; q.style.marginTop = '8px'; t.append(s, q);
+      const md = A.modal('Фильтр', t, { w: 420, keng: true, tugmalar: [['Сбросить', 'rd', () => { A._klVzF = { sana: '', qarz: false }; A.yangila(); }], ['Применить', '', () => { A._klVzF = { sana: s.inp.value, qarz: q.inp.checked }; A.yangila(); }]] });
+      A.klVzFiltr = { el: md.el, sana: s, qarz: q, qol: () => [...md.el.querySelectorAll('.mf .btn')].pop().click() }; return md; };
+    A.sarlavha('Взаиморасчеты', { tugmalar: [A.yangilaTugma(), tab === 2 ? A.filtrTugma(filtr) : A.filtrTugma(), eksport(A)] });
     const tabs = h('div', 'rm-t', ['Должники кассиры', 'Задолженность кассиров по клиентам', 'Должники клиенты'].map((x, i) => `<span class="${i === tab ? 'on' : ''}">${x}</span>`).join(''));
     tabs.style.cssText = 'position:absolute;left:8px;top:6px;right:8px'; [...tabs.children].forEach((s, i) => { s.onclick = () => { A._klVz = i; A.yangila(); }; });
     const kreditlar = (K.cheklar || []).filter(c => c.sinx && c.tolov && c.tolov.kredit > 0 && c.klient);
@@ -138,20 +144,22 @@
     const balans = (f, g) => tolovlar.filter(g).reduce((s, p) => s + (p.summa || 0), 0) - kreditlar.filter(f).reduce((s, c) => s + c.tolov.kredit, 0);
     const sanaS = c => c ? A.sana(c.sana) : '', summaS = c => c ? dot(c.tolov.kredit) : '';
     const BAL = { n: 'Баланс', k: z => dot(z.bal), o: 'n', w: 200, jm: r => dot(r.reduce((s, z) => s + z.bal, 0)) };
-    const OX = [{ n: 'Дата последней покупки', k: z => sanaS(z.c), w: 200 }, { n: 'Сумма последней покупки', k: z => summaS(z.c), o: 'n', w: 200 }];
+    const oxTolov = g => tolovlar.filter(g).sort((a, b) => (String(b.sana) + (b.vaqt || '')).localeCompare(String(a.sana) + (a.vaqt || '')))[0];
+    const OX = [{ n: 'Дата последней покупки', k: z => sanaS(z.c), w: 170 }, { n: 'Сумма последней покупки', k: z => summaS(z.c), o: 'n', w: 170 }, { n: 'Сумма последнего платежа', k: z => z.p ? dot(z.p.summa || 0) : '', o: 'n', w: 170 }];
+    const KL = [{ n: 'Кредит лимит', k: z => dot(z.m.limit || 0), o: 'n', w: 110 }, { n: 'Рассрочка (День)', k: z => z.m.rassrochka || 0, o: 'n', w: 110 }];
+    const KARTA = { n: 'Скидочная карта', k: z => A.esc(z.m.karta || ''), w: 130 };
     let rows, ust;
     if (tab === 0) {
       const kassirlar = [...new Set((D.xodimlar || []).concat(kreditlar.map(c => c.kassir)))];
-      rows = kassirlar.map(kas => ({ kas, bal: balans(c => c.kassir === kas, p => p.kim === kas), c: oxirgi(c => c.kassir === kas) }));
+      rows = kassirlar.map(kas => ({ kas, bal: balans(c => c.kassir === kas, p => p.kim === kas), c: oxirgi(c => c.kassir === kas), p: oxTolov(p => p.kim === kas) }));
       ust = [{ n: 'Кассир', k: z => A.esc(z.kas), w: 137 }, BAL].concat(OX);
-    } else if (tab === 1) {   // ETALONSIZ
+    } else if (tab === 1) {
       const juft = [...new Set(kreditlar.map(c => c.kassir + '|' + c.klient))].map(s => s.split('|'));
-      rows = juft.map(([kas, id]) => ({ kas, m: L.find(x => x.id === id) || { fio: '', tel: '' }, bal: balans(c => c.kassir === kas && c.klient === id, p => p.kim === kas && p.klient === id), c: oxirgi(c => c.kassir === kas && c.klient === id) }));
-      ust = [{ n: 'Кассир', k: z => A.esc(z.kas), w: 137 }, { n: 'Клиент', k: z => A.esc(z.m.fio), w: 200 }, { n: 'Номер телефона', k: z => A.esc(telKor(z.m.tel)), w: 145 }, BAL].concat(OX);
-    } else {   // ETALONSIZ — mijozning qarzi D.klientlar[].qarz dan (kassa bilan umumiy yozuv)
-      rows = L.filter(m => (m.qarz || 0) > 0).map(m => ({ m, bal: -(m.qarz || 0), c: oxirgi(c => c.klient === m.id) }));
-      ust = [{ n: 'Клиент', k: z => A.esc(z.m.fio), w: 200 }, { n: 'Номер телефона', k: z => A.esc(telKor(z.m.tel)), w: 145 }, BAL,
-        { n: 'Кредит лимит', k: z => dot(z.m.limit || 0), o: 'n', w: 120 }].concat(OX);
+      rows = juft.map(([kas, id]) => ({ kas, m: L.find(x => x.id === id) || { fio: '', tel: '' }, bal: balans(c => c.kassir === kas && c.klient === id, p => p.kim === kas && p.klient === id), c: oxirgi(c => c.kassir === kas && c.klient === id), p: oxTolov(p => p.kim === kas && p.klient === id) }));
+      ust = [{ n: 'Кассир', k: z => A.esc(z.kas), w: 137 }, { n: 'Клиент', k: z => A.esc(z.m.fio), w: 200 }, { n: 'Номер телефона', k: z => A.esc(telKor(z.m.tel)), w: 145 }, BAL].concat(KL, OX, [KARTA]);
+    } else {   // mijozning qarzi D.klientlar[].qarz dan (kassa bilan umumiy yozuv); «На дату» — TAXMIN: joriy qoldiq (tarixiy qoldiq saqlanmaydi)
+      rows = L.filter(m => m.faol !== false && (!FS.qarz || (m.qarz || 0) > 0)).map(m => ({ m, bal: -(m.qarz || 0), c: oxirgi(c => c.klient === m.id), p: oxTolov(p => p.klient === m.id) }));
+      ust = [{ n: 'Клиент', k: z => A.esc(z.m.fio), w: 200 }, { n: 'Номер телефона', k: z => A.esc(telKor(z.m.tel)), w: 145 }, BAL].concat(KL, OX, [KARTA]);
     }
     const tb = A.jadval({ qatorlar: rows, ustunlar: ust, jami: ['Баланс'], jamiBosh: true }); tb.style.top = '44px'; bd.append(tabs, tb);
   });
