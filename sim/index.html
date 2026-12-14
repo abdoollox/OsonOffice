@@ -229,10 +229,10 @@
       const pb = pan.querySelector('#pBosh'); if (pb) pb.onclick = () => bosh();
     }
     pan.querySelector('.x').onclick = () => pan.classList.remove('on');
-    $('#bTop').hidden = !(id && window.SIM_TEKSHIR && SIM_TEKSHIR.PILOT[id]);
+    $('#bTop').hidden = !(id && window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id));
   }
 
-  // ---------- «Vazifani topshirish» (pilot: sim-tekshir.js PILOT) ----------
+  // ---------- «Vazifani topshirish» (tekshiriladigan vazifalar: sim-tekshir.js SHART, bormi) ----------
   // Holat serverga yuboriladi, server o'zi tekshiradi va yozib qo'yadi; to'g'ri bo'lsa — Exode'ga yoziladigan kod.
   // Javob faqat «Tasdiqlandi» / «Tasdiqlanmadi»: nima xatoligi aytilmaydi (o'quvchi o'zi topadi).
   const API = (prm.get('api') || 'https://updater-api.osonacademy.uz/sim-api').replace(/\/+$/, '');
@@ -242,7 +242,7 @@
   function topKorsat(html) { topQ.innerHTML = html + '<div class="ft"><button id="topYop">Yopish</button></div>'; topM.classList.add('on'); topQ.querySelector('#topYop').onclick = () => topM.classList.remove('on'); }
   let topBand = false;
   async function topshir() {
-    const id = SIM.D.sim.vazifa; if (!id || !SIM_TEKSHIR.PILOT[id] || topBand) return;
+    const id = SIM.D.sim.vazifa; if (!id || !SIM_TEKSHIR.bormi(id) || topBand) return;
     topBand = true; $('#bTop').disabled = true; SIM.saqla();
     topKorsat('<div class="mut">Tekshirilmoqda…</div>');
     try {
