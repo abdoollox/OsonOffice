@@ -64,7 +64,42 @@
     const sp = D.sprav;
     if (sp && Array.isArray(sp.mv) && Array.isArray(sp.tv)) sp.mv.forEach(m => { const s = sp.tv.find(y => y.id === m.id); const tv = s && D.tovarlar.find(x => x.nom === s.nom); if (tv && m.nom) mv[tv.id] = m.nom; });
     ((D.m3 && D.m3.vitrina) || []).filter(v => v.filial === f && v.soni > 0).forEach(v => { vykl[v.tovar] = v.soni; });
-    D.kassa.snap[f] = { vaqt: vaqt || D.bugun + ' ' + soat(), t, majMark: !!fl.majMark, nofaol, min, mv, vykl };
+    D.kassa.snap[f] = { vaqt: vaqt || D.bugun + ' ' + soat(), t, majMark: !!fl.majMark, nofaol, min, mv, vykl, adm: admSnap(D, f) };
+  }
+
+  // ---------- Admin sozlamalarining kassadagi nusxasi (snap[f].adm) — faqat «Синхронизация» bilan yangilanadi ----------
+  // Haqiqiysida Admin'dagi har o'zgarish kassaga sinxronizatsiyadan keyin keladi [T7 06:27, 17:07, 28:11, 33:43; T1 04:33]:
+  //   loginlar va kassa ruxsatlari (D.m5b; ruxsat qayta kirishda o'qiladi), mijozlar (D.klientlar — qarzsiz: balans onlayn so'raladi),
+  //   Справочники → Аналог/Замена (D.sprav), analog oynasi va referent taqiq (D.m5), «Ограничения на продажу» / «Ассортимент исключений» /
+  //   «Мин. / Макс. остаток» (D.m3), filiallar (lupa, rekvizitlar) va ularning qoldig'i («Поиск по филиалам»), «Типы денежных потоков».
+  const PUL_TURLARI = [{ nom: 'Инкассация', yon: 'Расход' }, { nom: 'Прочие приходы', yon: 'Приход' }, { nom: 'Прочие расходы', yon: 'Расход' }];
+  function admSnap(D, f) {
+    const J = x => x == null ? null : JSON.parse(JSON.stringify(x));
+    const M = D.m5b, sp = D.sprav, M3 = D.m3 || {};
+    const tid = n => { if (!n) return null; const t = D.tovarlar.find(x => x.nom === n || n.startsWith(x.nom) || x.nom.startsWith(n)); return t ? t.id : null; };
+    const bog = { analog: [], zamena: [] };
+    if (sp && sp.tv) ['analog', 'zamena'].forEach(tur => { const nom = id => (sp.tv.find(x => x.id === id) || {}).nom;
+      Object.entries(sp[tur] || {}).forEach(([k, L]) => { const kt = tid(nom(k)), lt = (L || []).map(x => tid(nom(x.id))).filter(Boolean); if (kt && lt.length) bog[tur].push([kt, lt]); }); });
+    const qol = {};
+    D.partiyalar.filter(p => p.dona > 0).forEach(p => { const fl = D.filiallar.find(x => x.id === p.filial);
+      if (!fl || !fl.qidiruv || !(fl.tur === 'ТТ' || fl.tur === 'С')) return;
+      const a = qol[p.filial] = qol[p.filial] || {}, x = a[p.tovar] = a[p.tovar] || { dona: 0, narx: 0, muddat: '' };
+      x.dona += p.dona; x.narx = Math.max(x.narx, p.chakana || 0); if (!x.muddat || (p.muddat && p.muddat < x.muddat)) x.muddat = p.muddat; });
+    return {
+      users: M && M.users ? M.users.map(u => ({ login: u.login, faol: u.faol !== false })) : null,
+      perm: M && M.perm ? J(M.perm) : null,
+      klientlar: (D.klientlar || []).map(c => ({ id: c.id, fio: c.fio, tel: c.tel, karta: c.karta, skidka: c.skidka, limit: c.limit, rassrochka: c.rassrochka || 0, tug: c.tug || '', faol: c.faol !== false })),
+      bog, m5: { analogOchiq: !!(D.m5 && D.m5.analog && D.m5.analog.ochiq), zapret: (D.m5 && D.m5.sozlama && D.m5.sozlama.zapret) || '' },
+      cheklovlar: J(M3.cheklovlar || []), istisnolar: J((M3.istisnolar || []).filter(x => !x.filial || x.filial === f)), minmax: J((M3.minmax || []).filter(x => x.filial === f)),
+      filiallar: D.filiallar.map(x => ({ id: x.id, nom: x.nom, tur: x.tur, kod: x.kod, qidiruv: !!x.qidiruv, rek: J(x.rek) })), qol,
+      pulTurlari: J(Array.isArray(D.pulTurlari) && D.pulTurlari.length ? D.pulTurlari : PUL_TURLARI),
+    };
+  }
+  // holat tayyorlangach (Admin qurilgan, D.m5b bor): kassa nusxasidagi Admin sozlamalari va kirgan foydalanuvchi ruxsatlari holatdagi qiymatga tenglanadi
+  function admYangila(D) {
+    Object.keys(D.kassa.snap).forEach(f => { D.kassa.snap[f].adm = admSnap(D, f); });
+    const a = (D.kassa.snap[D.kassa.filial] || {}).adm;
+    D.kassa.perm = D.kassa.user && a && a.perm && a.perm[D.kassa.user] ? JSON.parse(JSON.stringify(a.perm[D.kassa.user])) : null;
   }
 
   function baza(bugun) {
@@ -74,10 +109,11 @@
     // mijozlar — Admin «Клиенты» (admin-yangi.js, AdminSim.mijozlar) bilan bitta ro'yxat
     if (window.AdminSim && AdminSim.mijozlar) AdminSim.mijozlar(D); else D.klientlar = [];
     D.kassa = {
-      filial: 'f2', user: null, huquq: {}, smenalar: [], smenaN: 40, cheklar: [], chekN: 1200, otkazlar: [], pul: [], peremlar: [], snap: {},
-      tez: {}, analogPanel: true, autoOtkaz: true, istisno: [], ball: [], virtual: {}, jurnal: [], sotilganKodlar: [], joriy: null, oxirgiSinx: {},
+      // autoOtkaz — «Отказ» → «Автоотказ» (✓); boshlang'ich qiymati ETALONSIZ (o'chiq). perm — kirgan foydalanuvchining ruxsatlari (kirish paytidagi nusxadan).
+      // ikkinchi — «Возврат» yorlig'i ochilganda yonida turgan sotuv cheki (yoki aksincha). chekKim — «Чеки» dagi ro'yxat ('' — «Все»).
+      filial: 'f2', user: null, perm: null, smenalar: [], smenaN: 40, cheklar: [], chekN: 1200, otkazlar: [], pul: [], peremlar: [], snap: {},
+      tez: {}, analogPanel: true, autoOtkaz: false, istisno: [], ball: [], virtual: {}, jurnal: [], sotilganKodlar: [], joriy: null, ikkinchi: null, chekKim: '', oxirgiSinx: {},
     };
-    D.xodimlar.forEach(u => { D.kassa.huquq[u] = { vozvrat: true }; });
     D.sim = { vazifa: null, kodlar: [], oyna: 'kassa' };
     D.filiallar.filter(f => f.tur === 'ТТ').forEach(f => { snapYangila(D, f.id, D.bugun + ' 08:00'); D.kassa.oxirgiSinx[f.id] = D.bugun + ' 08:00'; D.kassa.tez[f.id] = []; });
     return D;
@@ -120,11 +156,17 @@
         return { tovar: q.tovar, dona: voz ? -q.dona : q.dona, summa: voz ? -s : s, xarid: voz ? -xarid : xarid, kodlar: (q.kodlar || []).slice() }; });
       if (c.klientCheg && qatorlar.length) qatorlar[0].summa -= voz ? -c.klientCheg : c.klientCheg;
       D.cheklar.push({ sana: c.sana, soat: +c.vaqt.slice(0, 2), filial: f, kassir: c.kassir, qatorlar, kassaChek: c.n, tip: c.tip });
+      // qarzga sotish — mijoz qarzi Admin'da faqat shu yerda (sinxronizatsiyada) ko'payadi [T7 25:53, 32:14]
+      if (c.kredit && c.klient) { const kl = (D.klientlar || []).find(x => x.id === c.klient);
+        if (kl) { kl.qarz = (kl.qarz || 0) + c.kredit.summa; (kl.tarix = kl.tarix || []).push(`${sanaRu(c.sana)} ${c.vaqt} — долг +${nf(c.kredit.summa)} (чек №${c.n}, срок ${sanaRu(c.kredit.muddat)})`); } }
       c.sinx = true; log.cheklar++;
     });
     K.otkazlar.filter(o => o.filial === f && !o.sinx).forEach(o => { D.otkazlar.push({ sana: o.sana, filial: f, tovar: o.tovar, sabab: o.avto ? 'Автоотказ' : 'Нет в наличии', soni: o.soni, kassir: o.kim, izoh: o.izoh || '' }); o.sinx = true; log.otkaz++; });
     D.kassaPul = D.kassaPul || [];
-    K.pul.filter(p => p.filial === f && !p.sinx).forEach(p => { D.kassaPul.push(Object.assign({}, p, { sinx: true })); p.sinx = true; log.pul++; });
+    K.pul.filter(p => p.filial === f && !p.sinx).forEach(p => { D.kassaPul.push(Object.assign({}, p, { sinx: true })); p.sinx = true; log.pul++;
+      // «Платежи по кредиту» — mijoz qarzi Admin'da sinxronizatsiyadan keyin yopiladi [T7 32:14]
+      if (p.tur === 'kredit') { const kl = (D.klientlar || []).find(x => x.id === p.klient);
+        if (kl) { kl.qarz = Math.max(0, (kl.qarz || 0) - p.summa); (kl.tarix = kl.tarix || []).push(`${sanaRu(p.sana)} ${p.vaqt} — оплата долга −${nf(p.summa)} (${p.vid})`); } } });
     K.peremlar.filter(p => p.dan === f && !p.sinx).forEach(p => {
       if (A && AdminSim.peremYarat) {
         const qatorlar = [];
@@ -159,7 +201,7 @@
   }
 
   window.SIM = window.SIM || {};
-  Object.assign(window.SIM, { KALIT, BUGUN, baza, snapYangila, sinx, nf, nf2, p2, sanaRu, soat, qatorSum, D: null, A: null, HOLATLAR: window.SIM && window.SIM.HOLATLAR || {},
+  Object.assign(window.SIM, { KALIT, BUGUN, baza, snapYangila, admSnap, admYangila, PUL_TURLARI, sinx, nf, nf2, p2, sanaRu, soat, qatorSum, D: null, A: null, HOLATLAR: window.SIM && window.SIM.HOLATLAR || {},
     saqla: () => SIM.D && AD.saqla(SIM.D),
     tovar: (D, nom) => D.tovarlar.find(t => t.nom === nom) || D.tovarlar.find(t => t.nom.startsWith(nom)) });
 })();

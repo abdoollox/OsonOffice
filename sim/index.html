@@ -176,7 +176,9 @@
     if (hl && hl.oyna) D.sim.oyna = hl.oyna; if (hl && hl.adminOyna) D.sim.adminOyna = hl.adminOyna;
     if (!hl || !hl.oyna) D.sim.oyna = D.sim.oyna || 'kassa';
     qur(D);
-    if (hl && hl.keyin) { hl.keyin(A, D, H); A.saqla(); KS.chiz(); }
+    if (hl && hl.keyin) hl.keyin(A, D, H);
+    // holatdagi Admin sozlamalari kassaga oldindan sinxronlangan deb olinadi (keyingi o'zgarishlar — faqat «Синхронизация» bilan)
+    SIM.admYangila(D); A.saqla(); KS.chiz();
     AdminData.saqla(D);
     return D;
   }

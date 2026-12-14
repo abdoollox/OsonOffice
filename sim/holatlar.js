@@ -209,7 +209,7 @@
     H.chek({ qatorlar: [['Магне B6 форте таб. п/о №40', 1], ['Биодент Стронг р-р 100мл №1', 1]], sana: H.kun(-1), vaqt: '17:32', smena: old, snapKam: false });
   });
   q('1.14-xodim', (D, H) => {
-    H.kassa({ filial: 'Аптека №2', user: 'kassir' }); H.smena({ ost: 100000 }); D.kassa.huquq.kassir.vozvrat = true;
+    H.kassa({ filial: 'Аптека №2', user: 'kassir' }); H.smena({ ost: 100000 });
     H.qoldiq('Ибупрофен 400мг №20', 'Аптека №2', 6); H.qoldiq('Цетиризин 10мг №10', 'Аптека №2', 6);
     H.chek({ qatorlar: [['Ибупрофен 400мг №20', 1], ['Цетиризин 10мг №10', 1]], vaqt: '11:40', sinx: false });
   });
@@ -219,6 +219,7 @@
     H.qoldiq('Вольтарен эмульгель 50г', 'Аптека №2', 6);
     H.chek({ qatorlar: [['Вольтарен эмульгель 50г', 1]], kassir: 'farm2', sana: H.kun(-1), vaqt: '19:40', smena: old });
     H.chek({ qatorlar: [['Парацетамол 500мг №10', 1]], kassir: 'kassir', vaqt: '09:12', sinx: false });
+    D.kassa.chekKim = 'kassir';   // «Чеки» ro'yxatida «kassir» tanlangan («Все» emas)
   });
   q('1.16-mijoz', (D, H) => { H.kassa({ filial: 'Аптека №1', user: 'kassir' }); H.smena({ ost: 150000 }); H.qoldiq('Гексорал спрей 40мл', 'Аптека №1', 0); H.qoldiq('Регидрон пак. №20', 'Аптека №1', 0); });
   q('1.16-xodim', (D, H) => {
