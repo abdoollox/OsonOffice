@@ -192,7 +192,7 @@
     [...R.ck.children].forEach(c => c.remove());
     const ckBox = h('div', 'ks-ck'); R.ck.appendChild(ckBox);
     const CC = [[43, '№', 'r'], [55, 'Мар...', 'c'], [70, 'Мар. %', 'c'], [40, 'М', 'c'], [440, 'Наименование'], [120, 'Цена розни...', 'r'], [130, 'Кол-во'], [110, 'Срок год...'],
-      [100, 'Скидка', 'r'], [130, 'Сумма розни...', 'r'], [70, 'НДС', 'r'], [180, 'Производитель'], [130, 'Серия']];
+      [90, 'НДС(12)', 'r'], [106, 'Скидка (п...', 'r'], [109, 'Сумма скидки', 'r'], [130, 'Сумма розни...', 'r'], [180, 'Производитель'], [130, 'Серия']];
     // analog paneli
     [...R.an.children].forEach(c => c.remove());
     const anBox = h('div', 'ks-an'); R.an.appendChild(anBox);
@@ -328,10 +328,10 @@
       j.qatorlar.forEach((q, i) => {
         const t = TV(q.tovar), pct = t.markirovka ? Math.min(100, Math.round((q.kodlar || []).length / qadoqSoni(q) * 100)) : null, s = qatorSum(q, t);
         const r = rowEl(CC, [String(i + 1), CBX(true), t.markirovka ? pct + '%' : '', t.markirovka ? '<span class="dm" title="Маркировка">▦</span>' : '', esc(kn(t)), nf(q.narx),
-          (j.vozvrat ? '-' : '') + fq(q.dona, t.qadoq), sanaRu((snap().t[q.tovar] || {}).muddat), q.cheg ? nf(q.cheg) : '', (j.vozvrat ? '-' : '') + nf(s), nf(Math.round(s * 12 / 112)), esc(t.ich), esc((snap().t[q.tovar] || {}).seriya || '')],
+          (j.vozvrat ? '-' : '') + fq(q.dona, t.qadoq), sanaRu((snap().t[q.tovar] || {}).muddat), nf(Math.round(s * 12 / 112)), q.cheg ? nf2(q.cheg / (q.narx * q.dona / t.qadoq) * 100) + '%' : '', q.cheg ? nf(q.cheg) : '', (j.vozvrat ? '-' : '') + nf(s), esc(t.ich), esc((snap().t[q.tovar] || {}).seriya || '')],
           i === ui.cur ? 'cur' : '', 30);
         if (t.markirovka) r.children[2].classList.add(pct >= 100 ? 'gr100' : 'pk50');
-        if (q.cheg) r.children[8].style.background = '#BDE7E3';
+        if (q.cheg) { r.children[9].style.background = '#BDE7E3'; r.children[10].style.background = '#BDE7E3'; }
         r.dataset.t = 'c-' + t.nom;
         r.onclick = e => { e.stopPropagation(); ui.cur = i; ckChiz(); };
         r.ondblclick = e => { e.stopPropagation(); ui.cur = i; if (e.target.closest('.dm') || [2, 3].includes([...r.children].indexOf(e.target.closest('.rw > div')))) return kodOyna(i); if (!j.vozvrat) qoshOyna(q.tovar, i); else qoshOyna(q.tovar, i, true); };
@@ -363,20 +363,24 @@
       const t = TV(tid), s = snap().t[tid] || { dona: 0, narx: 0 };
       const bor = idx != null ? j.qatorlar[idx] : null;
       const maxD = vozvrat ? (bor.maxDona || bor.dona) : s.dona - j.qatorlar.filter((q, i) => q.tovar === tid && i !== idx).reduce((a, q) => a + q.dona, 0);
-      const m = oyna('Добавить товар в чек', 820, 380, { tugmalar: [['Сохранить', () => saq(), 'pr'], ['Отмена', () => m.yop()]] });
-      m.bd.appendChild(h('div', '', `<b>${esc(kn(t))}</b> <span class="mut">${esc(t.ich)}</span>`));
-      m.bd.appendChild(h('div', 'mut', `Цена: <b style="color:#1E1E1E">${nf(bor ? bor.narx : s.narx)}</b> сум за упаковку · В упаковке: ${t.qadoq} шт · Остаток: <b style="color:#1E1E1E">${fq(maxD, t.qadoq)}</b>`));
+      const m = oyna('Добавить товар в чек', 900, 760, { tugmalar: [['Отмена', () => m.yop()], ['Сохранить', () => saq(), 'pr']] });
+      const nx = bor ? bor.narx : s.narx;
+      m.bd.appendChild(h('div', 'yel', esc(kn(t)), 'text-align:left;font-size:24px'));
+      const gr = h('div', 'box', '', 'gap:4px'); m.bd.appendChild(gr);
+      const ncb = inp('', { tur: 'checkbox', t: 'ne-shtuchno' }); ncb.checked = !!minS(t) || t.qadoq <= 1; ncb.disabled = true;
+      [['Производитель', esc(t.ich)], ['Штрих-код', esc(t.shtrix || '')], ['ИКПУ/МХИК', esc(t.ikpu || '')], ['Срок годности', sanaRu(s.muddat)], ['Серия', esc(s.seriya || '')],
+        ['Цена', nf2(nx)], ['Цена (шт.)', nf2(nx / t.qadoq)], ['НДС', '12,00']].forEach(([a, b]) => gr.appendChild(h('div', 'rr', `<label>${a}</label><span>${b}</span>`)));
+      const nl = h('label', 'cbl'); nl.append(ncb, document.createTextNode('Не продавать по штучно')); gr.appendChild(nl);
+      m.bd.appendChild(h('div', '', `Осталось: <b>${fq(maxD, t.qadoq)}</b> &nbsp;|&nbsp; В упаковке: <b>${t.qadoq}</b>`));
       const zap = adm().m5 && adm().m5.zapret;
       if (!vozvrat && zap && t.referent && (bor ? bor.narx : s.narx) > t.referent) { m.yop(); return xato(`Продажа выше референтной цены запрещена (${nf(t.referent)}).<br><span class="mut">Admin → Настройки → «Запрет продаж выше референтной цены».</span>`); }
-      const birlik = sel(t.qadoq > 1 && !minS(t) ? ['УП', 'ШТ'] : ['УП'], 'УП', { t: 'birlik', w: 100 });
-      if (minS(t)) m.bd.appendChild(h('div', 'mut', 'Продажа только целыми упаковками (Мин. кол-во для продажи).'));
-      const kol = inp(bor ? String(bor.dona % t.qadoq === 0 ? bor.dona / t.qadoq : bor.dona) : '1', { t: 'kol', w: 160 });
-      if (bor && bor.dona % t.qadoq) birlik.value = 'ШТ';
-      const r = h('div', 'rr'); r.append(h('label', '', 'Количество'), kol, birlik); m.bd.appendChild(r);
-      const sm = h('div', '', ''); m.bd.appendChild(sm);
-      const dona = () => Math.round(num(kol.value) * (birlik.value === 'ШТ' ? 1 : t.qadoq));
-      const yan = () => { sm.innerHTML = `Сумма: <b>${nf((bor ? bor.narx : s.narx) * dona() / t.qadoq)}</b> сум`; };
-      kol.oninput = yan; birlik.onchange = yan; yan();
+      const kol = inp(bor ? String(Math.floor(bor.dona / t.qadoq)) : '1', { t: 'kol', cls: 'big', w: 200 }), sht = inp(bor ? String(bor.dona % t.qadoq) : '0', { t: 'kol-sht', cls: 'big', w: 200 });
+      if (ncb.checked) { sht.disabled = true; sht.value = '0'; }
+      const r = h('div', 'rr'); r.append(h('label', '', 'Количество'), kol, h('span', '', 'УП'), sht, h('span', '', 'ШТ')); m.bd.appendChild(r);
+      const sm = h('div', 'yel', ''); sm.dataset.t = 'qosh-sum'; m.bd.appendChild(sm);
+      const dona = () => Math.round(num(kol.value) * t.qadoq + num(sht.value));
+      const yan = () => { sm.textContent = nf2(nx * dona() / t.qadoq); };
+      kol.oninput = yan; sht.oninput = yan; yan();
       function saq() {
         const d = dona();
         if (d <= 0) return xato('Количество должно быть больше нуля.');
@@ -386,7 +390,7 @@
         if (bor) { bor.dona = d; if (bor.kodlar && bor.kodlar.length > qadoqSoni(bor)) bor.kodlar = bor.kodlar.slice(0, qadoqSoni(bor)); qayta(); }
         else qosh(tid, d);
       }
-      kol.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') saq(); if (e.key === 'Escape') m.yop(); });
+      [kol, sht].forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') saq(); if (e.key === 'Escape') m.yop(); }));
       setTimeout(() => { kol.focus(); kol.select(); }, 30);
     }
     function cheklov(tid) { return (adm().cheklovlar || []).find(c => c.tovar === tid); }   // «Ограничения на продажу» — kassa nusxasidan
@@ -429,13 +433,22 @@
     }
     function kodOyna(i) {
       const j = joriy(), q = j.qatorlar[i]; if (!q) return; const t = TV(q.tovar); if (!t.markirovka) return;
-      const m = oyna('Список добавленных маркировок', 1000, 520, { tugmalar: [['Закрыть', () => { m.yop(); qayta(); }]] });
-      const ki = inp('', { t: 'kod', w: 640 }); ki.placeholder = 'DataMatrix код';
-      const r = h('div', 'rr'); r.append(ki, tugma('Добавить', () => add(), 'pr')); m.bd.appendChild(h('div', '', `<b>${esc(t.nom)}</b> — упаковок: ${qadoqSoni(q)}`)); m.bd.appendChild(r);
-      const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw); const st = h('div', ''); m.bd.appendChild(st);
-      const chiz2 = () => { tw.innerHTML = ''; tw.appendChild(jadval([['№', (x, k) => k + 1, 'n'], ['Маркировка', x => esc(x)], ['', (x, k) => `<span data-t="kod-del-${k}" style="color:#E2231A;cursor:pointer">✕</span>`]], q.kodlar || []));
+      const m = oyna('Список добавленных маркировок', 1000, 720);
+      m.bd.appendChild(h('div', 'yel', `${esc(t.nom)}<br>(${esc(t.ich)})`, 'text-align:left;font-size:20px'));
+      m.bd.appendChild(h('div', '', `Количество:  ${fq(q.dona, t.qadoq).replace(' уп', '')} (${qadoqSoni(q)} уп)`, 'font-size:20px'));
+      const st = h('div', '', '', 'font-size:22px;font-weight:700'); const cbs = h('div', '', '', 'margin-left:auto;display:flex;flex-direction:column;gap:4px');
+      const onl = inp('', { tur: 'checkbox', t: 'mk-online' }), avz = inp('', { tur: 'checkbox', t: 'mk-avto' }); avz.checked = K().mkAvto !== false; avz.onchange = () => { K().mkAvto = avz.checked; saqla(); };
+      [[onl, 'Онлайн проверка (aslbelgisi.uz)'], [avz, 'Автозакрытие окна']].forEach(([c, a]) => { const l = h('label', 'cbl'); l.append(c, document.createTextNode(a)); cbs.appendChild(l); });
+      const sr = h('div', 'rr'); sr.append(st, cbs); m.bd.appendChild(sr);
+      const ki = inp('', { t: 'kod', w: 640 });
+      const r = h('div', 'rr'); r.append(h('label', '', 'Маркировка', 'width:110px'), ki, tugma('Добавить', () => add(), 'pr')); m.bd.appendChild(r);
+      const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
+      const bx = tugma('▦ MS Excel', yoq('MS Excel')); const fr = h('div', 'bar'); fr.appendChild(bx); m.bd.appendChild(fr);
+      const chiz2 = () => { const KL = q.kodlar || []; tw.innerHTML = ''; tw.appendChild(jadval([['Маркировка', x => esc(x)], ['Кол-во тов...', () => '1', 'n'], ['Дата', () => sanaRu(D().bugun) + ' ' + vaqt()], ['', (x, k) => `<span data-t="kod-del-${k}" style="color:#E2231A;cursor:pointer">✕</span>`]], KL,
+          { jami: [String(KL.length), String(KL.length), '', ''] }));
         tw.querySelectorAll('[data-t^=kod-del]').forEach(e => e.onclick = ev => { ev.stopPropagation(); q.kodlar.splice(+e.dataset.t.slice(8), 1); chiz2(); qayta(); });
-        st.innerHTML = (q.kodlar || []).length >= qadoqSoni(q) ? '<b class="grn">Все маркировки отсканированы</b>' : `<span class="red">Отсканировано: ${(q.kodlar || []).length} из ${qadoqSoni(q)}</span>`; };
+        const all = KL.length >= qadoqSoni(q); st.textContent = all ? 'Все маркировки отсканированы' : 'УПАКОВКА'; st.style.color = all ? '#1A2DC8' : '#2E8B2E';
+        [ki, r].forEach(x => { x.style.opacity = all ? .45 : 1; }); if (all && avz.checked && KL.length) setTimeout(() => { if (stack.includes(m)) { m.yop(); qayta(); } }, 400); };
       function add() {
         const r2 = kodTahlil(ki.value); if (!r2) return xato('Неверный формат кода маркировки.');
         if (r2.t && r2.t.id !== t.id) return xato('Код маркировки не соответствует товару.');
@@ -460,14 +473,17 @@
       if (tur === 'pos' && j.qatorlar[ui.cur] && (cheklov(j.qatorlar[ui.cur].tovar) || {}).chegirmasiz) return xato('Товар не участвует в скидках (Ограничения на продажу).');
       const q = tur === 'pos' ? j.qatorlar[ui.cur] : null;
       if (tur === 'pos' && !q) return xato('Выберите позицию в чеке.');
-      const m = oyna(tur === 'pos' ? 'Скидка на позицию' : 'Скидка на чек', 760, 360, { tugmalar: [['Сохранить', () => saq(), 'pr'], ['Отмена', () => m.yop()]] });
+      const m = oyna('Скидка', 760, tur === 'pos' ? 620 : 380, { tugmalar: [['Сохранить', () => saq(), 'pr']] });
       const base = tur === 'pos' ? q.narx * q.dona / TV(q.tovar).qadoq : j.qatorlar.reduce((a, x) => a + x.narx * x.dona / TV(x.tovar).qadoq, 0);
-      m.bd.appendChild(h('div', '', tur === 'pos' ? `<b>${esc(TV(q.tovar).nom)}</b> — сумма ${nf(base)}` : `Сумма чека: <b>${nf(base)}</b>`));
+      if (tur === 'pos') { const bx = h('div', 'box'); [['Наименование', TV(q.tovar).nom], ['Производитель', TV(q.tovar).ich], ['Кол-во', fq(q.dona, TV(q.tovar).qadoq)]].forEach(([a, b]) => bx.appendChild(h('div', 'rr', `<label>${a}</label><span>${esc(b)}</span>`))); m.bd.appendChild(bx);
+        m.bd.append(qator('Цена розничная', h('span', '', nf2(q.narx)))); }
+      m.bd.append(qator('Сумма розничная', h('span', '', nf2(base))));
       const pf = inp(tur === 'pos' ? (q.cheg && !q.chekdan ? '' : '') : (j.chekCheg && j.chekCheg.foiz ? String(j.chekCheg.foiz) : ''), { t: 'cheg-foiz', w: 160 });
       const ps = inp(tur === 'pos' ? (q.cheg && !q.chekdan ? String(q.cheg) : '') : (j.chekCheg && j.chekCheg.sum ? String(j.chekCheg.sum) : ''), { t: 'cheg-sum', w: 160 });
-      m.bd.append(qator('Скидка (процент)', pf), qator('Скидка (сумма)', ps));
-      const nt = h('div', 'mut', '', 'font-size:15px'); m.bd.appendChild(nt);
-      pf.oninput = () => { if (pf.value) ps.value = ''; }; ps.oninput = () => { if (ps.value) pf.value = ''; };
+      const qs = h('span', ''); qs.dataset.t = 'cheg-qolgan';
+      m.bd.append(qator('Скидка (процент)', pf), qator('Скидка (сумма)', ps), qator('Сумма розничная со скидкой', qs));
+      const yan = () => { const f = num(pf.value), s2 = num(ps.value); qs.textContent = nf2(base - (f ? base * f / 100 : s2)); };
+      pf.oninput = () => { if (pf.value) ps.value = ''; yan(); }; ps.oninput = () => { if (ps.value) pf.value = ''; yan(); }; yan();
       function saq() {
         const f = num(pf.value), s = num(ps.value);
         if (f < 0 || f > 100 || s < 0 || s > base) return xato('Неверная скидка.');
@@ -971,13 +987,14 @@
 
     // ---------- pul operatsiyalari ----------
     const VIDLAR = ['Наличные', 'Uzcard', 'Humo', 'Единый QR', 'Click', 'Payme', 'Uzum', 'Xazna', 'UDS', 'Банковский перевод'];   // [B:kassa-pul VIDS]
+    const pulNomer = p => K().pul.filter(x => x.filial === p.filial && (x.tur === p.tur || (/prixod|rasxod/.test(x.tur) && /prixod|rasxod/.test(p.tur)))).indexOf(p) + 1;
     function pulQosh(o) { const s = smena(); K().pul.push(Object.assign({ id: 'pl' + Date.now() % 1e7 + K().pul.length, filial: F(), smena: s.n, sana: D().bugun, vaqt: vaqt(), kim: user(), sinx: false }, o)); saqla(); }
     function postOplOyna() {
       const m = oyna('Оплата поставщикам', 1700, 820, { tugmalar: [['Новая оплата', () => yangi(), 'pr'], ['Закрыть', () => m.yop()]] });
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       const ch = () => { const L = K().pul.filter(p => p.filial === F() && p.tur === 'post').slice().reverse(); tw.innerHTML = '';
-        tw.appendChild(jadval([['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Поставщик', p => esc((D().postavshiklar.find(x => x.id === p.post) || {}).nom)], ['Договор', p => esc(p.dogovor || '')], ['Вид оплаты', p => esc(p.vid)],
-          ['Сумма', p => nf2(p.summa), 'n'], ['Описание', p => esc(p.opis)], ['Пользователь', p => esc(p.kim)], ['Смена', p => p.smena, 'n']], L)); };
+        tw.appendChild(jadval([['', () => ''], ['Номер', p => pulNomer(p), 'n'], ['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Поставщик', p => esc((D().postavshiklar.find(x => x.id === p.post) || {}).nom)], ['Договор', p => esc(p.dogovor || '')], ['Вид оплаты', p => esc(p.vid)],
+          ['Сумма', p => nf2(p.summa), 'n'], ['Кассир', p => esc(p.kim)], ['Смена', p => p.smena, 'n'], ['Описание', p => esc(p.opis)]], L, { jami: [String(L.length), '', '', '', '', '', nf2(L.reduce((a, p) => a + p.summa, 0)), '', '', ''] })); };
       ch();
       function yangi() {
         if (smenaYoq()) return;
@@ -995,7 +1012,8 @@
       const m = oyna('Денежный поток', 1700, 820, { tugmalar: [['Приход', () => yangi('prixod'), 'pr'], ['Расход', () => yangi('rasxod'), 'pr'], ['Закрыть', () => m.yop()]] });
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       const ch = () => { const L = K().pul.filter(p => p.filial === F() && (p.tur === 'prixod' || p.tur === 'rasxod')).slice().reverse(); tw.innerHTML = '';
-        tw.appendChild(jadval([['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Тип', p => p.tur === 'prixod' ? 'Приход' : 'Расход'], ['Тип операции', p => esc(p.tip)], ['Вид оплаты', p => esc(p.vid)], ['Сумма', p => nf2(p.summa), 'n'], ['Описание', p => esc(p.opis)], ['Пользователь', p => esc(p.kim)]], L,
+        tw.appendChild(jadval([['', () => ''], ['Номер', p => pulNomer(p), 'n'], ['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Тип', p => esc(p.tip || '')], ['Приход', p => p.tur === 'prixod' ? nf2(p.summa) : '', 'n'], ['Расход', p => p.tur === 'rasxod' ? nf2(p.summa) : '', 'n'],
+          ['Вид оплаты', p => esc(p.vid)], ['Описание', p => esc(p.opis)], ['Смена', p => p.smena, 'n'], ['Пользователь', p => esc(p.kim)]], L,
           { cls: p => p.tur === 'rasxod' ? 'pk' : '' })); };
       ch();
       function yangi(tur) {
@@ -1009,10 +1027,14 @@
       }
     }
     function kreditTolOyna() {
-      const m = oyna('Платежи по кредиту', 1700, 820, { tugmalar: [['Добавить', () => yangi(), 'pr'], ['Закрыть', () => m.yop()]] });
+      const m = oyna('Платежи по кредиту', 1700, 820, { tugmalar: [['Закрыть', () => m.yop()]] });
+      const d1 = inp(D().bugun, { tur: 'date', t: 'kp-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'kp-d2', w: 190 });
+      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить'; const bQ = tugma('+ Добавить', () => yangi(), 'pr'); bQ.dataset.t = 'b-Добавить';
+      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, bOb, bQ); m.bd.appendChild(bar); [d1, d2].forEach(i => i.onchange = () => ch());
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
-      const ch = () => { const L = K().pul.filter(p => p.filial === F() && p.tur === 'kredit').slice().reverse(); tw.innerHTML = '';
-        tw.appendChild(jadval([['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Клиент', p => esc(klient(p.klient).fio)], ['Вид оплаты', p => esc(p.vid)], ['Сумма', p => nf2(p.summa), 'n'], ['Описание', p => esc(p.opis)], ['Пользователь', p => esc(p.kim)]], L)); };
+      const ch = () => { const L = K().pul.filter(p => p.filial === F() && p.tur === 'kredit' && p.sana >= d1.value && p.sana <= d2.value).slice().reverse(); tw.innerHTML = '';
+        tw.appendChild(jadval([['', () => ''], ['Номер', p => pulNomer(p), 'n'], ['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Покупатель', p => esc(klient(p.klient).fio)], ['Сумма', p => nf2(p.summa), 'n'], ['Вид оплаты', p => esc(p.vid)], ['Смена', p => p.smena, 'n'], ['Описание', p => esc(p.opis)]], L,
+          { jami: [String(L.length), '', '', '', nf2(L.reduce((a, p) => a + p.summa, 0)), '', '', ''] })); };
       ch();
       function yangi() {
         if (smenaYoq()) return;
@@ -1082,29 +1104,39 @@
       const tabs = h('div', 'tabs2', '<span class="on" data-t="tab-aktiv">Активный</span><span data-t="tab-moi">Мои балы</span>'); m.bd.appendChild(tabs);
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       const akt = () => { tw.innerHTML = ''; const L = (K().ball || []).filter(b => !b.filial || b.filial === F());
-        tw.appendChild(jadval([['Наименование', b => esc(TV(b.tovar).nom)], ['Производитель', b => esc(TV(b.tovar).ich)], ['Тип', b => b.tur], ['Балл', b => b.tur === 'Процент' ? b.qiymat + ' %' : nf(b.qiymat), 'n'], ['Дата с', b => sanaRu(b.dan)], ['по', b => sanaRu(b.gacha)]], L)); };
+        tw.appendChild(jadval([['Наименование', b => esc(TV(b.tovar).nom)], ['Производитель', b => esc(TV(b.tovar).ich)], ['Дата с', b => sanaRu(b.dan)], ['по', b => sanaRu(b.gacha)], ['Балл', b => b.tur === 'Процент' ? nf2(b.qiymat) : nf2(b.qiymat), 'n'], ['Тип', b => b.tur],
+          ['Срок годности', b => sanaRu((snap().t[b.tovar] || {}).muddat)]], L, { jami: [String(L.length), '', '', '', '', '', ''] })); };
       const moi = () => { tw.innerHTML = ''; const rows = [];
         K().cheklar.filter(c => c.filial === F() && c.kassir === user() && c.holat === 'Закрыто' && c.tip === 'Продажа').forEach(c => c.qatorlar.forEach(q => { const b = ballOf(q.tovar); if (b) rows.push({ c, q, b, ball: b.tur === 'Процент' ? Math.round(qatorSum(q, TV(q.tovar)) * b.qiymat / 100) : b.qiymat * qadoqSoni(q) }); }));
         const jm = rows.reduce((a, x) => a + x.ball, 0);
-        const t = jadval([['Чек номер', x => x.c.n, 'n'], ['Чек дата', x => sanaRu(x.c.sana) + ' ' + x.c.vaqt], ['Наименование', x => esc(TV(x.q.tovar).nom)], ['Количество', x => fq(x.q.dona, TV(x.q.tovar).qadoq)], ['Сумма розничная', x => nf(qatorSum(x.q, TV(x.q.tovar))), 'n'],
-          ['Тип', x => x.b.tur], ['Балл', x => nf(x.ball), 'n']], rows, { jami: ['', '', '', '', '', 'ИТОГО', nf(jm)] });
+        const t = jadval([['Чек дата', x => sanaRu(x.c.sana) + ' ' + x.c.vaqt], ['Чек н...', x => x.c.n, 'n'], ['Наименование', x => esc(TV(x.q.tovar).nom)], ['Производите...', x => esc(TV(x.q.tovar).ich)], ['Балл', x => nf2(x.ball), 'n'],
+          ['Цена ро...', x => nf2(x.q.narx), 'n'], ['Колич...', x => qadoqSoni(x.q), 'n'], ['Сумма роз...', x => nf2(qatorSum(x.q, TV(x.q.tovar))), 'n'], ['Скид...', x => nf2(x.q.cheg || 0), 'n']], rows,
+          { jami: ['', '', String(rows.length), '', nf2(jm), '', '', nf2(rows.reduce((a, x) => a + qatorSum(x.q, TV(x.q.tovar)), 0)), ''] });
         tw.appendChild(t); tw.dataset.jami = jm; };
       tabs.children[0].onclick = () => { tabs.children[0].classList.add('on'); tabs.children[1].classList.remove('on'); akt(); };
       tabs.children[1].onclick = () => { tabs.children[1].classList.add('on'); tabs.children[0].classList.remove('on'); moi(); };
       akt();
     }
     function kassirSotuv() {
-      const m = oyna('Продажа по кассирам', 1700, 860, { tugmalar: [['Экспорт', yoq('Экспорт')], ['Закрыть', () => m.yop()]] });
-      const d1 = inp(D().bugun, { tur: 'date', t: 'pk-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'pk-d2', w: 190 }), ks = sel([['', 'Все'], ...D().xodimlar.map(x => [x, x])], user(), { t: 'pk-kassir', w: 200 });
-      const bar = h('div', 'rr'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, h('span', '', 'Кассир'), ks, tugma('Обновить', () => ch(), 'pr')); m.bd.appendChild(bar);
+      const m = oyna('Продажа по кассирам', 2200, 860, { tugmalar: [['Закрыть', () => m.yop()]] });
+      const d1 = inp(D().bugun, { tur: 'date', t: 'pk-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'pk-d2', w: 190 }), ks = sel([['', 'Все'], ...loginlar().map(x => [x, x])], user(), { t: 'pk-kassir', w: 260 });
+      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить'; const bE = tugma('▦ Экспорт', yoq('Экспорт')); bE.dataset.t = 'b-Экспорт';
+      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, h('span', '', 'Кассир'), ks, bOb, bE); m.bd.appendChild(bar);
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       function ch() {
         const L = K().cheklar.filter(c => c.filial === F() && c.holat === 'Закрыто' && c.sana >= d1.value && c.sana <= d2.value && (!ks.value || c.kassir === ks.value));
-        const by = {}; L.forEach(c => { const k = c.sana + '|' + c.kassir; const x = by[k] = by[k] || { sana: c.sana, kassir: c.kassir, n: 0, sot: 0, voz: 0, nal: 0, kart: 0 }; x.n++;
-          const s = c.jami - (c.klientCheg || 0); if (c.tip === 'Возврат') x.voz += s; else { x.sot += s; x.nal += (c.tolov || {}).nal || 0; x.kart += (c.tolov || {}).karta || 0; } });
+        const VT = { UzCard: 'uz', Uzcard: 'uz', HUMO: 'humo', Humo: 'humo', 'Единый QR': 'qr', Click: 'click', Payme: 'payme', Uzum: 'uzum', Xazna: 'xazna', UDS: 'uds' };
+        const KEYS = ['nal', 'uz', 'humo', 'qr', 'click', 'payme', 'uzum', 'xazna', 'uds', 'str'];
+        const by = {}; L.forEach(c => { const voz = c.tip === 'Возврат', k = c.sana + '|' + c.kassir + '|' + c.tip;
+          const x = by[k] = by[k] || { sana: c.sana, kassir: c.kassir, voz, n: 0, pos: 0, sum: 0, sk: 0, last: '' }; x.n++; x.pos += c.qatorlar.length; x.last = sanaRu(c.sana) + ' ' + c.vaqt;
+          const z = voz ? -1 : 1, t2 = c.tolov || {}; x.sum += z * (c.jami - (c.klientCheg || 0)); x.sk += chCheg(c);
+          x.nal = (x.nal || 0) + (t2.nal || 0); if (t2.karta) { const kk = VT[t2.kartaTur] || 'uz'; x[kk] = (x[kk] || 0) + t2.karta; } });
         const rows = Object.values(by).sort((a, b) => a.sana.localeCompare(b.sana));
-        tw.innerHTML = ''; const t = jadval([['Дата', x => sanaRu(x.sana)], ['Кассир', x => esc(x.kassir)], ['Чеков', x => x.n, 'n'], ['Продажа', x => nf2(x.sot), 'n'], ['Наличные', x => nf2(x.nal), 'n'], ['Карта', x => nf2(x.kart), 'n'], ['Возврат', x => nf2(-x.voz), 'n'], ['Итого', x => nf2(x.sot - x.voz), 'n']], rows,
-          { jami: ['', 'ИТОГО', rows.reduce((a, x) => a + x.n, 0), nf2(rows.reduce((a, x) => a + x.sot, 0)), '', '', nf2(-rows.reduce((a, x) => a + x.voz, 0)), nf2(rows.reduce((a, x) => a + x.sot - x.voz, 0))] });
+        const S = k => rows.reduce((a, x) => a + (x[k] || 0), 0);
+        tw.innerHTML = ''; const t = jadval([['Дата', x => sanaRu(x.sana)], ['Кассир', x => esc(x.kassir)], ['Тип', x => x.voz ? 'Возврат' : 'Продажа'], ['Чеки', x => x.n, 'n'], ['Позиции', x => x.pos, 'n'], ['Сумма розничная', x => nf2(x.sum), 'n'],
+          ['Сумма скидки', x => nf2(x.sk), 'n'], ['Последний чек', x => x.last], ...[['Наличные', 'nal'], ['UzCARD', 'uz'], ['HUMO', 'humo'], ['Единый QR', 'qr'], ['Click', 'click'], ['Payme', 'payme'], ['Uzum', 'uzum'], ['XAZNA', 'xazna'], ['UDS', 'uds'], ['Страховая п...', 'str']]
+            .map(([a, k]) => [a, x => nf2(x[k] || 0), 'n'])], rows,
+          { cls: x => x.voz ? 'pk' : '', jami: [String(rows.length), '', '', S('n'), S('pos'), nf2(S('sum')), nf2(S('sk')), '', ...KEYS.map(k => nf2(S(k)))] });
         tw.appendChild(t);
       }
       [d1, d2, ks].forEach(i => i.onchange = ch); ch();
@@ -1117,8 +1149,11 @@
       function ch() {
         const s = q.value.trim(); const rows = [];
         K().cheklar.filter(c => c.filial === F() && c.holat === 'Закрыто').forEach(c => c.qatorlar.forEach(x => (x.kodlar || []).forEach(k => { if (!s || k.includes(s)) rows.push({ c, x, k }); })));
-        tw.innerHTML = ''; const t = jadval([['Чек', y => y.c.n, 'n'], ['Статус', () => 'Закрыто'], ['Дата', y => sanaRu(y.c.sana) + ' ' + y.c.vaqt], ['Кассир', y => esc(y.c.kassir)], ['Наименование', y => esc(TV(y.x.tovar).nom)],
-          ['Маркировка', y => esc(y.k)], ['Цена', y => nf(y.x.narx), 'n'], ['Количество', () => '1 уп']], rows.reverse());
+        rows.reverse(); const ps = y => nf2(qatorSum(Object.assign({}, y.x, { dona: TV(y.x.tovar).qadoq, cheg: y.x.cheg ? y.x.cheg / qadoqSoni(y.x) : 0 }), TV(y.x.tovar)));
+        tw.innerHTML = ''; const t = jadval([['Чек', y => y.c.n, 'n'], ['Статус чека', () => 'Закрыто'], ['Дата и время (чек)', y => sanaRu(y.c.sana) + ' ' + y.c.vaqt], ['Кассир', y => esc(y.c.kassir)], ['Наименование', y => esc(TV(y.x.tovar).nom)],
+          ['Производитель', y => esc(TV(y.x.tovar).ich)], ['Маркиров...', y => esc(y.k)], ['Дата и время (от...', y => sanaRu(y.c.sana) + ' ' + y.c.vaqt], ['Цена розничн...', y => nf2(y.x.narx), 'n'], ['Кол-во', () => '1 уп'],
+          ['Срок год...', y => sanaRu((snap().t[y.x.tovar] || {}).muddat)], ['Сумма розничная', ps, 'n'], ['Скидка (п...', y => y.x.cheg ? nf2(y.x.cheg / (y.x.narx * y.x.dona / TV(y.x.tovar).qadoq) * 100) + '%' : '0,00%', 'n']], rows,
+          { jami: ['', '', '', '', String(rows.length), '', String(rows.length), '', '', '', 'Итого', '', ''] });
         [...t.tBodies[0].rows].forEach((tr, i) => { if (rows[i]) tr.dataset.t = 'mt-' + rows[i].c.n; }); tw.appendChild(t);
         if (!rows.length) tw.appendChild(h('div', 'mut', 'Ничего не найдено.', 'padding:10px'));
       }
@@ -1138,7 +1173,7 @@
     const MENU = {
       'Чеки': el => dd(...tagida(el), [['Чеки', () => cheklarOyna()], ['Отложенные чеки', otlCheklarOyna]]),
       'Смена': el => dd(...tagida(el), [['Смена', () => smenaOyna()], ['История кассовых смен', smenaTarix]]),
-      'Денежные операции': el => dd(...tagida(el), [['Клиенты', null, { g: 1 }], ['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['Поставщики', null, { g: 1 }], ['Оплата поставщикам', postOplOyna],
+      'Денежные операции': el => dd(...tagida(el), [['Клиенты', null, { g: 1 }], ['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['Взаиморасчеты', yoq('Взаиморасчеты'), { off: 1 }], ['Поставщики', null, { g: 1 }], ['Оплата поставщикам', postOplOyna],
         ['Приход/Расход', null, { g: 1 }], ['Денежный поток', pulOqimOyna]]),
       'Поиск по филиалам': () => filialQidir(ui.sel ? TV(ui.sel).nom : ''),
       'Отчеты': el => dd(...tagida(el), [['Мотивация', yoq('Мотивация'), { off: 1 }], ['Система баллов', ballOyna], ['Движение товара', yoq('Движение товара'), { off: 1 }], ['Детализация', yoq('Детализация'), { off: 1 }],
@@ -1165,7 +1200,7 @@
       return yoq({ pred: 'Пред. список', uds: 'UDS', strah: 'Страхование' }[k])();
     }
     const skEl = R.lp.querySelector('.sk'); skEl.dataset.t = 'lp-skidka';
-    skEl.onclick = e => { e.stopPropagation(); const b = R.box(skEl); dd(b.x + b.w, b.y, [['Скидка на позицию', () => chegOyna('pos')], ['Скидка на чек', () => chegOyna('chek')]]); };
+    skEl.onclick = e => { e.stopPropagation(); const b = R.box(skEl); dd(b.x + b.w, b.y, [['Скидка на позицию', () => chegOyna('pos')], ['Скидка на весь чек', () => chegOyna('chek')]]); };
     R.app.querySelector('.dmed').onclick = e => { e.stopPropagation(); yoq('DMED')(); };
     Object.entries(R.tbIcons).forEach(([n, e]) => { e.dataset.t = 'tb-' + n; e.onclick = ev => { ev.stopPropagation();
       if (n === 'bystry') { otkazOyna(ui.sel); return; }   // «Отказ (INSERT)»

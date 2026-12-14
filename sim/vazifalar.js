@@ -277,7 +277,7 @@ window.SIM_VAZIFALAR = {
   "keys": "Mijoz («Аптека №2» kassiri): «Mijoz kechagi Вольтарен chekining nusxasini so'rayapti. Чеки da yo'q — dastur o'chirib yuboribdi!»",
   "vazifa": "Chekni toping va nusxasini chop eting.",
   "top": [
-   "1-rasm: «Чеки» — kechagi sana, «Все» yoqilgan, Вольтарен cheki tanlangan.",
+   "1-rasm: «Чеки» — kechagi sana, «Все» tanlangan, Вольтарен cheki tanlangan.",
    "Gap: mijozga javob (2–3 gap): chek nega ko'rinmagan va qanday topiladi."
   ]
  },
@@ -288,17 +288,18 @@ window.SIM_VAZIFALAR = {
   "vazifa": "Bu talabni dasturda qoldiring — xaridchi keyingi buyurtmada ko'rsin.",
   "top": [
    "1-rasm: menyudagi «Отказ» ro'yxati — Гексорал 2 va Регидрон 1.",
-   "Gap: kassa qachon o'zi otkaz yozishni taklif qiladi (3 shart)?"
+   "Gap: «Автоотказ» yoqilgan bo'lsa, kassa qachon o'zi otkaz yozadi (3 shart)?"
   ]
  },
  "1.16-xodim": {
   "nom": "1.16 Otkaz yozish — mahsulot bo'lmaganda",
   "rol": "xodim",
-  "keys": "Mijoz («Аптека №2» mudirasi): «Смекта bir haftadan beri yo'q, xaridchi buyurtmaga qo'shmabdi — «otkaz yo'q edi» deydi. Kassirlar esa kassa har kuni nimadir so'rayapti deyapti.»",
-  "vazifa": "Sababini toping va hal qiling: Смектага bo'lgan talab xaridchiga yetib borsin.",
+  "keys": "Mijoz («Аптека №2» mudirasi): «Смекта bir haftadan beri yo'q, xaridchi buyurtmaga qo'shmabdi — «otkaz yo'q edi» deydi. Boshqa filialda dori tugasa otkaz o'zi yoziladi, bizda nega yozilmaydi?»",
+  "vazifa": "Sababini toping va hal qiling: Смектага bo'lgan talab xaridchiga yetib borsin, keyin tugagan dorilar otkazga o'zi tushsin.",
   "top": [
-   "1-rasm: «Отказ» ro'yxati — Смекта otkazi.",
-   "Gap: mijozga javob (2–3 gap): kassa nimani so'rayotgan edi va otkaz nima uchun kerak."
+   "1-rasm: «Отказ» menyusi — «Автоотказ» ✓ belgisi bilan.",
+   "2-rasm: «Отказ» ro'yxati — Смекта otkazi.",
+   "Gap: mijozga javob (2–3 gap): otkaz nega yozilmagan va endi qanday ishlaydi."
   ]
  },
  "1.17-mijoz": {
@@ -339,7 +340,7 @@ window.SIM_VAZIFALAR = {
   "keys": "«Аптека №1», kun oxiri. Kassadagi naqd pulni sanadingiz: 1 250 000 so'm. Dastur esa boshqa summa ko'rsatyapti. Tushda mudira xo'jalik uchun kassadan 100 000 so'm olganini aytdi.",
   "vazifa": "Farqni toping va bartaraf eting, so'ng smenani yopib, hisobotni chop eting.",
   "top": [
-   "1-rasm: «Общий» yorlig'i — kassada bo'lishi kerak summa 1 250 000, «Денежный поток/расход» 100 000.",
+   "1-rasm: «Общий» yorlig'i — «Денежный поток/расход» −100 000 va jami 1 050 000 (+ «Остаток на начало» 200 000 = 1 250 000).",
    "2-rasm: «История кассовых смен» — smena yopilgan.",
    "Gap: dastur kassadagi summani qanday hisoblaydi (formula)?"
   ]
@@ -351,7 +352,7 @@ window.SIM_VAZIFALAR = {
   "vazifa": "Sababini toping va hal qiling: smenadagi summa haqiqiy pulga teng bo'lsin, keyin smenani yoping.",
   "top": [
    "1-rasm: «Чеки» — Аквадетрим qaytarish cheki (pushti).",
-   "2-rasm: «Общий» — «Возврат» qatori va kassada bo'lishi kerak summa (yopishdan oldin).",
+   "2-rasm: «Общий» — «Возврат» → «Наличные» qatori va jami summa (yopishdan oldin).",
    "Gap: mijozga javob (2–3 gap): dastur xato qilmagan — farq qayerdan chiqdi."
   ]
  },
