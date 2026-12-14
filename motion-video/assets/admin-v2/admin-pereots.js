@@ -201,12 +201,12 @@
     A.sarlavha('Переоценка', { orqaga: () => A.och('pereots'), tugmalar: (akt && window.SIM_TALABA === true ? [nds118()] : []).concat([xlB, ex], akt ? [] : [udl, ps]) });
     // o'quvchi rejimi — haqiqiy 1.1.8 (solishtirish-admin.md 13-band): aktiv hujjatda qizil «Сделать ставку НДС как в поступлений».
     //   14.12 haqiqiy Admin'dan (etalon-1.1.8/pereots-nds-tasdiq.jpg; tugma faqat tasdiq oynasini ochadi): «!» · «Хотите ли вы, сделать ставку НДС как в поступлений?» ·
-    //   qizil «Вы не можете вернуть свое действие» · Отменить | Подтвердить. Подтвердить → server yangi Переоценка hujjatini yaratadi (ставка НДС — kirimdagidek;
-    //   Обновление 1.0.106), «Успешно» va yangi hujjat yangi oynada ochiladi. Yangi hujjatning holati/ko'rinishi ETALONSIZ — simulyatsiyada yaratilmaydi (xabar chiqadi).
+    //   qizil «Вы не можете вернуть свое действие» · Отменить | Подтвердить. Подтвердить → (14.12, etalon-1.1.8/pereots-nds-podtverdit-toast.png) НДС siz hujjatda
+    //   yuqorida ogohlantirish «В этот документ раньше не была добавлена ставка НДС!», yangi hujjat yaratilmaydi, oyna ochiq qoladi (simulyatsiyadagi hujjatlarning hammasi НДС siz).
     function nds118() {
       return A.tugma('Сделать ставку НДС как в поступлений', 'rd', () => {
         const m = A.modal('Уведомление об', '<div>Вы не можете вернуть свое действие</div>', { w: 500, tugmalar: [['Отменить', 'wh'], ['Подтвердить', '', () => {
-          A.xabar('Подтвердить: в программе создаётся новый документ Переоценки со ставкой НДС как в поступлении (в симуляции не создаётся)', 'w'); }]] });
+          A.xabar('В этот документ раньше не была добавлена ставка НДС!', 'w'); return false; }]] });
         const tt = m.el.querySelector('.og-t'); if (tt) { tt.textContent = 'Хотите ли вы, сделать ставку НДС как в поступлений?'; tt.style.fontSize = '22px'; }
         A.peNds = m; return m;
       });

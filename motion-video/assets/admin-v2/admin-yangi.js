@@ -92,7 +92,7 @@
     const akt = A.belgi('Активный статус', m ? m.faol !== false : true); akt.style.cssText = 'display:block;margin:4px 0 12px';
     const g = (a, b) => { const r = h('div', 'row', null, 'display:flex;gap:16px'); a.style.flex = b.style.flex = '1'; r.append(a, b); return r; };
     // «Клиент | Редактировать» — haqiqiy 1.1.8 (14.12, etalon-1.1.8/klient-tahrir.jpg; faqat o'quvchi rejimi): «Активный статус» belgisi YO'Q (u faqat «Новый» da);
-    //   karta raqami guruhlab («2 700 000 000 021»), o'ngida ✕ (tozalash); ⚙ (yaratish) xira. Validatsiya matnlari — ETALONSIZ (eski holicha).
+    //   karta raqami guruhlab («2 700 000 000 021»), o'ngida ✕ (tozalash); ⚙ (yaratish) xira. Validatsiya — Сохранить ichida (o'quvchi rejimi).
     const tahrir118 = !!m && AdminSim.talaba();
     if (tahrir118) {
       const kInp = F.karta.inp; const guruh = v => String(v || '').replace(/\D/g, '').replace(/(\d)(?=(\d{3})+$)/g, '$1 ');
@@ -105,7 +105,15 @@
     t.append(...[kr, F.fio].concat(tahrir118 ? [] : [akt]), g(F.tug, F.jins), g(F.tel, F.skidka), g(F.limit, F.ras));
     const md = A.modal('Клиент', t, { w: 560, tugmalar: [['Сохранить', '', () => {
       const tel = F.tel.inp.value.trim(), karta = tahrir118 ? F.karta.inp.value.replace(/\s/g, '') : F.karta.inp.value.trim();
-      if (!karta && raqamlar(tel).length < 9) { F.tel.xato('Укажите номер телефона или скидочную карту'); return false; }
+      if (AdminSim.talaba()) {
+        // haqiqiy 1.1.8 (14.12, etalon-1.1.8/klient-yangi-validatsiya-bosh.png, -ism.png): Сохранить bosilganda majburiy maydonlar qizil hoshiyada —
+        //   Скидочная карта (ostida «мин. кол-во знач. 3»), Ф.И.О, Дата рождения, Пол, Номер телефона; Процент скидки / Кредит лимит / Рассрочка — majburiy emas; xabar (toast) yo'q.
+        F.karta.xato(karta.length < 3 ? 'мин. кол-во знач. 3' : '');
+        const hk = F.karta.querySelector('.hint'); if (hk) hk.style.paddingLeft = '10px'; gen.style.marginBottom = hk ? (hk.offsetHeight + 2) + 'px' : '';
+        const bosh = [[F.fio, !F.fio.inp.value.trim()], [F.tug, !F.tug.inp.value], [F.jins, !F.jins.inp.value], [F.tel, !raqamlar(tel).length]];
+        bosh.forEach(([f, b]) => f.classList.toggle('err', b));
+        if (karta.length < 3 || bosh.some(x => x[1])) return false;
+      } else if (!karta && raqamlar(tel).length < 9) { F.tel.xato('Укажите номер телефона или скидочную карту'); return false; }
       const sk = parseFloat(F.skidka.inp.value.replace(',', '.')) || 0; if (sk < 0 || sk > 100) { F.skidka.xato('0 – 100'); return false; }
       const L = mijozlar(D);
       const x = m || { id: 'c' + (L.reduce((n, c) => Math.max(n, parseInt(String(c.id).replace(/\D/g, ''), 10) || 0), 0) + 1), qarz: 0, tarix: [], yaratildi: vaqt(D), kim: D.foydalanuvchi };
@@ -115,6 +123,7 @@
       A.saqla(); A.xabar('Успешно'); A.yangila();
     }]] });
     const sq = md.el.querySelector('.mf .btn'); if (sq) sq.style.cssText += ';width:300px;justify-content:center';
+    if (AdminSim.talaba()) md.el.querySelectorAll('.fld input, .fld select').forEach(e => { e.style.backgroundColor = '#fff'; });   // asl: xato maydon foni oq, faqat hoshiya qizil
     md.el.querySelector('.mh span').innerHTML = `Клиент <small>| ${m ? 'Редактировать' : 'Новый'}</small>`;
     if (A.kl) A.kl.forma = Object.assign({ el: md.el, yop: md.yop, akt, gen }, F);
     return md;

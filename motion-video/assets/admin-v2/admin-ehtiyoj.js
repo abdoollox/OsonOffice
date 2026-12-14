@@ -139,11 +139,11 @@
       { n: 'Текущий остаток ', nh: 'Текущий остаток', k: z => up(z.qoldiq, z.tovar), o: 'n', w: 74 },
       { n: 'Розничная цена (Максимальная)', k: z => dot(narx(z.tovar)), o: 'n', w: 98 },
       { n: 'Присутствие в остатке/день', nh: 'Присутствие в остатке/день' + so('kun'), k: z => z.kunlar, o: 'n', w: 92 },
-      { n: 'Продажа/день', k: z => dot(z.kunlar ? z.sotuv / z.kunlar : 0), o: 'n', w: 70 },
+      { n: AdminSim.talaba && AdminSim.talaba() ? 'Продажи/день' : 'Продажа/день', k: z => dot(z.kunlar ? z.sotuv / z.kunlar : 0), o: 'n', w: 70 },
       { n: 'Продажа', k: z => dot(z.sotuv), o: 'n', w: 62 },
       { n: 'Продажи за последние 30 дней', k: z => dot(z.s30), o: 'n', w: 92 },
       { n: 'В пути', k: z => dot(z.yolda), o: 'n', w: 56 }]
-      .concat(S.minmax || (AdminSim.talaba && AdminSim.talaba() && !(S.porog > 0)) ? [] : [{ n: 'Потребность до автоскрытия', k: z => dot(z.ehtiyoj), o: 'n', w: 92 }])   // asl: мин/макс belgilansa bu ustun yo'q (a3-potreb-jadval-minmax); o'quvchi rejimi — 1.1.8 (14.12 haqiqiy: мин/макс o'chiq, «Порог автоскрытия» 0) — ustun yo'q
+      .concat(S.minmax || (AdminSim.talaba && AdminSim.talaba()) ? [] : [{ n: 'Потребность до автоскрытия', k: z => dot(z.ehtiyoj), o: 'n', w: 92 }])   // asl: мин/макс belgilansa bu ustun yo'q (a3-potreb-jadval-minmax); o'quvchi rejimi — 1.1.8 (14.12 haqiqiy: мин/макс o'chiq, «Порог автоскрытия» 0 ham, 5 ham — etalon-1.1.8/potreb-porog5.png) — ustun hech qachon yo'q
       .concat([
       { n: 'Форма выпуска', k: z => FORMA(A.tovar(z.tovar).nom), w: 80 },
       { n: 'Кол-во в упаковке', k: z => A.tovar(z.tovar).qadoq, o: 'n', w: 74 },
