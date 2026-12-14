@@ -1,0 +1,88 @@
+/* Oson Kassa admin (veb) va kassa (desktop) oynalarining video uchun qayta chizilgan nusxasi. Kanvas 1840x1035 (Oson Price nusxasi bilan bir xil).
+   Ranglar va joylashuv asl ekran yozuvidan (2026-10, versiya 1.1.4). Kassa oynasi asli ruscha — bu yerda o'zbekcha. */
+@font-face { font-family: KUI; font-weight: 400; src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-400-normal.woff2) format('woff2'); unicode-range: U+0400-04FF; }
+@font-face { font-family: KUI; font-weight: 600; src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-600-normal.woff2) format('woff2'); unicode-range: U+0400-04FF; }
+@font-face { font-family: KUI; font-weight: 700; src: url(../node_modules/@fontsource/inter/files/inter-cyrillic-700-normal.woff2) format('woff2'); unicode-range: U+0400-04FF; }
+@font-face { font-family: KUI; font-weight: 400; src: url(../node_modules/@fontsource/inter/files/inter-latin-ext-400-normal.woff2) format('woff2'); }
+@font-face { font-family: KUI; font-weight: 600; src: url(../node_modules/@fontsource/inter/files/inter-latin-ext-600-normal.woff2) format('woff2'); }
+@font-face { font-family: KUI; font-weight: 700; src: url(../node_modules/@fontsource/inter/files/inter-latin-ext-700-normal.woff2) format('woff2'); }
+
+.ku { position: absolute; left: 0; top: 0; width: 1840px; height: 1035px; background: #fff; overflow: hidden; font-family: KUI, Inter, sans-serif; color: #1F2633; transform-origin: 0 0; }
+.ku * { box-sizing: border-box; }
+.ku svg { display: block; }
+.ku .scr { position: absolute; inset: 0; opacity: 0; background: #fff; }
+
+/* admin: chap menyu */
+.ku .side { position: absolute; left: 0; top: 0; bottom: 0; width: 272px; background: #0C3A4C; color: #fff; }
+.ku .side .lg { display: flex; align-items: center; gap: 12px; height: 70px; padding: 0 18px; font-size: 21px; font-weight: 700; }
+.ku .side .lg i { width: 38px; height: 38px; border-radius: 50%; background: #fff; display: grid; place-items: center; color: #E23B36; font-style: normal; font-weight: 800; font-size: 26px; line-height: 1; }
+.ku .side .lang { display: flex; margin: 0 16px 14px; border-radius: 8px; overflow: hidden; }
+.ku .side .lang span { flex: 1; height: 34px; display: grid; place-items: center; font-size: 15px; font-weight: 700; background: #14495D; color: #D6E6EE; }
+.ku .side .lang span.on { background: #F6CD2E; color: #1F2633; }
+.ku .side .it { position: relative; display: flex; align-items: center; gap: 14px; height: 50px; margin: 3px 12px; padding: 0 14px; border-radius: 8px; font-size: 16px; font-weight: 600; color: #E9F1F5; white-space: nowrap; }
+.ku .side .it b { width: 22px; height: 22px; border-radius: 5px; background: rgba(255,255,255,.22); flex: none; }
+.ku .side .it.on { background: #F6CD2E; color: #1F2633; } .ku .side .it.on b { background: rgba(31,38,51,.35); }
+.ku .side .it em { position: absolute; right: 12px; width: 22px; height: 22px; border-radius: 50%; background: #E23B36; color: #fff; font-style: normal; font-size: 12px; font-weight: 700; display: grid; place-items: center; }
+.ku .side .foot { position: absolute; left: 18px; right: 18px; bottom: 16px; font-size: 16px; font-weight: 700; }
+.ku .side .foot small { display: block; font-size: 12px; font-weight: 400; color: #A9C3CF; margin-top: 3px; }
+
+/* admin: sahifa */
+.ku .main { position: absolute; left: 272px; right: 0; top: 0; bottom: 0; background: #F3F5F8; }
+.ku .hd { position: absolute; left: 0; right: 0; top: 0; height: 62px; background: #fff; display: flex; align-items: center; gap: 12px; padding: 0 14px; box-shadow: 0 2px 8px rgba(30,36,51,.06); }
+.ku .hd .bk { width: 28px; height: 28px; border-radius: 50%; background: #E8ECF2; display: grid; place-items: center; color: #4A5568; flex: none; }
+.ku .hd .tt { font-size: 22px; font-weight: 600; white-space: nowrap; flex: 1; }
+.ku .bt { height: 40px; padding: 0 16px; border-radius: 6px; display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 600; white-space: nowrap; flex: none; }
+.ku .bt.bl { background: #2F6BD8; color: #fff; } .ku .bt.lb { background: #7FAEF0; color: #fff; padding: 0 11px; }
+.ku .bt.or { background: #F7A10F; color: #fff; } .ku .bt.gh { background: #fff; color: #2B3240; border: 1px solid #E3E8EF; letter-spacing: .04em; }
+.ku .bt.xl { background: #1E8E4E; color: #fff; padding: 0 9px; font-weight: 800; }
+.ku .srch { width: 270px; height: 40px; border-radius: 6px; background: #F3F5F8; display: flex; align-items: center; padding: 0 14px; font-size: 16px; color: #9AA3B2; flex: none; justify-content: space-between; }
+.ku .tb { position: absolute; left: 10px; right: 10px; top: 72px; bottom: 10px; background: #fff; border-radius: 6px; border: 1px solid #E3E8EF; overflow: hidden; }
+.ku .tr { position: absolute; left: 0; right: 0; height: 40px; display: flex; align-items: center; border-bottom: 1px solid #EDF0F4; font-size: 16px; background: #fff; }
+.ku .tr.h { height: 36px; font-size: 13px; font-weight: 700; color: #4A5568; background: #fff; }
+.ku .tr > i { position: absolute; inset: 0; background: #DCEBFB; opacity: 0; }
+.ku .tr > div { position: relative; padding: 0 8px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: none; }
+.ku .tr .r { text-align: right; } .ku .tr .c { display: flex; justify-content: center; }
+.ku .cb { width: 18px; height: 18px; border-radius: 4px; border: 1.5px solid #8C96A6; background: #fff; }
+.ku .pg { position: absolute; right: 16px; bottom: 10px; font-size: 13px; color: #4A5568; display: flex; gap: 12px; align-items: center; }
+.ku .shade { position: absolute; inset: 0; background: rgba(30,36,51,.45); opacity: 0; z-index: 8; }
+.ku .modal { position: absolute; background: #fff; border-radius: 8px; box-shadow: 0 30px 80px rgba(0,0,0,.3); opacity: 0; z-index: 9; padding: 22px 26px; }
+.ku .modal h3 { font-size: 20px; font-weight: 600; } .ku .modal h3 small { font-size: 15px; color: #6B7485; font-weight: 400; }
+.ku .modal .x { position: absolute; right: 18px; top: 16px; width: 30px; height: 30px; border: 1px solid #D5DBE4; border-radius: 6px; display: grid; place-items: center; color: #4A5568; }
+.ku .modal .lb { font-size: 13px; color: #6B7485; margin: 18px 0 6px; }
+.ku .modal .in { min-height: 44px; border: 1px solid #C9D1DC; border-radius: 6px; padding: 10px 12px; font-size: 16px; display: flex; align-items: center; }
+.ku .modal .in.f { border: 2px solid #2F6BD8; }
+.ku .modal .ok { margin: 22px auto 0; width: 220px; height: 42px; border-radius: 6px; background: #2F6BD8; color: #fff; display: grid; place-items: center; font-size: 16px; font-weight: 600; }
+.ku .caret { display: inline-block; width: 2px; height: 20px; background: #1F2633; margin-left: 2px; vertical-align: -4px; }
+.ku .toast { position: absolute; right: 24px; top: 80px; background: #17A05E; color: #fff; font-size: 18px; font-weight: 700; padding: 14px 22px; border-radius: 10px; box-shadow: 0 14px 34px rgba(23,160,94,.4); opacity: 0; z-index: 10; }
+
+/* Excel */
+.ku .xl { background: #F3F3F3; }
+.ku .xl .bar { height: 44px; background: #1E7145; color: #fff; display: flex; align-items: center; gap: 14px; padding: 0 18px; font-size: 16px; font-weight: 600; }
+.ku .xl .rib { height: 92px; background: #fff; border-bottom: 1px solid #DADADA; display: flex; align-items: center; gap: 26px; padding: 0 22px; color: #444; font-size: 14px; }
+.ku .xl .rib span { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.ku .xl .rib span i { width: 34px; height: 30px; border-radius: 4px; background: #E6EFE9; display: block; }
+.ku .xl .fx { height: 36px; background: #fff; border-bottom: 1px solid #DADADA; display: flex; align-items: center; gap: 14px; padding: 0 12px; font-size: 15px; color: #333; }
+.ku .xl .fx b { width: 70px; border-right: 1px solid #DADADA; font-weight: 400; }
+.ku .xl .grid { position: absolute; left: 0; right: 0; top: 172px; bottom: 34px; background: #fff; overflow: hidden; }
+.ku .xl .row { position: absolute; left: 0; right: 0; height: 34px; display: flex; font-size: 16px; }
+.ku .xl .row > div { border-right: 1px solid #E1E1E1; border-bottom: 1px solid #E1E1E1; padding: 0 8px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; flex: none; }
+.ku .xl .row .n { width: 46px; justify-content: center; background: #F3F3F3; color: #666; font-size: 13px; }
+.ku .xl .row.h > div { background: #F3F3F3; justify-content: center; color: #555; font-size: 13px; }
+.ku .xl .row .A { width: 140px; justify-content: flex-end; } .ku .xl .row .B { width: 520px; } .ku .xl .row .C { width: 320px; }
+.ku .xl .sheet { position: absolute; left: 0; right: 0; bottom: 0; height: 34px; background: #F3F3F3; border-top: 1px solid #DADADA; display: flex; align-items: center; padding-left: 70px; font-size: 14px; }
+.ku .xl .sheet span { padding: 6px 16px; border-bottom: 3px solid #1E7145; color: #1E7145; font-weight: 600; }
+
+/* kassa (desktop, o'zbekcha nusxa) */
+.ku .ks { background: #F4F6F9; }
+.ku .ks .tbar { height: 38px; background: #fff; border-bottom: 1px solid #E1E5EB; display: flex; align-items: center; gap: 22px; padding: 0 14px; font-size: 14px; color: #2B3240; }
+.ku .ks .tbar b { font-weight: 700; }
+.ku .ks .tbar .on { margin-left: auto; color: #17A05E; font-weight: 700; }
+.ku .ks .kas { background: #E23B36; color: #fff; padding: 4px 10px; border-radius: 5px; font-weight: 700; }
+.ku .ks .sr { position: absolute; left: 14px; top: 52px; width: 1100px; height: 48px; background: #fff; border: 2px solid #2F6BD8; border-radius: 6px; display: flex; align-items: center; padding: 0 14px; font-size: 20px; }
+.ku .ks .grid { position: absolute; left: 14px; top: 112px; width: 1100px; bottom: 14px; background: #fff; border: 1px solid #E1E5EB; border-radius: 6px; overflow: hidden; }
+.ku .ks .side2 { position: absolute; left: 1128px; right: 14px; top: 52px; bottom: 14px; background: #fff; border: 1px solid #E1E5EB; border-radius: 6px; padding: 16px; font-size: 15px; color: #4A5568; }
+.ku .ks .tr { font-size: 17px; height: 42px; }
+.ku .ks .tr.h { background: #F7F9FC; height: 38px; }
+
+.ku-cur { position: absolute; left: 0; top: 0; width: 34px; z-index: 20; filter: drop-shadow(0 4px 6px rgba(0,0,0,.3)); transform-origin: 6px 4px; }
+.ku-rip { position: absolute; left: 0; top: 0; width: 56px; height: 56px; margin: -28px 0 0 -28px; border-radius: 50%; border: 3px solid #2F6BD8; opacity: 0; z-index: 19; }

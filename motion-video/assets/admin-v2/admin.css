@@ -1,0 +1,459 @@
+/* Admin Oson Kassa simulyatsiyasi — ko'rinish. Kanvas 2048x1042 (2560x1440 ekran yozuvidagi brauzer maydoni, 125% masshtab).
+   Ranglar va joylashuv «8. Главная», «3. Поставщик», «4.1. Поступления» kadrlaridan. */
+.ad { position:absolute; left:0; top:0; width:2048px; height:1042px; background:#EEF0F3; overflow:hidden; transform-origin:0 0;
+  font-family:Roboto, 'Segoe UI', Arial, sans-serif; font-size:13px; color:#1F2937; }
+.ad * { box-sizing:border-box; }
+.ad button { font:inherit; cursor:pointer; }
+.ad input, .ad select, .ad textarea { font:inherit; color:inherit; }
+
+/* chap menyu */
+.ad .sb { position:absolute; left:0; top:0; bottom:0; width:211px; background:#0F3A48; color:#fff; display:flex; flex-direction:column; z-index:5; }
+.ad .sb .lg { height:56px; display:flex; align-items:center; gap:10px; padding-left:20px; font-size:16px; font-weight:500; flex:none; }
+.ad .sb .lg { position:relative; }
+.ad .sb .lg .fs { display:grid; place-items:center; margin-right:6px; }
+.ad .sb .lg b { font-size:17px; font-weight:700; letter-spacing:.1px; }
+.ad .sb .lg .clp { position:absolute; right:-9px; top:16px; width:20px; height:24px; border-radius:5px; background:#DDE7EA; display:grid; place-items:center; box-shadow:0 1px 3px rgba(0,0,0,.25); }
+.ad .sb .lng { flex:none; margin:4px 12px 6px; height:30px; display:flex; gap:2px; background:#115064; border-radius:5px; padding:2px; }
+.ad .sb .lng span { flex:1; display:grid; place-items:center; font-size:13px; font-weight:700; color:#fff; border-radius:3px; cursor:pointer; }
+.ad .sb .lng span.on { background:#E7C53A; color:#13232B; }
+/* logotip — haqiqiy dasturdagidek (Humoyun skrinshoti, 24.11): ko'k Oson shakli (pastki chap burchagi to'g'ri), ichida oq doira va qizil plyus */
+.ad .sb .lg .ic { width:32px; height:32px; border-radius:50% 50% 50% 4px; background:#2D7FE0; display:grid; place-items:center; }
+.ad .sb .lg .ic i { width:21px; height:21px; border-radius:50%; background:#fff; position:relative; }
+.ad .sb .lg .ic i:before, .ad .sb .lg .ic i:after { content:''; position:absolute; background:#E8302F; left:50%; top:50%; transform:translate(-50%,-50%); }
+.ad .sb .lg .ic i:before { width:11px; height:3.2px; border-radius:1px; } .ad .sb .lg .ic i:after { width:3.2px; height:11px; border-radius:1px; }
+.ad .sb .mnu { flex:1; overflow-y:auto; padding:6px 0 10px; scrollbar-width:thin; scrollbar-color:#2C5866 transparent; }
+.ad .sb .it { position:relative; display:flex; align-items:center; gap:12px; height:34px; margin:3px 12px; padding:0 8px; border-radius:3px; font-size:13px;
+  white-space:nowrap; cursor:pointer; color:#F1F5F7; }
+.ad .sb .it:hover { background:rgba(255,255,255,.07); }
+.ad .sb .it.on { background:#E7C53A; color:#13232B; }
+.ad .sb .it svg { flex:none; width:17px; height:17px; opacity:.95; }
+.ad .sb .it span { overflow:hidden; text-overflow:ellipsis; }
+.ad .sb .it .bd { position:absolute; right:2px; top:-3px; min-width:18px; height:18px; padding:0 4px; border-radius:9px; background:#E31B23; color:#fff; font-size:11px;
+  display:grid; place-items:center; }
+.ad .sb .sub { margin:0 12px; }
+.ad .sb .sub div { height:34px; line-height:34px; padding-left:22px; font-size:13px; color:#E9EEF1; cursor:pointer; border-radius:3px; }
+.ad .sb .sub div:hover { background:rgba(255,255,255,.07); }
+.ad .sb .sub div.on { color:#E7C53A; }
+.ad .sb .us { height:72px; flex:none; display:flex; align-items:center; gap:12px; padding:0 18px; position:relative; }
+.ad .sb .us .nm { font-size:13px; } .ad .sb .us .ex { font-size:9px; opacity:.75; margin-top:2px; }
+.ad .sb .us .vr { position:absolute; right:8px; bottom:4px; font-size:9px; opacity:.7; }
+.ad .sb .us .gr { margin-left:auto; opacity:.9; }
+
+/* yuqori sarlavha */
+.ad .mn { position:absolute; left:211px; top:0; right:0; bottom:0; display:flex; flex-direction:column; }
+.ad .hd { height:44px; flex:none; background:#fff; display:flex; align-items:center; gap:8px; padding:0 10px 0 6px; box-shadow:0 1px 3px rgba(0,0,0,.12); z-index:3; }
+.ad .hd .cl { width:16px; height:16px; border:1.6px solid #6A7684; border-radius:3px; margin-right:2px; position:relative; }
+.ad .hd .cl:after { content:''; position:absolute; left:3px; top:2px; bottom:2px; width:1.6px; background:#6A7684; }
+.ad .hd .bk { width:18px; height:18px; border-radius:50%; background:#4B5563; color:#fff; display:grid; place-items:center; cursor:pointer; }
+.ad .hd .tt { font-size:16px; color:#1F2937; white-space:nowrap; }
+.ad .hd .qm { width:16px; height:16px; border:1.6px solid #22A45D; border-radius:50%; color:#22A45D; font-size:10px; font-weight:700; display:grid; place-items:center; }
+.ad .hd .sp { flex:1; }
+.ad .btn { height:28px; padding:0 12px; border:none; border-radius:3px; background:#2C5BB8; color:#fff; font-size:13px; display:inline-flex; align-items:center; gap:10px; white-space:nowrap; }
+.ad .btn:hover { filter:brightness(1.08); }
+.ad .btn.lt { background:#6CA4FF; }
+.ad .btn.gr { background:#22A45D; } .ad .btn.rd { background:#E5484D; } .ad .btn.or { background:#F08C2B; }
+.ad .btn.wh { background:#fff; color:#1F2937; border:1px solid #CBD2DB; }
+.ad .btn.gh { background:transparent; color:#1F2937; }
+.ad .btn[disabled] { opacity:.45; cursor:default; filter:none; }
+.ad .btn .pl { border-left:1px solid rgba(255,255,255,.35); padding-left:10px; margin-right:-4px; font-size:16px; line-height:1; }
+.ad .flt { position:relative; display:inline-flex; align-items:center; gap:10px; padding:0 8px; height:28px; border-radius:3px; color:#1F2937; cursor:pointer; }
+.ad .flt:hover { background:#F1F3F6; }
+.ad .flt .dt { position:absolute; right:3px; top:3px; width:6px; height:6px; border-radius:50%; background:#E5484D; }
+.ad .srch { width:120px; height:28px; display:flex; align-items:center; color:#9AA3AF; gap:6px; padding-left:8px; }
+.ad .srch input { border:none; outline:none; width:100%; background:transparent; }
+.ad .bd2 { flex:1; position:relative; overflow:hidden; }
+
+/* jadval */
+.ad .tb { position:absolute; inset:6px 6px 6px 6px; background:#fff; display:flex; flex-direction:column; }
+.ad .tw { flex:1; overflow:auto; }
+.ad table.g { border-collapse:collapse; width:100%; font-size:12px; }
+.ad table.g th { position:sticky; top:0; background:#fff; color:#4B5563; font-weight:400; font-size:11px; text-align:left; padding:4px 6px; line-height:1.15; vertical-align:bottom; border-bottom:1px solid #E3E7EC;
+  border-right:1px solid #EEF0F3; white-space:normal; z-index:1; }
+.ad table.g td { padding:4px 6px; height:24px; border-bottom:1px solid #EEF0F3; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:420px; }
+.ad table.g tr.r { cursor:pointer; }
+.ad table.g tr.r:hover td { background:#EEF4FD; }
+.ad table.g tr.sel td { background:#DCE8FA; }
+.ad table.g td.n, .ad table.g th.n { text-align:right; }
+.ad table.g td.red { color:#E31B23; }
+.ad table.g .em { text-align:center; color:#9AA3AF; padding:8px; }
+.ad table.g input.ci { width:100%; height:22px; border:1px solid #CBD2DB; border-radius:2px; padding:0 4px; text-align:right; background:#FFFDF2; }
+.ad .ft { height:34px; flex:none; display:flex; align-items:center; justify-content:flex-end; gap:16px; padding:0 14px; font-size:11px; color:#4B5563; border-top:1px solid #EEF0F3; }
+.ad .ft select { height:20px; font-size:11px; border:1px solid #CBD2DB; border-radius:2px; }
+.ad .tg { width:26px; height:14px; border-radius:7px; background:#2C5BB8; position:relative; display:inline-block; vertical-align:middle; cursor:pointer; }
+.ad .tg:after { content:''; position:absolute; right:2px; top:2px; width:10px; height:10px; border-radius:50%; background:#fff; }
+.ad .tg.off { background:#C5CCD6; } .ad .tg.off:after { right:auto; left:2px; }
+.ad .pen { display:inline-block; width:14px; height:14px; margin-left:10px; vertical-align:middle; cursor:pointer; opacity:.55; }
+
+/* holat belgilari */
+.ad .st { display:inline-flex; align-items:center; gap:6px; }
+.ad .st i { width:8px; height:8px; border-radius:50%; background:#9AA3AF; }
+.ad .st.ed i { background:#9AA3AF; } .ad .st.ak i { background:#22A45D; } .ad .st.ot i { background:#F08C2B; } .ad .st.pr i { background:#2C5BB8; }
+
+/* hujjat / kartochka sahifasi */
+.ad .dc { position:absolute; inset:0; display:flex; }
+.ad .crd { width:250px; flex:none; background:#fff; margin:6px 0 6px 6px; padding:12px; overflow:auto; }
+.ad .crd .g2 { display:grid; grid-template-columns:1fr 1fr; gap:12px 10px; }
+.ad .crd .f .l { font-size:11px; color:#6B7280; margin-bottom:2px; }
+.ad .crd .f .v { font-size:12px; color:#111827; word-break:break-word; }
+.ad .crd h4 { margin:16px 0 10px; font-size:13px; font-weight:600; border-top:1px solid #E3E7EC; padding-top:14px; }
+.ad .crd .f.w { grid-column:1 / -1; }
+.ad .dr { flex:1; position:relative; }
+.ad .pill { display:inline-flex; align-items:center; gap:4px; height:18px; padding:0 8px; border-radius:9px; background:#E5E7EB; font-size:10px; color:#374151; }
+.ad .pill.on { background:#DCFCE7; color:#166534; }
+
+/* modal */
+.ad .ov { position:absolute; inset:0; background:rgba(17,24,39,.32); z-index:20; display:grid; place-items:center; }
+.ad .md { background:#fff; border-radius:4px; box-shadow:0 10px 40px rgba(0,0,0,.25); max-height:960px; display:flex; flex-direction:column; }
+.ad .md .mh { height:44px; flex:none; display:flex; align-items:center; padding:0 12px 0 14px; font-size:14px; }
+.ad .md .mh .x { margin-left:auto; width:24px; height:24px; border:1px solid #CBD2DB; border-radius:3px; display:grid; place-items:center; cursor:pointer; color:#4B5563; }
+.ad .md .mb { padding:4px 14px 14px; overflow:auto; }
+.ad .md .mf { padding:4px 14px 14px; display:flex; gap:10px; justify-content:center; }
+.ad .md .mf .btn { min-width:150px; }
+.ad .fld { margin-bottom:10px; }
+.ad .fld label { display:block; font-size:11px; color:#6B7280; margin-bottom:3px; }
+.ad .fld label b { color:#E31B23; font-weight:400; }
+.ad .fld input, .ad .fld select, .ad .fld textarea { width:100%; height:30px; border:1px solid #CBD2DB; border-radius:3px; padding:0 8px; background:#fff; outline:none; }
+.ad .fld textarea { height:56px; padding:6px 8px; resize:none; }
+.ad .fld input:focus, .ad .fld select:focus, .ad .fld textarea:focus { border-color:#2C5BB8; }
+.ad .fld input.n { text-align:right; }
+.ad .fld input[readonly] { background:#F6F7F9; color:#9AA3AF; }
+.ad .fld.err input, .ad .fld.err select { border-color:#E31B23; background:#FFF5F5; }
+.ad .fld .hint { font-size:10px; color:#E31B23; margin-top:2px; }
+.ad .chk { display:flex; align-items:center; gap:8px; margin:8px 0; cursor:pointer; user-select:none; }
+.ad .chk input { width:14px; height:14px; margin:0; accent-color:#2C5BB8; }
+.ad .rad { display:flex; align-items:center; gap:8px; margin:6px 0; cursor:pointer; }
+.ad .rad input { margin:0; accent-color:#2C5BB8; }
+.ad .row { display:flex; gap:10px; } .ad .row > * { flex:1; }
+
+/* xabarlar (yuqori markaz, «Успешно») */
+.ad .tst { position:absolute; left:50%; top:8px; transform:translateX(-50%); z-index:40; display:flex; flex-direction:column; gap:8px; align-items:center; }
+.ad .tst div { min-width:240px; max-width:620px; padding:10px 16px; border-radius:4px; color:#1F2937; background:#fff; box-shadow:0 4px 16px rgba(0,0,0,.18); font-size:13px;
+  display:flex; align-items:center; gap:10px; animation:adIn .2s ease-out; }
+.ad .tst div i { flex:none; width:18px; height:18px; border-radius:50%; background:#22A45D; color:#fff; font-style:normal; font-size:11px; font-weight:700; display:grid; place-items:center; }
+.ad .tst div.e i { background:#E5484D; } .ad .tst div.w i { background:#F08C2B; }
+@keyframes adIn { from { opacity:0; transform:translateY(-6px); } }
+.ad.tl .sb { display:none; } .ad.tl .mn { left:0; }
+
+/* Главная */
+.ad .gl { position:absolute; inset:0; padding:6px; display:grid; grid-template-columns:1fr 1fr 1fr 430px; grid-template-rows:40px 62px 1fr; gap:6px; }
+.ad .gl .tp { grid-column:1 / -1; display:flex; align-items:center; justify-content:flex-end; gap:8px; }
+.ad .gl .tp select, .ad .gl .tp .per { height:28px; border:1px solid #DCE0E6; background:#fff; border-radius:2px; padding:0 8px; }
+.ad .gl .tp select { width:190px; }
+.ad .gl .per { display:flex; align-items:center; gap:0; padding:0 !important; }
+.ad .gl .per b { width:28px; height:26px; display:grid; place-items:center; cursor:pointer; font-weight:400; color:#4B5563; }
+.ad .gl .per span { width:130px; padding-left:8px; border-left:1px solid #DCE0E6; border-right:1px solid #DCE0E6; height:26px; line-height:26px; }
+.ad .gl .seg { display:flex; background:#fff; border:1px solid #DCE0E6; }
+.ad .gl .seg div { height:26px; padding:0 14px; line-height:26px; cursor:pointer; }
+.ad .gl .seg div.on { background:#2C5BB8; color:#fff; }
+.ad .gl .kp { background:#fff; padding:12px 12px 0; position:relative; }
+.ad .gl .kp b { font-size:12px; font-weight:600; } .ad .gl .kp small { display:block; color:#9AA3AF; font-size:10px; margin-top:4px; }
+.ad .gl .kp em { position:absolute; right:12px; top:12px; font-style:normal; font-size:12px; }
+.ad .gl .kp em.dn { color:#1F2937; } .ad .gl .kp em.dn:before { content:'↘ '; color:#E31B23; }
+.ad .gl .kp em.up:before { content:'↗ '; color:#22A45D; }
+.ad .gl .ch { grid-column:1 / 4; background:#fff; padding:10px 12px; position:relative; }
+.ad .gl .rt { display:flex; flex-direction:column; gap:6px; grid-row:2 / 4; grid-column:4; }
+.ad .gl .rt .kp { height:62px; flex:none; }
+.ad .gl .top { flex:1; background:#fff; padding:10px 12px; display:flex; flex-direction:column; font-size:11px; }
+.ad .gl .top .th { display:flex; justify-content:space-between; padding:8px 10px 12px; font-size:12px; }
+.ad .gl .top .th select { border:none; font-size:12px; background:transparent; }
+.ad .gl .top .ti { display:flex; gap:8px; padding:7px 0; color:#374151; text-transform:uppercase; font-size:10.5px; }
+.ad .gl .top .ti span:nth-child(2) { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.ad .gl .top .tf { margin-top:auto; display:flex; justify-content:space-between; font-weight:600; font-size:12px; padding:6px 0; }
+.ad .gl .top .tf span:last-child { color:#9AA3AF; font-weight:400; }
+.ad .nd { position:absolute; inset:0; display:grid; place-items:center; color:#9AA3AF; }
+.ad table.g td.rbg { background:#E00000; color:#fff; }
+.ad table.g td.gbg { background:#DDF3D6; } .ad table.g td.ybg { background:#FFF6CC; } .ad table.g td.kbg { background:#E2E4E8; }
+.ad table.g td.bbg { background:#E3EEFB; } .ad table.g td.pbg { background:#FBDADA; }
+.ad table.g td.ybg input.ci { background:#FFFBEA; }
+
+/* Управления — Склады / Торговые точки («19-20. Управления…» kadrlari) */
+.ad .tb.ui-tb table.g { table-layout:fixed; }
+.ad .tb.ui-tb table.g td { font-size:13px; height:20px; padding:2px 4px; }
+.ad .tb.ui-tb table.g th { padding:4px 4px; }
+.ad .tb.ui-tt table.g th { height:58px; vertical-align:middle; }
+.ad .ui-sr { position:absolute; right:8px; top:3px; font-size:14px; font-weight:600; color:#1F2937; }
+.ad .ui-sr sup { font-size:9px; margin-left:1px; }
+.ad table.g th.ui-ikc { width:116px; } .ad table.g th.ui-ikc3 { width:88px; }
+.ad table.g td.ui-c { text-align:center; }
+.ad .ui-ik { display:flex; align-items:center; gap:10px; padding-left:6px; }
+.ad .ui-ik > span { width:18px; height:18px; display:grid; place-items:center; cursor:pointer; }
+.ad .ui-ik svg { width:18px; height:18px; }
+.ad .ui-ik .ui-info b { font:italic 700 16px/1 'Times New Roman', Georgia, serif; color:#111; }
+.ad .ui-ik .ui-tg svg { width:21px; height:21px; }
+.ad .md.ui-md .mh { height:56px; padding:8px 18px 0 18px; font-size:17px; color:#1F2937; }
+.ad .md.ui-md .mh small { font-size:13px; }
+.ad .md.ui-md .mh .x { width:31px; height:31px; border-color:#8D96A3; }
+.ad .md.ui-md .mb { padding:6px 18px 10px; }
+.ad .md.ui-md .mf { padding:8px 18px 16px; }
+.ad .md.ui-md .mf .btn { width:240px; height:28px; font-weight:500; background:#3270D0; }
+.ad .ui-qb { margin:8px 0 6px 12px; color:#4B5563; font-size:13px; }
+.ad .ui-fm .ui-hr { border-top:1px solid #E3E7EC; margin:4px 0 12px; }
+.ad .ui-g2 { display:grid; grid-template-columns:1fr 1fr; gap:0 18px; }
+.ad .ui-fm .chk { margin:6px 0; color:#374151; }
+.ad .ui-inf { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; font-size:13px; }
+.ad .ui-inf span { color:#6B7280; }
+
+/* «Уведомления» — haqiqiy dasturdagidek (2. Уведомления kadrlari, 24.11) */
+.ad .uv-l { position:absolute; left:10px; right:12px; top:12px; background:#fff; }
+.ad .uv-r { display:flex; align-items:center; padding:10px 14px 9px; border-bottom:1px solid #E7EAEE; cursor:pointer; }
+.ad .uv-r small { display:block; font-size:9.5px; color:#374151; } .ad .uv-r b { display:block; font-size:12.5px; font-weight:700; color:#111827; margin-top:2px; }
+.ad .uv-r > div { flex:1; } .ad .uv-o { width:18px; height:18px; display:grid; place-items:center; } .ad .uv-o svg { width:17px; height:17px; }
+.ad .md.rm { border-radius:6px; padding:0 22px 16px; }
+.ad .rm-h { height:58px; display:flex; align-items:center; font-size:17px; color:#1F2937; }
+.ad .rm-x { margin-left:auto; width:30px; height:28px; border:1px solid #6B7280; border-radius:3px; display:grid; place-items:center; cursor:pointer; } .ad .rm-x svg { width:15px; height:15px; }
+.ad .rm-b { font-size:13px; color:#111827; }
+.ad .rm-t { display:flex; gap:0; margin-bottom:14px; } .ad .rm-t span { padding:9px 14px 10px; color:#4B5563; font-size:12px; letter-spacing:.3px; cursor:pointer; border-bottom:2px solid transparent; } .ad .rm-t span.on { color:#2C6BD0; border-bottom-color:#2C6BD0; }
+.ad .rm-q { height:31px; border:1px solid #9CA3AF; border-radius:3px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; color:#9CA3AF; margin-bottom:10px; } .ad .rm-q i { font-style:normal; color:#4B5563; font-size:16px; }
+.ad .rm-fq { height:28px; line-height:28px; white-space:nowrap; } .ad .rm-fq b.kd { font-weight:400; } .ad .rm-fq .rd { color:#E5484D; }
+.ad .rm-cp { display:inline-grid; place-items:center; width:20px; height:20px; margin:0 6px; vertical-align:middle; } .ad .rm-cp svg { width:15px; height:15px; }
+.ad .rm-cc { margin-top:18px; font-size:11px; color:#6B7280; } .ad .rm-cc a { color:#2C6BD0; }
+.ad .rm-f { display:flex; justify-content:center; padding-top:8px; } .ad .rm-yop { width:240px; justify-content:center; background:#3874D8; height:28px; }
+.ad .rm-bo .rm-b { min-height:270px; }
+.ad .rm-lb { font-size:11px; color:#374151; margin-bottom:4px; } .ad .rm-sel { height:32px; border:1px solid #9CA3AF; border-radius:3px; display:flex; align-items:center; justify-content:space-between; padding:0 10px; } .ad .rm-sel i { font-style:normal; color:#4B5563; font-size:11px; }
+.ad .rm-io { text-align:center; color:#4CAF50; font-weight:700; font-size:16px; margin:22px 0 6px; } .ad .rm-c { text-align:center; font-size:11.5px; color:#374151; line-height:1.6; margin-bottom:4px; } .ad .rm-rq { font-weight:700; font-size:12.5px; color:#4B5563; }
+.ad .rm-rk { font-size:11.5px; color:#374151; line-height:2.2; } .ad .rm-rk b { color:#374151; } .ad .rm-org { font-size:16px; font-weight:700; color:#4B5563; }
+.ad .rm-vj { text-align:center; color:#F5B400; font-weight:700; font-size:15px; margin-top:20px; } .ad .rm-mq { font-size:11.5px; color:#374151; line-height:1.9; margin-top:10px; } .ad .rm-mq b { color:#374151; }
+
+.ad .pz-md { padding-bottom:18px; } .ad .pz-g { display:grid; grid-template-columns:1fr 1fr; gap:14px 22px; font-size:12px; }
+.ad .pz-g label { display:block; color:#4B5563; margin-bottom:6px; font-size:12px; } .ad .pz-in { width:100%; height:32px; border:1px solid #9CA3AF; border-radius:3px; padding:0 10px; font-size:13px; color:#111827; background:#fff; }
+.ad .pz-in[disabled] { color:#9CA3AF; border-color:#D1D5DB; } .ad .pz-row { display:flex; gap:6px; align-items:center; } .ad .pz-lk, .ad .pz-cal { width:32px; height:32px; display:grid; place-items:center; color:#374151; font-size:16px; }
+.ad .pz-av { width:64px; height:84px; border:1px solid #D1D5DB; font-size:9px; padding:8px; line-height:1.8; } .ad .pz-key { display:inline-grid; place-items:center; width:28px; height:28px; background:#F3F4F6; color:#9CA3AF; }
+.ad .pz-chk { display:flex !important; align-items:center; gap:8px; font-size:13px; color:#374151 !important; } .ad .pz-ft { display:flex; gap:10px; margin-top:16px; } .ad .pz-ft .btn { flex:1; width:auto; }
+/* «Поставщик | Новый» — asl oyna (3. Поставщик 01:15) */
+.ad .md.pf-md .mh { height:50px; padding:6px 14px 0; font-size:16px; color:#1F2937; }
+.ad .md.pf-md .mh small { font-size:12.5px; color:#374151; }
+.ad .md.pf-md .mh .x { width:30px; height:30px; }
+.ad .md.pf-md .row { gap:20px; }
+.ad .md.pf-md .fld { margin-bottom:12px; }
+.ad .md.pf-md .fld label { color:#4B5563; }
+.ad .md.pf-md .fld input { height:32px; }
+.ad .md.pf-md .chk { margin:14px 0 6px; color:#4B5563; }
+.ad .md.pf-md .mf .btn { min-width:240px; height:28px; }
+.ad .md.kn-md .fld.err input { background:#fff; }
+.ad .fld.plus { position:relative; }
+.ad .fld.plus select { appearance:none; -webkit-appearance:none; background:#fff; }
+.ad .fld.plus .pl { position:absolute; right:10px; bottom:4px; font-size:20px; line-height:22px; color:#1F2937; pointer-events:none; }
+
+/* 2.8: «Поступление / Редактирование», sozlama oynalari (asl «04.1» 20:21, «04.2» 01:24) */
+.ad td input.ec { width:calc(100% - 8px); height:22px; border:1px solid transparent; background:transparent; text-align:right; font:inherit; padding:0 10px 0 3px; }
+.ad td input.ec:hover, .ad td input.ec:focus, .ad td input.ec.cur { border-color:#2C5BB8; background:#fff; outline:none; }
+.ad td input.ec.cur { background:#2C5BB8; color:#fff; }
+.ad td { position:relative; }
+.ad td i.mk { position:absolute; right:2px; top:50%; width:5px; height:9px; margin-top:-4px; background:#E31B23; }
+.ad td.ed { box-shadow:inset 0 0 0 2px #22A45D; }
+.ad .soz .sr { display:flex; align-items:center; gap:6px; height:26px; border-bottom:1px solid #F0F2F5; font-size:12px; }
+.ad .soz .sr label { flex:1; margin:0; } .ad .soz .sr i { font-style:normal; color:#9AA3AF; cursor:pointer; width:12px; text-align:center; } .ad .soz .sr b { color:#9AA3AF; font-weight:400; }
+.ad .soz .sr.sh { color:#6B7280; } .ad .soz-md .mf { display:flex; gap:10px; } .ad .soz-md .mf .btn { flex:1; justify-content:center; }
+/* kirim hujjati — asl «04.1» 18:20 kadri bo'yicha: 1600 px kadrdagi o'lcham ×1.28 (kanvas 2048) */
+.ad .kr-top { position:absolute; left:0; right:0; top:0; height:40px; display:flex; align-items:center; padding:0 8px; gap:10px; background:#EEF0F3; }
+.ad .kr-lt { display:flex; align-items:center; gap:10px; width:372px; flex:none; }
+.ad .kr-lt .btn { height:30px; width:144px; justify-content:center; font-size:13px; }
+.ad .btn.kr-wb { background:#fff; color:#1F2937; border:none; }
+.ad .kr-yig { width:30px; height:30px; border:1.5px solid #2C5BB8; border-radius:3px; display:grid; place-items:center; background:#fff; cursor:pointer; }
+.ad .kr-ap { flex:1; display:flex; align-items:center; justify-content:flex-end; gap:10px; }
+.ad .kr-ap .btn { height:30px; padding:0 16px; }
+.ad .kr-tgl { width:38px; height:22px; border-radius:11px; background:#8DB0EE; position:relative; } .ad .kr-tgl i { position:absolute; right:2px; top:2px; width:18px; height:18px; border-radius:50%; background:#2C5BB8; }
+.ad .kr-og > span { position:relative; display:grid; place-items:center; width:30px; height:30px; border-radius:3px; background:#F08C2B; cursor:pointer; }
+.ad .kr-og.off > span { background:#C5CCD6; } .ad .kr-og.on > span { box-shadow:inset 0 0 0 2px #B85E0A; }
+.ad .kr-og b { position:absolute; right:-7px; top:-9px; min-width:18px; height:18px; border-radius:9px; background:#E31B23; color:#fff; font-size:11px; display:grid; place-items:center; padding:0 4px; }
+.ad .kr-q { width:196px; height:30px; background:#fff; border-radius:3px; }
+.ad .kr-ic { width:30px; height:30px; border-radius:3px; background:#2C5BB8; display:grid; place-items:center; cursor:pointer; }
+.ad .btn.kr-bb { padding-right:0; gap:0; } .ad .btn.kr-bb .kr-bi { display:grid; place-items:center; width:30px; height:30px; margin-left:14px; border-left:1px solid rgba(255,255,255,.35); }
+.ad .kr-dc { top:40px; }
+.ad .crd.kr-crd { width:282px; padding:10px 12px 12px; margin:0 0 8px 8px; position:relative; }
+.ad .kr-crd .fld { margin-bottom:6px; } .ad .kr-crd .fld label { font-size:12.5px; color:#374151; margin-bottom:2px; }
+.ad .kr-crd .fld input { height:32px; background:#fff; color:#111827; font-size:14.5px; padding:0 10px; } .ad .kr-crd .fld textarea { height:52px; background:#fff; }
+.ad .kr-crd .row { gap:8px; }
+.ad .kr-gear { display:flex; justify-content:flex-end; cursor:pointer; margin-bottom:2px; } .ad .kr-gear svg { width:20px; height:20px; }
+.ad .kr-edo { width:100%; height:30px; justify-content:center; }
+.ad .kr-st { height:32px; border:1px solid #CBD2DB; border-radius:3px; display:flex; align-items:center; gap:8px; padding:0 10px; font-size:14.5px; }
+.ad .kr-h { font-size:14.5px; color:#111827; margin:10px 0 6px; padding-top:8px; border-top:1px solid #E3E7EC; }
+.ad .kr-sep { border-top:1px solid #E3E7EC; margin:8px 0; }
+.ad .kr-dog { position:relative; padding-right:34px; } .ad .kr-dog .dog-pen { position:absolute; right:2px; bottom:5px; cursor:pointer; } .ad .kr-dog .dog-pen svg { width:22px; height:22px; }
+.ad .kr-cb { display:inline-block; width:16px; height:16px; border:1.5px solid #6B7280; border-radius:2px; vertical-align:middle; }
+.ad .kr-dc table.g td { height:29px; font-size:13.5px; } .ad .kr-dc table.g th { font-size:11.5px; height:36px; }
+/* «Уведомление об …» — asl «04.1» 26:48 kadri */
+.ad .md.og-wrap .mh { display:none; } .ad .md.og-wrap { padding:26px 28px 22px; }
+.ad .og-i { width:44px; height:44px; margin:0 auto 14px; border:3px solid #4B5563; border-radius:50%; display:grid; place-items:center; font-weight:700; font-size:24px; color:#374151; }
+.ad .og-t { text-align:center; font-size:19px; font-weight:700; color:#111827; margin-bottom:18px; }
+.ad .og-md .fld select { height:32px; }
+.ad .og-f { display:flex; gap:14px; justify-content:center; margin-top:16px; }
+.ad .og-f .btn { width:140px; height:30px; justify-content:center; background:#fff; }
+.ad .btn.og-no { color:#22A45D; border:1.5px solid #22A45D; } .ad .btn.og-ok { color:#E31B23; border:1.5px solid #E31B23; }
+/* «Главная» → «Фильтр» (asl «8. Главная» 04:59–05:06 kadrlari ×1.28; fidbek 26.11) */
+.ad .md.gf-md { border-radius:5px; }
+.ad .md.gf-md .mh { height:54px; padding:8px 18px 0 18px; font-size:16.5px; color:#1F2937; }
+.ad .md.gf-md .mh .x { width:31px; height:31px; border-color:#8D96A3; }
+.ad .md.gf-md .mb { padding:2px 20px 8px; overflow:visible; }
+.ad .md.gf-md .mf { padding:10px 20px 20px; gap:13px; }
+.ad .md.gf-md .mf .btn { min-width:0; height:27px; font-size:12.5px; font-weight:500; }
+.ad .md.gf-md .mf .btn:not(.rd) { background:#2F6BCE; }
+.ad .gf-l { font-size:11.5px; color:#6B7280; margin:2px 0 6px; }
+.ad .gf .chk.gf-all { margin:0 0 6px; font-size:12px; color:#374151; }
+.ad .gf .chk.gf-all input { width:14px; height:14px; }
+.ad .gf-w { position:relative; }
+.ad .gf-f { min-height:40px; border:1px solid #C9CED6; border-radius:3px; padding:9px 52px 9px 9px; font-size:12.5px; line-height:19px; color:#1F2937; cursor:pointer; position:relative; background:#fff; }
+.ad .gf-f.fk { border-color:#2F6BCE; box-shadow:0 0 0 1px #2F6BCE; }
+.ad .gf-f.fk.bosh { border-color:#E53935; box-shadow:0 0 0 1px #E53935; }
+.ad .gf-c { position:absolute; right:30px; top:11px; display:none; }
+.ad .gf-f.fk:not(.bosh) .gf-c { display:block; }
+.ad .gf-a { position:absolute; right:12px; top:14px; line-height:0; }
+.ad .gf-f.fk .gf-a { transform:rotate(180deg); }
+.ad .gf-ls { display:none; position:absolute; left:0; right:0; top:calc(100% + 2px); max-height:238px; overflow:auto; background:#fff; border-radius:3px; box-shadow:0 6px 22px rgba(0,0,0,.22); z-index:3; padding:4px 0; }
+.ad .gf-w.op .gf-ls { display:block; }
+.ad .gf-r { height:41px; display:flex; align-items:center; gap:22px; padding:0 0 0 17px; font-size:11.5px; color:#1F2937; cursor:pointer; user-select:none; }
+.ad .gf-r input { width:14px; height:14px; margin:0; accent-color:#2F6BCE; }
+.ad .gf-r.on { background:#CFDCF3; color:#2F6BCE; }
+.ad .ov.og-ov { background:rgba(17,24,39,.14); }
+.ad .md.og-wrap .mb { text-align:center; padding:0; overflow:visible; } .ad .md.og-wrap .mf { padding:0; margin-top:22px; }
+.ad .og-r { color:#E31B23; font-size:12px; text-align:center; }
+.ad .md.og-wrap .mb .chk { justify-content:center; margin-top:10px; }
+/* holat belgilari (asl): faollashtirilgan — yashil doirada oq ✓, yuborilgan — to'q sariq doirada o'q, tahrirda — kulrang hujjat */
+.ad .st i { width:17px!important; height:17px!important; border-radius:50%!important; background-position:center!important; background-repeat:no-repeat!important; background-size:11px 11px!important; flex:none; }
+.ad .st.ak i { background-color:#22A45D!important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")!important; }
+.ad .st.ot i { background-color:#F08C2B!important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='white' d='M21.4 3.2L2.6 10.5c-.8.3-.8 1.4 0 1.7l4.6 1.6 1.8 5.6c.2.7 1.1.9 1.6.4l2.6-2.5 4.8 3.5c.6.4 1.4.1 1.6-.6l3.1-15.6c.2-.9-.6-1.6-1.3-1.4z'/%3E%3Cpath fill='%23F08C2B' d='M9.4 14.4l8.2-7.2-6.9 8.3-.5 3.1z' opacity='.55'/%3E%3C/svg%3E")!important; background-size:11px 11px!important; background-position:45% 55%!important; } /* Humoyun 28.11: «Отправленный» — qog'oz samolyotcha (asl), o'q emas */
+.ad .st.ed i, .ad .st.pr i { border-radius:2px!important; width:13px!important; height:16px!important; background-color:#9AA3AF!important; background-size:9px 9px!important; background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 8h12M6 13h12M6 18h8'/%3E%3C/svg%3E")!important; }
+.ad .st.pr i { background-color:#2C5BB8!important; }
+.ad table.g tr.jm td { font-weight:700; background:#fff; border-top:1px solid #9CA3AF; }
+.ad .edo-i { display:inline-block; width:20px; height:20px; border-radius:4px; background:#3B2A6B url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3E%3Cpath d='M7 3h7l4 4v14H7z'/%3E%3Cpath d='M10 11h5M10 15h5'/%3E%3C/svg%3E") center/14px no-repeat; vertical-align:middle; }
+.ad .hd { padding-left:22px; }
+/* bo'sh sana — aslida bo'sh (dd.mm.yyyy yozuvi yo'q); ro'yxat belgisi — to'la uchburchak ▾ */
+.ad input[type=date]:invalid::-webkit-datetime-edit { color:transparent; }
+.ad select { -webkit-appearance:none; appearance:none; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23555'/%3E%3C/svg%3E") right 9px center/9px 6px no-repeat; padding-right:24px; }
+/* ===== 2026-11-26 audit tuzatishlari (M) ===== */
+/* menyu — asl «3. Поставщик» 00:30, «2. Уведомления» 00:15: faol band — yorqin sariq, yozuv to'q kulrang-zaytun, belgi to'q (ichki qismi sariq);
+   oddiy bandlar belgisi och kulrang-binafsha; hisoblagich — to'q qizil doira */
+.ad .sb .it svg { color:#B5BCD2; }
+.ad .sb .it svg .k2 { fill:#0F3A48; }
+.ad .sb .it.on { background:#F9DC37; color:#4B5442; }
+.ad .sb .it.on svg { color:#17404A; opacity:1; }
+.ad .sb .it.on svg .k2 { fill:#F9DC37; }
+.ad .sb .it .bd, .ad .sb .sub div .bd { position:absolute; right:-6px; top:-4px; min-width:20px; height:20px; padding:0 5px; border-radius:10px; background:#C40F1F; color:#fff; font-size:11px; line-height:20px; text-align:center; display:block; }
+.ad .sb .sub div { position:relative; }
+.ad .sb .sub div .bd { top:7px; right:-6px; }
+.ad .sb .sub div.on { color:#F9DC37; }
+.ad .sb .sub div.on { background:#115064; }   /* 1.1.7: faol submenyu — to'q quti ichida sariq matn (etalon a3-otkaz-canceled, nav-child-active) */
+.ad .sb .lg .clp { background:#0F3A48; border:1.5px solid #C9D4D8; right:-10px; box-shadow:none; }
+.ad .sb .lg .clp svg { stroke:#E6EEF0; }
+/* asboblar paneli: «Обновить» belgisi, «Фильтр | ▼» */
+.ad .btn .pl.rf { font-size:0; padding-left:8px; display:grid; place-items:center; }
+.ad .flt { gap:0; padding:0 16px; height:30px; background:#fff; font-size:14px; letter-spacing:.3px; }
+.ad .flt .dt { right:-2px; top:-2px; width:8px; height:8px; background:#FF5252; }
+.ad .flt .fsep { width:1px; height:22px; background:#4B5563; margin:0 9px 0 12px; opacity:.6; }
+/* MUI tumbler (asl «3. Поставщик» 03:10): och ko'k yo'lak, ko'k dumaloq */
+.ad .tg { width:30px; height:14px; border-radius:7px; background:#9DB8EA; overflow:visible; }
+.ad .tg:after { right:-2px; top:-3px; width:20px; height:20px; background:#2C5BB8; box-shadow:0 1px 3px rgba(0,0,0,.3); }
+.ad .tg.off { background:#C5CCD6; } .ad .tg.off:after { left:-2px; right:auto; background:#F5F6F8; }
+.ad .pdoc { display:inline-block; vertical-align:middle; margin-right:12px; line-height:0; }
+.ad .pill .pi { display:inline-grid; place-items:center; width:12px; height:12px; border-radius:50%; background:#6B7280; color:#fff; font-size:8px; margin-right:2px; }
+.ad .pill.on .pi { background:#22A45D; }
+/* sana maydoni — o'ng tomonda kalendar belgisi (📅), maydon ichida */
+.ad input[type=date]::-webkit-calendar-picker-indicator { opacity:1; width:18px; height:18px; cursor:pointer; background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23374151' stroke-width='1.8'%3E%3Crect x='3' y='5' width='18' height='16' rx='2'/%3E%3Cpath d='M3 10h18M8 3v4M16 3v4'/%3E%3C/svg%3E") center/18px no-repeat; }
+.ad .md.pf-md .mf .btn { background:#3270D0; }
+/* toast — oq, ⚠ to'q sariq uchburchak, kulrang ✕ */
+.ad .tst div { padding:10px 12px 10px 14px; }
+.ad .tst div .uc { flex:none; line-height:0; }
+.ad .tst div > span { flex:1; }
+.ad .tst div .tx { flex:none; font-style:normal; cursor:pointer; line-height:0; margin-left:8px; }
+/* Главная: ma'lumotsiz «Нет данных», Топ ro'yxati ▾, «Пользователь» ochiluvchi ro'yxati */
+.ad .gl-nd { display:flex; flex-direction:column; align-items:center; gap:8px; }
+.ad .gl-nd i { width:34px; height:34px; border-radius:50%; background:#9CA3AF; color:#fff; font-style:normal; font-weight:700; font-size:20px; display:grid; place-items:center; }
+.ad .gl-nd b { font-size:13px; font-weight:700; color:#1F2937; }
+.ad .gl .top .th select { background-color:transparent; font-weight:600; padding-right:22px; }
+.ad .gl-xw { position:relative; }
+.ad .gl-xl { display:none; position:absolute; left:0; right:0; top:calc(100% + 2px); background:#fff; border-radius:3px; box-shadow:0 6px 22px rgba(0,0,0,.22); z-index:6; padding:4px 0; }
+.ad .gl-xw.op .gl-xl { display:block; }
+.ad .gl-xw.op select { border-color:#2F6BCE; box-shadow:0 0 0 1px #2F6BCE; }
+.ad .gl-xl div { height:34px; line-height:34px; padding:0 14px; font-size:12.5px; cursor:pointer; }
+.ad .gl-xl div.on { background:#CFDCF3; }
+.ad .gl-xl div:hover { background:#EEF4FD; }
+/* «Информация о подписке» → «Как оплатить?»: «Филиал(ы)» ko'p tanlovli maydon */
+.ad .rm-w .rm-sel { height:auto; min-height:34px; display:block; padding:7px 52px 7px 10px; border-color:#9CA3AF; }
+.ad .rm-w .gf-ls { max-height:220px; }
+.ad .rm-w .gf-r { height:38px; }
+/* Взаиморасчеты (asl «7. Касса тулик» 21:32) */
+.ad .vz-sana { position:relative; width:124px; height:30px; border:1px solid #C9CED6; border-radius:3px; background:#fff; display:flex; align-items:center; padding:0 6px; }
+.ad .vz-sana input { border:0; outline:0; width:100%; font:inherit; font-size:12.5px; background:transparent; }
+.ad .vz-ik { display:inline-flex; align-items:center; gap:12px; }
+.ad .vz-ik span { cursor:pointer; line-height:0; }
+.ad .vz-tabs { position:absolute; left:6px; top:0; height:34px; font-size:12px; }
+.ad .vz-tabs span { display:inline-block; padding:9px 14px 8px; cursor:pointer; color:#6B7280; }
+.ad .vz-tabs span.on { color:#111827; border-bottom:2px solid #2C5BB8; }
+.ad .btn.gh .xl { display:inline-grid; place-items:center; margin-left:4px; }
+/* «Редактировать договор» — avtoto'ldiruv ro'yxati (asl «4.2» 01:56–02:00) */
+.ad .dg-w { position:relative; }
+.ad .dg-f { height:34px; border:1px solid #9CA3AF; border-radius:3px; display:flex; align-items:center; padding:0 30px 0 10px; font-size:13px; cursor:pointer; position:relative; background:#fff; }
+.ad .dg-f i { position:absolute; right:10px; top:13px; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-top:6px solid #4B5563; }
+.ad .dg-w.op .dg-f { border-color:#2F6BCE; box-shadow:0 0 0 1px #2F6BCE; }
+.ad .dg-w.op .dg-f i { border-top:0; border-bottom:6px solid #2F6BCE; }
+.ad .dg-ls { display:none; position:absolute; left:0; right:0; top:calc(100% + 2px); background:#fff; border-radius:3px; box-shadow:0 6px 22px rgba(0,0,0,.22); z-index:5; padding:4px 0; }
+.ad .dg-w.op .dg-ls { display:block; }
+.ad .dg-ls div { padding:9px 12px; font-size:12px; cursor:pointer; }
+.ad .dg-ls div.on { background:#CFDCF3; }
+.ad .dg-ls div.em { color:#374151; cursor:default; }
+.ad .md.dg-md .mh { height:52px; font-size:16px; padding:6px 14px 0 18px; }
+.ad .md.dg-md .mh .x { width:30px; height:30px; border-color:#6B7280; }
+.ad .md.dg-md .mb { padding:2px 18px 6px; overflow:visible; }
+.ad .md.dg-md .fld label { font-size:11px; color:#4B5563; }
+.ad .md.dg-md .mf { padding:18px 18px 16px; gap:12px; }
+.ad .md.dg-md .mf .btn { min-width:0; flex:1; height:28px; }
+.ad .md.dg-md .mf .btn:not(.rd) { background:#3270D0; }
+/* «Пользователи»: tumbler + 4 belgi (asl «2. Уведомления» 03:20), GPP maydonida kalendar ichkarida */
+.ad .pz-ik { display:flex; align-items:center; gap:9px; }
+.ad .pz-ik > span { line-height:0; cursor:pointer; }
+.ad .pz-ik svg { width:17px; height:17px; }
+.ad .pz-dw { position:relative; }
+.ad .pz-dw .pz-in { padding-right:34px; }
+.ad .pz-dw .pz-c { position:absolute; right:8px; top:7px; line-height:0; }
+.ad .pz-in::placeholder { color:#9CA3AF; }
+.ad .pz-lk { border-radius:50%; border:1.5px solid #6B7280; width:26px; height:26px; font-size:14px; }
+.ad .gl .tp select, .ad .gl .top .th select { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23555'/%3E%3C/svg%3E"); background-position:right 9px center; background-size:9px 6px; background-repeat:no-repeat; }
+.ad .gl .top .th select { padding-left:0; }
+.ad .sb .sub div { padding-left:36px; }
+.ad .pen { opacity:.85; width:16px; height:16px; }
+/* «Склад / Торговая точка | Редактировать» — MUI outlined: maydon nomi input chegarasida (asl «5-6» 21:19), oyna ixcham */
+.ad .md.ui-md .ui-fm .fld { position:relative; margin:6px 0 12px; }
+.ad .md.ui-md .ui-fm .fld label { position:absolute; left:8px; top:-7px; margin:0; padding:0 4px; background:#fff; font-size:10.5px; line-height:13px; color:#6B7280; z-index:1; }
+.ad .md.ui-md .ui-fm .fld input { height:32px; }
+.ad .md.ui-md .ui-fm .ui-hr { margin:2px 0 10px; }
+.ad .md.ui-md .ui-fm .chk { margin:4px 0; }
+
+/* Video belgilash (SIFAT-NAZORATI.md, 4): belgilangan katak/maydon ichidagi input, select, matn qutisi ham shu rangda — katak to'liq bo'yaladi (Humoyun 27.11: «faqat yozuv belgilanyapti, katak qolib ketyapti») */
+.ad [style*="246, 177, 0"] input:not([type=checkbox]):not([type=radio]), .ad [style*="246, 177, 0"] select, .ad [style*="246, 177, 0"] textarea, .ad [style*="246, 177, 0"] .ci, .ad [style*="246, 177, 0"] .inp { background: rgba(246,177,0,.32) !important; border-color: #E0A100 !important; }
+.ad [style*="246, 195, 67"] input, .ad [style*="246, 195, 67"] select, .ad [style*="246, 195, 67"] textarea, .ad [style*="246, 195, 67"] .ci, .ad [style*="246, 195, 67"] .inp { background: #F6C343 !important; color: #111 !important; }
+
+/* v2 (1.1.7): til tugmalari */
+.ad .hd .til { display:flex; gap:2px; margin-left:6px; }
+.ad .hd .til b { font-weight:600; font-size:12px; color:#4B5563; padding:3px 6px; border-radius:4px; cursor:pointer; }
+.ad .hd .til b.on { background:#0F3A48; color:#fff; }
+
+/* v2 (1.1.7): Инвентаризация (v2) */
+.ad .i2-b { display:inline-grid; place-items:center; width:18px; height:18px; font-weight:700; }
+.ad .i2-new { height:560px; display:flex; flex-direction:column; }
+.ad .i2-tabs { display:flex; gap:20px; font-size:12px; border-bottom:1px solid #E3E7EC; margin-bottom:8px; }
+.ad .i2-tabs span { padding:7px 0; color:#9AA3AF; cursor:pointer; white-space:nowrap; }
+.ad .i2-tabs span.on { color:#1F2937; border-bottom:2px solid #2C5BB8; font-weight:600; }
+.ad .i2-tana { flex:1; display:flex; flex-direction:column; gap:6px; min-height:0; }
+.ad .i2-fil { display:flex; flex-direction:column; gap:4px; border:1px solid #CBD2DB; border-radius:4px; padding:6px 10px; }
+.ad .fld.err .i2-fil { border-color:#E31B23; }
+.ad .i2-ro { flex:1; display:flex; flex-direction:column; gap:4px; min-height:0; }
+.ad .i2-ro .srch { align-self:flex-start; }
+.ad .i2-jw { flex:1; position:relative; border:1px solid #EEF0F3; min-height:0; }
+.ad .i2-sth { display:flex; align-items:center; gap:12px; }
+.ad .i2-st { font-size:12px; font-weight:600; }
+.ad .i2-ogoh { font-size:11px; color:#E31B23; }
+.ad .i2-bar { position:absolute; left:6px; right:6px; top:6px; height:30px; display:flex; align-items:center; gap:22px; font-size:12px; }
+.ad .i2-yor b, .ad .i2-chip b { font-weight:500; cursor:pointer; padding:5px 10px; border-radius:4px; color:#4B5563; }
+.ad .i2-yor { display:flex; border:1px solid #CBD2DB; border-radius:5px; overflow:hidden; }
+.ad .i2-yor b { border-radius:0; }
+.ad .i2-yor b.on { background:#2C5BB8; color:#fff; }
+.ad .i2-chip { display:flex; gap:4px; }
+.ad .i2-chip b { border:1px solid #E3E7EC; }
+.ad .i2-chip b.on { border-color:#2C5BB8; color:#2C5BB8; background:#EEF2FA; }
+.ad .i2-sv { background:#fff; padding:8px 10px; }
+.ad .i2-svt { font-weight:600; font-size:13px; margin-bottom:6px; }
+.ad .i2-svk { display:flex; gap:10px; }
+.ad .i2-svk div { flex:1; border:1px solid #E3E7EC; border-radius:6px; padding:8px 10px; display:flex; flex-direction:column; gap:3px; }
+.ad .i2-svk small { color:#6B7280; font-size:11px; }
+.ad .i2-svk b { font-size:16px; color:#1F2937; }
+.ad .i2-svk .m b { color:#E31B23; } .ad .i2-svk .p b { color:#22A45D; }

@@ -1,0 +1,165 @@
+// O'quvchi simulyatsiyasi — umumiy ombor (Admin + Kassa bitta D obyektida), boshlang'ich baza va sinxronizatsiya.
+// Admin skriptlari (../../motion-video/assets/admin-v2/*.js) dan KEYIN, kassa-sim.js va holatlar.js dan OLDIN ulanadi.
+//   - Saqlash kaliti: localStorage 'oson-sim-talaba' (video uchun Admin nusxasining 'oson-admin-sim-v2' kalitiga tegmaydi).
+//     AdminData.saqla/ol/tozala shu sahifada shu kalitga yo'naltiriladi — admin.js/data.js o'zgarmaydi.
+//   - window.SIM_TALABA = true: Admin modullaridagi soxta «20 soniyada sinxronizatsiya» o'chadi, hujjatlar faqat kassadagi
+//     «Синхронизация» bosilganda o'tadi (AdminSim.kassaSinxlar ro'yxati orqali).
+//   - Kassa ma'lumoti D.kassa da: kassaning o'z nusxasi (D.kassa.snap[filial] — oxirgi sinxronizatsiyadagi qoldiq va narx),
+//     cheklar, smenalar, pul operatsiyalari, otkazlar. Yangi yozuvlar sinx:false — «Синхронизация» gacha Admin'ga bormaydi.
+(function () {
+  const KALIT = 'oson-sim-talaba', BUGUN = '2026-12-12';
+  window.SIM_TALABA = true;
+  const AD = window.AdminData;
+  AD.saqla = D => { try { localStorage.setItem(KALIT, JSON.stringify(D)); } catch (e) {} };
+  AD.ol = () => { try { const s = localStorage.getItem(KALIT); if (s) { const D = JSON.parse(s); if (D.versiya === 2 && D.kassa) return D; } } catch (e) {} return null; };
+  AD.tozala = () => { try { localStorage.removeItem(KALIT); } catch (e) {} };
+
+  const p2 = n => String(n).padStart(2, '0');
+  const nf = n => (n < 0 ? '-' : '') + Math.round(Math.abs(n)).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+  const nf2 = n => { const a = Math.abs(n), i = Math.floor(a + 1e-9), d = Math.round((a - i) * 100); return (n < 0 ? '-' : '') + nf(i) + ',' + p2(d); };
+  const sanaRu = s => s ? `${s.slice(8, 10)}.${s.slice(5, 7)}.${s.slice(0, 4)}` : '';
+  const soat = () => { const d = new Date(); return `${p2(d.getHours())}:${p2(d.getMinutes())}`; };
+
+  // ---------- kassaga xos tovarlar (video kassasidagi nomlar: 1.6, 1.14 vazifalari) va ATX ----------
+  const QOSH = [
+    // [nom, ishlab chiqaruvchi, qadoqdagi dona, xarid (1 qadoq), chakana (1 qadoq), referent, markirovka, atx, mamlakat]
+    ['Декстанол таб. п/о 25мг №10', 'Nobel', 10, 56000, 70000, 0, true, 'M01AE17', 'Узбекистан'],
+    ['Зумм-25 таб. п/о 25мг №10', 'GMP', 10, 42000, 53000, 51400, true, 'M01AE17', 'Грузия'],
+    ['Магне B6 форте таб. п/о №40', 'Sanofi', 40, 115000, 144000, 0, true, 'A11JB', 'Франция'],
+    ['Биодент Стронг р-р 100мл №1', 'Strong Bio Pharm', 1, 36000, 45000, 0, false, '', 'Узбекистан'],
+  ];
+  const ATX = { 'Парацетамол': 'N02BE01', 'Ибупрофен': 'M01AE01', 'Цитрамон': 'N02BE51', 'Но-шпа': 'A03AD02', 'Анальгин': 'N02BB02', 'Аспирин': 'B01AC06',
+    'Лоратадин': 'R06AX13', 'Супрастин': 'R06AC03', 'Цетиризин': 'R06AE07', 'Омепразол': 'A02BC01', 'Смекта': 'A07BC05', 'Регидрон': 'A07CA',
+    'Амлодипин': 'C08CA01', 'Лозартан': 'C09CA01', 'Бисопролол': 'C07AB07', 'Аторвастатин': 'C10AA05', 'Магне B6 №50': 'A11JB', 'Диклофенак': 'M02AA15', 'Вольтарен': 'M02AA15' };
+
+  function qoshTovarlar(D) {
+    const k = { id: 'k' + (++D.sanoq.kirim), raqam: D.sanoq.kirim, tur: 'Приход', sana: AD.kunQosh(D.bugun, -20), filial: 'f0', ustama: 25, chegirma: 0, post: 'p1', shartnoma: 'd1',
+      fakturaRaqam: '', fakturaSana: '', holat: 'Активированный', izoh: '', qatorlar: [], yaratildi: AD.kunQosh(D.bugun, -20) + ' 10:15' };
+    QOSH.forEach((t, i) => {
+      const tv = { id: 't' + (D.tovarlar.length + 1), nom: t[0], ich: t[1], qadoq: t[2], xarid: t[3], referent: t[5], markirovka: t[6], atx: t[7], mamlakat: t[8],
+        shtrix: '478' + p2(9000000000 + i * 7919).slice(-10), ikpu: '0' + (3009000 + i * 37) + '0010010' };
+      D.tovarlar.push(tv);
+      const q = { tovar: tv.id, qadoqSoni: 30, dona: 0, qadoqdagi: tv.qadoq, xaridNarx: Math.round(tv.xarid / 1.12), qqs: 12, chegirma: 0, xaridQqs: tv.xarid, xaridCheg: tv.xarid,
+        ustama: 25, chakana: t[4], seriya: 'K' + (51200 + i * 13), muddat: '2028-02-01' };
+      k.qatorlar.push(q);
+      [['f0', 6], ['f2', 10], ['f3', 8], ['f4', 6]].forEach(([f, n]) => AD.partiyaQosh(D, q, k, f, n * tv.qadoq));
+    });
+    D.kirimlar.push(k);
+    D.tovarlar.forEach(tv => { if (!tv.atx) { const k2 = Object.keys(ATX).find(x => tv.nom.startsWith(x)); tv.atx = k2 ? ATX[k2] : ''; } if (!tv.mamlakat) tv.mamlakat = 'Узбекистан'; });
+  }
+
+  // ---------- kassa nusxasi (snapshot): filialdagi qoldiq (dona) va narx — oxirgi sinxronizatsiyadagi ----------
+  function snapYangila(D, f, vaqt) {
+    const t = {};
+    D.partiyalar.filter(p => p.filial === f && p.dona > 0).forEach(p => {
+      const x = t[p.tovar] || (t[p.tovar] = { dona: 0, narx: 0, sana: '', muddat: p.muddat, seriya: p.seriya });
+      x.dona += p.dona;
+      if ((p.kirimSana || '') >= x.sana) { x.sana = p.kirimSana || ''; x.narx = p.chakana; x.muddat = p.muddat; x.seriya = p.seriya; }
+    });
+    const fl = D.filiallar.find(x => x.id === f) || {};
+    // Admin «Справочники»: tovar faolligi va «Мин. кол-во для продажи», «Мои варианты наименований» (D.sprav.mv), «Выкладка» (D.m3.vitrina) —
+    // kassaga faqat sinxronizatsiyada keladi (kassa shu nusxadan o'qiydi)
+    const nofaol = D.tovarlar.filter(x => x.faol === false).map(x => x.id), min = {}, mv = {}, vykl = {};
+    D.tovarlar.forEach(x => { if (x.minSotuv) min[x.id] = x.minSotuv; });
+    const sp = D.sprav;
+    if (sp && Array.isArray(sp.mv) && Array.isArray(sp.tv)) sp.mv.forEach(m => { const s = sp.tv.find(y => y.id === m.id); const tv = s && D.tovarlar.find(x => x.nom === s.nom); if (tv && m.nom) mv[tv.id] = m.nom; });
+    ((D.m3 && D.m3.vitrina) || []).filter(v => v.filial === f && v.soni > 0).forEach(v => { vykl[v.tovar] = v.soni; });
+    D.kassa.snap[f] = { vaqt: vaqt || D.bugun + ' ' + soat(), t, majMark: !!fl.majMark, nofaol, min, mv, vykl };
+  }
+
+  function baza(bugun) {
+    const D = AD.yangi(bugun || BUGUN);
+    qoshTovarlar(D);
+    D.filiallar.forEach(f => { if (f.tur === 'ТТ') f.qidiruv = true; });
+    // mijozlar — Admin «Клиенты» (admin-yangi.js, AdminSim.mijozlar) bilan bitta ro'yxat
+    if (window.AdminSim && AdminSim.mijozlar) AdminSim.mijozlar(D); else D.klientlar = [];
+    D.kassa = {
+      filial: 'f2', user: null, huquq: {}, smenalar: [], smenaN: 40, cheklar: [], chekN: 1200, otkazlar: [], pul: [], peremlar: [], snap: {},
+      tez: {}, analogPanel: true, autoOtkaz: true, istisno: [], ball: [], virtual: {}, jurnal: [], sotilganKodlar: [], joriy: null, oxirgiSinx: {},
+    };
+    D.xodimlar.forEach(u => { D.kassa.huquq[u] = { vozvrat: true }; });
+    D.sim = { vazifa: null, kodlar: [], oyna: 'kassa' };
+    D.filiallar.filter(f => f.tur === 'ТТ').forEach(f => { snapYangila(D, f.id, D.bugun + ' 08:00'); D.kassa.oxirgiSinx[f.id] = D.bugun + ' 08:00'; D.kassa.tez[f.id] = []; });
+    return D;
+  }
+
+  // ---------- sinxronizatsiya (kassa «Синхронизация» tugmasi) ----------
+  // 1) kassadan Admin'ga: cheklar (qoldiq kamayadi/qaytadi, «Главная» da ko'rinadi), otkazlar, pul operatsiyalari, kassadan ko'chirishlar;
+  // 2) Admin'dan kassaga: kiruvchi ko'chirishlar (filialda qabul), pereotsenka («Получено в торговой точке»), Списание/Инвентаризация (AdminSim.kassaSinxlar);
+  // 3) kassa nusxasi (narx, qoldiq, majburiy markirovka) yangilanadi.
+  // «Инвентаризация (v2)» «В процессе»/«Пересчет»: sanash paytidagi kassa sotuvi partiya qatorining «Кол-во продаж» (z.sotuv) iga yoziladi
+  function inv2Sotuv(D, f, pid, d) {
+    ((D.inv2 && D.inv2.hujjatlar) || []).filter(v => v.filial === f && (v.holat === 'В процессе' || v.holat === 'Пересчет')).forEach(v =>
+      v.qatorlar.forEach(q => (q.pt || []).forEach(z => { if (z.partiya === pid) z.sotuv = (z.sotuv || 0) + d; })));
+  }
+  function partiyaDan(D, f, tid, dona) {   // FIFO (muddati yaqin partiyadan) — xarid summasini qaytaradi
+    let qoldi = dona, xarid = 0;
+    D.partiyalar.filter(p => p.filial === f && p.tovar === tid && p.dona > 0).sort((a, b) => (a.muddat || '').localeCompare(b.muddat || '')).forEach(p => {
+      if (qoldi <= 0) return; const d = Math.min(p.dona, qoldi); p.dona -= d; qoldi -= d; xarid += d / p.qadoqdagi * p.xarid; inv2Sotuv(D, f, p.id, d); });
+    if (qoldi > 0) { const tv = D.tovarlar.find(t => t.id === tid); xarid += qoldi / tv.qadoq * tv.xarid; }
+    return Math.round(xarid);
+  }
+  function partiyaGa(D, f, tid, dona) {
+    const p = D.partiyalar.filter(x => x.filial === f && x.tovar === tid).sort((a, b) => (b.kirimSana || '').localeCompare(a.kirimSana || ''))[0];
+    if (p) { p.dona += dona; return Math.round(dona / p.qadoqdagi * p.xarid); }
+    const src = D.partiyalar.find(x => x.tovar === tid);
+    if (src) D.partiyalar.push(Object.assign({}, src, { id: 'pt' + (++D.sanoq.partiya), filial: f, dona }));
+    const tv = D.tovarlar.find(t => t.id === tid); return Math.round(dona / tv.qadoq * tv.xarid);
+  }
+  const qatorSum = (q, tv) => Math.round(q.narx * q.dona / tv.qadoq - (q.cheg || 0));
+
+  function sinx(f, A) {
+    const D = SIM.D; A = A || SIM.A; const K = D.kassa; f = f || K.filial;
+    const vaqt = D.bugun + ' ' + new Date().toTimeString().slice(0, 8);
+    const log = { cheklar: 0, otkaz: 0, pul: 0, perem: 0, kirPerem: 0, pereots: 0, boshqa: {}, xato: [] };
+    // 1) kassadan
+    K.cheklar.filter(c => c.filial === f && !c.sinx && c.holat === 'Закрыто').forEach(c => {
+      const voz = c.tip === 'Возврат';
+      const qatorlar = c.qatorlar.map(q => { const tv = D.tovarlar.find(t => t.id === q.tovar); const s = qatorSum(q, tv);
+        const xarid = voz ? partiyaGa(D, f, q.tovar, q.dona) : partiyaDan(D, f, q.tovar, q.dona);
+        return { tovar: q.tovar, dona: voz ? -q.dona : q.dona, summa: voz ? -s : s, xarid: voz ? -xarid : xarid, kodlar: (q.kodlar || []).slice() }; });
+      if (c.klientCheg && qatorlar.length) qatorlar[0].summa -= voz ? -c.klientCheg : c.klientCheg;
+      D.cheklar.push({ sana: c.sana, soat: +c.vaqt.slice(0, 2), filial: f, kassir: c.kassir, qatorlar, kassaChek: c.n, tip: c.tip });
+      c.sinx = true; log.cheklar++;
+    });
+    K.otkazlar.filter(o => o.filial === f && !o.sinx).forEach(o => { D.otkazlar.push({ sana: o.sana, filial: f, tovar: o.tovar, sabab: o.avto ? 'Автоотказ' : 'Нет в наличии', soni: o.soni, kassir: o.kim, izoh: o.izoh || '' }); o.sinx = true; log.otkaz++; });
+    D.kassaPul = D.kassaPul || [];
+    K.pul.filter(p => p.filial === f && !p.sinx).forEach(p => { D.kassaPul.push(Object.assign({}, p, { sinx: true })); p.sinx = true; log.pul++; });
+    K.peremlar.filter(p => p.dan === f && !p.sinx).forEach(p => {
+      if (A && AdminSim.peremYarat) {
+        const qatorlar = [];
+        p.qatorlar.forEach(q => { let qoldi = q.dona; D.partiyalar.filter(x => x.filial === f && x.tovar === q.tovar && x.dona > 0).forEach(x => { if (qoldi <= 0) return; const d = Math.min(qoldi, x.dona); qatorlar.push({ partiya: x.id, dona: d }); qoldi -= d; }); });
+        const pr = AdminSim.peremYarat(A, { dan: f, ga: p.ga, izoh: `Касса: перемещение №${p.n} (${p.kim})`, qatorlar });
+        AdminSim.peremAktiv(A, pr); pr.kassadan = p.n; p.admin = pr.raqam;
+      }
+      p.sinx = true; log.perem++;
+    });
+    // 2) Admin'dan
+    D.peremesheniyalar.filter(p => p.ga === f && p.holatKir === 'Отправленный' && !p.tekKir).forEach(p => {
+      p.qatorlar.forEach(q => { const T = (D.tranzit || []).find(x => x.id === q.tPartiya); if (!T) return;
+        const dona = q.donaKir != null ? q.donaKir : T.dona;
+        const bor = D.partiyalar.find(x => x.filial === p.ga && x.tovar === T.tovar && x.kirim === T.kirim && x.seriya === T.seriya && x.chakana === T.chakana);
+        if (bor) bor.dona += dona; else D.partiyalar.push(Object.assign({}, T, { id: 'pt' + (++D.sanoq.partiya), filial: p.ga, dona }));
+        D.tranzit = D.tranzit.filter(x => x !== T); });
+      p.holatKir = 'Активированный'; p.ozgardi = vaqt.slice(0, 16); log.kirPerem++;
+    });
+    D.pereotsenkalar.filter(r => r.holat === 'Активированный' && r.olindi).forEach(r => {
+      const bor = r.qatorlar.some(q => { const p = D.partiyalar.find(x => x.id === q.partiya); return p && p.filial === f; });
+      if (bor && !r.olindi[f]) { r.olindi[f] = D.bugun; log.pereots++; }
+    });
+    const ochiqChek = !!(K.joriy && K.joriy.qatorlar.length);
+    (AdminSim.kassaSinxlar || []).forEach(fn => { try { const r = A ? fn(A, { filial: f, ochiqChek }) : null; if (r) Object.entries(r).forEach(([k, v]) => {
+      if (k === 'xato') log.xato.push(v); else log.boshqa[k] = (log.boshqa[k] || 0) + v; }); } catch (e) { console.error(e); } });
+    // 3) kassa nusxasi
+    snapYangila(D, f, vaqt.slice(0, 16));
+    K.oxirgiSinx[f] = vaqt.slice(0, 16);
+    K.jurnal.push({ vaqt, filial: f, log });
+    AD.saqla(D);
+    return log;
+  }
+
+  window.SIM = window.SIM || {};
+  Object.assign(window.SIM, { KALIT, BUGUN, baza, snapYangila, sinx, nf, nf2, p2, sanaRu, soat, qatorSum, D: null, A: null, HOLATLAR: window.SIM && window.SIM.HOLATLAR || {},
+    saqla: () => SIM.D && AD.saqla(SIM.D),
+    tovar: (D, nom) => D.tovarlar.find(t => t.nom === nom) || D.tovarlar.find(t => t.nom.startsWith(nom)) });
+})();

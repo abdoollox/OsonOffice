@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oson Kassa — amaliy vazifalar simulyatsiyasi</title>
+<!-- O'quvchi simulyatsiyasi: bitta sahifada Oson Kassa (kassa-sim.js) + Admin (motion-video/assets/admin-v2) + Sinxronizator («Обмен данных»).
+     Ma'lumot umumiy (localStorage 'oson-sim-talaba'), o'ylab topilgan. ?vazifa=1.3-mijoz — vazifaning boshlang'ich holati (holatlar.js). README.md ga qarang. -->
+<link rel="stylesheet" href="../../motion-video/assets/admin-v2/admin.css">
+<style>
+  html, body { margin:0; height:100%; background:#1B2029; font-family:'Segoe UI', Tahoma, sans-serif; overflow:hidden; }
+  #bar { height:44px; display:flex; align-items:center; gap:10px; padding:0 12px; color:#fff; font-size:14px; background:#12161D; border-bottom:1px solid #2A303B; }
+  #bar .t { font-weight:600; white-space:nowrap; }
+  #bar .tabs { display:flex; gap:4px; margin-left:8px; }
+  #bar .tabs button { font:inherit; font-size:14px; color:#C9D1DD; background:#1E2430; border:1px solid #2F3746; border-bottom:none; border-radius:6px 6px 0 0; padding:9px 14px 8px; margin-top:6px; cursor:pointer; display:flex; align-items:center; gap:7px; }
+  #bar .tabs button img { width:18px; height:18px; }
+  #bar .tabs button.on { color:#fff; background:#2E3A50; border-color:#4A5872; }
+  #bar .s { opacity:.65; flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; text-align:right; }
+  #bar .bt { font:inherit; font-size:13px; color:#fff; background:#2A3240; border:1px solid #3A4456; border-radius:6px; padding:5px 12px; cursor:pointer; white-space:nowrap; }
+  #bar .bt:hover { background:#344057; } #bar .bt.ye { background:#B8860B; border-color:#D4A017; }
+  #st { position:absolute; left:0; right:0; top:45px; bottom:0; display:grid; place-items:center; }
+  .vp { position:relative; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); display:none; }
+  .vp.on { display:block; }
+  #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(10px); max-width:min(820px, 90vw); background:#12161D; color:#fff; border:1px solid #3A4456;
+    padding:11px 18px; border-radius:8px; font-size:15px; line-height:1.4; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:999; box-shadow:0 6px 24px rgba(0,0,0,.4); }
+  #toast.on { opacity:1; transform:translateX(-50%); }
+  #pan { position:fixed; right:12px; top:54px; width:420px; max-height:calc(100vh - 70px); overflow:auto; background:#FFFDF4; color:#1E1E1E; border:1px solid #D9C98A; border-radius:10px;
+    padding:14px 16px; font-size:14px; line-height:1.45; z-index:998; box-shadow:0 10px 30px rgba(0,0,0,.45); display:none; }
+  #pan.on { display:block; }
+  #pan h3 { margin:0 0 2px; font-size:16px; } #pan .rol { font-size:12px; color:#8A6D00; text-transform:uppercase; letter-spacing:.05em; }
+  #pan .k { margin:8px 0; } #pan b.l { display:block; font-size:12px; color:#7A6A3A; text-transform:uppercase; margin-top:10px; }
+  #pan ul { margin:4px 0 0; padding-left:18px; } #pan li { margin:2px 0; }
+  #pan .kod { font-family:Consolas, monospace; font-size:12.5px; background:#fff; border:1px solid #E1D6A8; border-radius:5px; padding:5px 6px; margin:4px 0; display:flex; gap:6px; align-items:center; word-break:break-all; }
+  #pan .kod button, #pan .ft button { font:inherit; font-size:12px; border:1px solid #C9B76A; background:#FFF6CC; border-radius:4px; cursor:pointer; padding:2px 7px; white-space:nowrap; }
+  #pan .ft { display:flex; gap:8px; margin-top:12px; } #pan .x { float:right; cursor:pointer; color:#999; font-size:18px; line-height:1; }
+  #pan .mut { color:#777; font-size:12.5px; }
+</style>
+</head>
+<body>
+<div id="bar">
+  <span class="t">Oson Kassa — simulyatsiya</span>
+  <div class="tabs">
+    <button data-o="kassa" id="tKassa"><img src="../../motion-video/assets/kassa/yorliq-kassa.png" alt="">KassaOsonApteka</button>
+    <button data-o="admin" id="tAdmin"><img src="../../motion-video/assets/kassa/yorliq-admin.png" alt="">Admin OsonKassa</button>
+    <button data-o="sync" id="tSync"><img src="../../motion-video/assets/kassa/yorliq-sync.png" alt="">SyncOsonApteka</button>
+  </div>
+  <span class="s" id="sNom">Haqiqiy dastur emas: ma'lumotlar o'ylab topilgan, faqat shu brauzerda saqlanadi.</span>
+  <button class="bt ye" id="bVaz">Vazifa</button>
+  <button class="bt" id="bReset">Boshidan</button>
+</div>
+<div id="st"><div class="vp" id="vpK"></div><div class="vp" id="vpA"></div></div>
+<div id="pan"></div>
+<div id="toast"></div>
+
+<script src="../../motion-video/assets/admin-v2/data.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-belgi.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-kirim.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-perem.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-pereots.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-edo.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-uprav.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-210.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-m3.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-spisanie.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-invent.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-otkaz.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-dop.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-distr.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-ehtiyoj.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-hisobot.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-hisobot-a.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-hisobot-b.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-hisobot-c.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-hisobot-d.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-yangi.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-invent2.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-m5-a.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-m5-b.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-m5-d.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-sprav.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-m5-asl.js"></script>
+<script src="../../motion-video/assets/admin-v2/admin-markirovka.js"></script>
+<script src="../../motion-video/assets/kassa-real.js"></script>
+<script src="../../motion-video/assets/kassa-sync.js"></script>
+<script src="sim-ombor.js"></script>
+<script src="kassa-sim.js"></script>
+<script src="sim-excel.js"></script>
+<script src="holatlar.js"></script>
+<script src="holatlar-2.js"></script>
+<script src="holatlar-3.js"></script>
+<script src="holatlar-4.js"></script>
+<script src="holatlar-5.js"></script>
+<script src="vazifalar.js"></script>
+<script>
+(function () {
+  const $ = s => document.querySelector(s);
+  const prm = new URLSearchParams(location.search);
+  const vpK = $('#vpK'), vpA = $('#vpA');
+  let KS = null, SY = null, A = null, oyna = 'kassa', tT;
+  const toast = t => { const e = $('#toast'); e.innerHTML = t; e.classList.add('on'); clearTimeout(tT); tT = setTimeout(() => e.classList.remove('on'), 4500); };
+  SIM.toast = toast;
+
+  // ---------- qurish ----------
+  function qur(D) {
+    SIM.D = D;
+    vpA.innerHTML = ''; A = AdminSim.build(vpA, { D, boshi: D.sim.adminOyna || 'glavnaya' }); SIM.A = A; window.A = A;
+    vpK.innerHTML = ''; KS = KassaSim.build(vpK, { toast, sinxOyna: () => { korsat('sync'); } }); SIM.KS = KS;
+    SY = KassaSync.attach(KS.R); SIM.SY = SY;
+    SY.win.style.zIndex = 400; SY.win.dataset.t = 'w-sync';
+    SY.bSync.style.cursor = 'pointer'; SY.bSync.dataset.t = 'sync-btn'; SY.bSet.style.cursor = 'pointer';
+    SY.status.innerHTML = 'Версия:&nbsp; 1.0.2.6&nbsp; |&nbsp; База:&nbsp; OsonAptekaKassa&nbsp; |&nbsp; Статус:&nbsp; <span style="color:#1E8E3E">Подключено</span>';
+    SY.win.querySelectorAll('.wc').forEach(w => { w.style.cursor = 'pointer'; w.onclick = e => { e.stopPropagation(); syncYop(); }; });
+    SY.bSync.onclick = e => { e.stopPropagation(); sinxQil(); };
+    SY.bSet.onclick = e => { e.stopPropagation(); toast('Sinxronizator sozlamalari simulyatsiyada yo\'q.'); };
+    jurnalChiz();
+    moslash(); korsat(D.sim.oyna || 'kassa'); panelChiz();
+  }
+  // sinxronizator jurnali
+  const FIL = id => (SIM.D.filiallar.find(f => f.id === id) || {}).nom;
+  function jurnalLines(j) {
+    const t = j.vaqt.slice(11), d = SIM.sanaRu(j.vaqt.slice(0, 10)), L = j.log;
+    const out = [[t, `ntp server time ${d} ${t} +05:00`, 'b'], [t, `Синхронизация ${d} ${t} — ${FIL(j.filial)}`, 'g'], [t, 'osonapteka.uz', 'o'],
+      [t, 'продукт', 'b'], [t, `количество: ${SIM.D.tovarlar.length}`, 'g'], [t, 'цены (переоценка)', 'b'], [t, `количество: ${L.pereots}`, 'g'],
+      [t, 'входящие перемещения', 'b'], [t, `количество: ${L.kirPerem}`, 'g'],
+      [t, 'чеки → админ', 'b'], [t, `количество: ${L.cheklar}`, 'g'], [t, 'отказы → админ', 'b'], [t, `количество: ${L.otkaz}`, 'g'],
+      [t, 'денежный поток → админ', 'b'], [t, `количество: ${L.pul}`, 'g'], [t, 'перемещения из кассы → админ', 'b'], [t, `количество: ${L.perem}`, 'g']];
+    Object.entries(L.boshqa || {}).forEach(([k, v]) => out.push([t, k, 'b'], [t, `количество: ${v}`, 'g']));
+    out.push([t, 'операции с партиями', 'b']);
+    (L.xato || []).forEach(x => out.push([t, x, 'r']));
+    if (!(L.xato || []).length) out.push([t, 'количество: ' + (L.cheklar + L.kirPerem + L.perem), 'g']);
+    return out;
+  }
+  function jurnalChiz() {
+    const J = SIM.D.kassa.jurnal.filter(j => j.filial === SIM.D.kassa.filial);
+    const L = J.length ? J.flatMap(jurnalLines) : [[SIM.D.kassa.oxirgiSinx[SIM.D.kassa.filial] ? SIM.D.kassa.oxirgiSinx[SIM.D.kassa.filial].slice(11) + ':00' : '08:00:00', 'Последняя синхронизация: ' + (SIM.D.kassa.oxirgiSinx[SIM.D.kassa.filial] || '—'), 'b']];
+    SY.setLog(L);
+  }
+  function sinxQil() {
+    const j = SIM.sinx(SIM.D.kassa.filial, A);
+    jurnalChiz(); KS.chiz(); if (oyna === 'admin') A.yangila();
+    const x = j.xato.length ? ' <b style="color:#ff8080">' + j.xato.join('; ') + '</b>' : '';
+    toast(`Sinxronizatsiya (${FIL(SIM.D.kassa.filial)}): cheklar ${j.cheklar}, otkazlar ${j.otkaz}, kiruvchi ko'chirishlar ${j.kirPerem}, narx o'zgarishlari ${j.pereots}.` + x);
+  }
+  let syncOchiq = false;
+  function syncYop() { syncOchiq = false; SY.win.style.visibility = 'hidden'; SY.win.style.opacity = 0; if (oyna === 'sync') korsat('kassa'); }
+  // ---------- oynalar (tablar) ----------
+  function korsat(o) {
+    if (o === 'sync') { syncOchiq = true; SY.win.style.visibility = 'visible'; SY.win.style.opacity = 1; jurnalChiz(); }
+    oyna = o;
+    vpK.classList.toggle('on', o !== 'admin'); vpA.classList.toggle('on', o === 'admin');
+    document.querySelectorAll('#bar .tabs button').forEach(b => b.classList.toggle('on', b.dataset.o === o || (o === 'kassa' && false)));
+    if (o === 'admin') { A.yangila && A.yangila(); }
+    if (o === 'kassa') KS.chiz();
+    if (SIM.D) { SIM.D.sim.oyna = o === 'sync' ? 'kassa' : o; }
+    moslash();
+  }
+  document.querySelectorAll('#bar .tabs button').forEach(b => b.onclick = () => korsat(b.dataset.o));
+  function moslash() {
+    const st = $('#st'), w = st.clientWidth - 16, hh = st.clientHeight - 16;
+    const kk = Math.min(w / KassaSim.W, hh / KassaSim.H); vpK.style.width = KassaSim.W * kk + 'px'; vpK.style.height = KassaSim.H * kk + 'px'; if (KS) KS.app.style.transform = `scale(${kk})`;
+    const ka = Math.min(w / 2048, hh / 1042); vpA.style.width = 2048 * ka + 'px'; vpA.style.height = 1042 * ka + 'px'; if (A) A.app.style.transform = `scale(${ka})`;
+  }
+  addEventListener('resize', moslash);
+  addEventListener('pagehide', () => SIM.saqla());   // filtrlar kabi saqlash chaqirmaydigan o'zgarishlar ham qolsin
+  document.addEventListener('keydown', e => { if (oyna !== 'admin' && KS) KS.klaviatura(e); });
+
+  // ---------- holat ----------
+  function yangiHolat(id, fn) {
+    AdminData.tozala();
+    const D = SIM.baza(); D.sim.vazifa = id || null;
+    const H = SIM.yordamchi(D);
+    const hl = fn ? { oldin: fn } : id ? SIM.HOLATLAR[id] : null;
+    if (id && !hl) toast(`«${id}» uchun holat hali yozilmagan — umumiy boshlang'ich holat ochildi.`);
+    if (hl && hl.oldin) hl.oldin(D, H);
+    if (hl && hl.oyna) D.sim.oyna = hl.oyna; if (hl && hl.adminOyna) D.sim.adminOyna = hl.adminOyna;
+    if (!hl || !hl.oyna) D.sim.oyna = D.sim.oyna || 'kassa';
+    qur(D);
+    if (hl && hl.keyin) { hl.keyin(A, D, H); A.saqla(); KS.chiz(); }
+    AdminData.saqla(D);
+    return D;
+  }
+  SIM.holat = fn => yangiHolat(SIM.D && SIM.D.sim.vazifa, fn);
+  SIM.vazifa = id => { history.replaceState(null, '', '?vazifa=' + encodeURIComponent(id)); return yangiHolat(id); };
+  SIM.korsat = korsat; SIM.sinxQil = sinxQil;
+
+  // ---------- vazifa paneli ----------
+  const pan = $('#pan');
+  function panelChiz() {
+    const id = SIM.D.sim.vazifa, v = id && window.SIM_VAZIFALAR ? SIM_VAZIFALAR[id] : null;
+    $('#sNom').textContent = v ? `${v.nom} — ${v.rol === 'mijoz' ? 'mijoz uchun' : 'xodim uchun'}` : "Erkin mashq: ma'lumotlar o'ylab topilgan, faqat shu brauzerda saqlanadi.";
+    if (!v) { pan.innerHTML = `<span class="x">✕</span><h3>Erkin mashq</h3><div class="mut">Vazifa tanlanmagan. Havolaga <b>?vazifa=1.4-mijoz</b> ko'rinishida vazifa qo'shing.</div>`; }
+    else {
+      const kod = SIM.D.sim.kodlar || [];
+      pan.innerHTML = `<span class="x" title="Yopish">✕</span><div class="rol">${v.rol === 'mijoz' ? 'Amaliy vazifa — mijoz' : 'Amaliy vazifa — xodim'}</div><h3>${v.nom}</h3>
+        <b class="l">Vaziyat</b><div class="k">${v.keys}</div><b class="l">Vazifa</b><div class="k"><b>${v.vazifa}</b></div>
+        ${kod.length ? `<b class="l">Qutilardagi DataMatrix kodlari</b><div class="mut">«Skanerlash» — kassa skaneri o'qigandek kodni kassaga yuboradi (yoki kodni nusxalab qidiruv maydoniga qo'yib Enter bosing).</div>` + kod.map((k, i) => `<div class="kod"><span style="flex:1">${k.kod}</span><button data-i="${i}" data-a="s">Skanerlash</button><button data-i="${i}" data-a="c">Nusxa</button></div>`).join('') : ''}
+        ${(SIM.FAYLLAR[id] || []).length ? `<b class="l">Fayllar</b><div class="mut">Vazifa uchun fayl — kompyuteringizga yuklab oling, so'ng Admin'da «Импорт» orqali tanlang.</div>` + SIM.FAYLLAR[id].map((f, i) => `<div class="kod"><span style="flex:1">${f.nom}</span><button data-f="${i}" data-t="fayl-${f.nom}">Yuklab olish</button></div>`).join('') : ''}
+        <b class="l">Topshirish (Exode)</b><ul>${v.top.map(t => `<li>${t}</li>`).join('')}</ul>
+        <div class="ft"><button id="pBosh">Boshidan (holatni tiklash)</button></div>`;
+      pan.querySelectorAll('.kod button').forEach(b => b.onclick = () => { const k = kod[+b.dataset.i].kod;
+        if (b.dataset.a === 'c') { navigator.clipboard && navigator.clipboard.writeText(k).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.')); return; }
+        if (!SIM.D.kassa.user) return toast('Avval kassaga kiring.'); korsat('kassa'); KS.api.kodSkan(k); });
+      pan.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { const f = SIM.FAYLLAR[id][+b.dataset.f], x = f.ol(SIM.D); SimExcel.yukla(f.nom, x.ustunlar, x.qatorlar); toast('«' + f.nom + '» yuklab olindi.'); });
+      const pb = pan.querySelector('#pBosh'); if (pb) pb.onclick = () => bosh();
+    }
+    pan.querySelector('.x').onclick = () => pan.classList.remove('on');
+  }
+  $('#bVaz').onclick = () => { panelChiz(); pan.classList.toggle('on'); };
+  function bosh() { if (confirm('Hamma o\'zgarishlar o\'chib, vazifa boshlang\'ich holatiga qaytadi. Davom etasizmi?')) { yangiHolat(SIM.D.sim.vazifa); pan.classList.add('on'); panelChiz(); toast('Boshlang\'ich holat tiklandi.'); } }
+  $('#bReset').onclick = bosh;
+
+  // ---------- ishga tushirish ----------
+  const vazifa = prm.get('vazifa');
+  const saqlangan = prm.has('yangi') ? null : AdminData.ol();
+  if (saqlangan && (saqlangan.sim.vazifa || null) === (vazifa || null)) qur(saqlangan);
+  else yangiHolat(vazifa);
+  if (vazifa) pan.classList.add('on');
+})();
+</script>
+</body>
+</html>
