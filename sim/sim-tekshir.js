@@ -92,6 +92,90 @@
     // Смектага qo'lda otkaz yozilgan va «Автоотказ» yoqilgan
     '1.16-xodim': h => h.autoOtkaz === true && (Array.isArray(h.otkazlar) ? h.otkazlar : []).some(o => o && !o.avto && typeof o.t === 'string' && o.t.indexOf('Смекта') === 0 && son(o.soni) && o.soni > 0),
     // ----- 1-modul (pilotdan tashqari) -----
+    // 1.2 — sinxronizatsiya: kassadagi 3 ta chek Admin'ga o'tgan (Admin'dagi bugungi cheklar)
+    '1.2-xodim': { ol: D => ({ admin: (D.cheklar || []).filter(c => c.sana === D.bugun && c.filial === 'f2').map(c => ({ n: c.n, vaqt: c.vaqt || '' })) }),
+      ok: x => arr(x.admin).length >= 3 },
+    // 1.3 — sinxdan keyin Смекта 2 qadoq (20 dona) sotilgan
+    '1.3-mijoz': h => yopiq(h, 'Продажа').some(c => { const r = qq(c, 'Смекта'); return !!r && r.dona === 20; }),
+    // 1.3 — kassa nusxasida Но-шпа yangi narxda, pereotsenka kassaga olingan
+    '1.3-xodim': { ol: (D, y) => { const t = y.tvId('Но-шпа'), r = (D.pereotsenkalar || []).slice(-1)[0] || {};
+        return { narx: ((y.snap().t || {})[t] || {}).narx, pereots: { yangi: arr(r.qatorlar).map(q => q.yangi), olindi: (r.olindi || {})[y.f] || null } }; },
+      ok: x => son(x.narx) && !!x.pereots && !!x.pereots.olindi && arr(x.pereots.yangi).length > 0 && arr(x.pereots.yangi).every(v => v === x.narx) },
+    // 1.4 — smena 150 000 bilan ochilgan va Парацетамол sotilgan
+    '1.4-mijoz': { ol: (D, y) => ({ smenalar: y.smenalar() }), ok: (x, h) => ochiqSmena(x, 150000) && yopiq(h, 'Продажа').some(c => bor(c, 'Парацетамол')) },
+    // 1.4 — farm2 smenani 100 000 bilan ochgan, dori chekka tushyapti (yoki sotilgan)
+    '1.4-xodim': { ol: (D, y) => ({ smenalar: y.smenalar() }),
+      ok: (x, h) => ochiqSmena(x, 100000) && (arr(h.joriy && h.joriy.q).length > 0 || yopiq(h, 'Продажа').some(c => c.sana === '2026-12-12')) },
+    // 1.5 — bitta chekda Амброксол 1, Лоратадин 2, Регидрон butun qoldiq (7 qadoq) + Смекта tezkor ro'yxatda
+    '1.5-mijoz': { ol: (D, y) => ({ tez: arr((y.K.tez || {})[y.f]).map(y.tvN) }),
+      ok: (x, h) => arr(x.tez).some(n => n.indexOf('Смекта') === 0) && [h.joriy].concat(yopiq(h, 'Продажа')).some(c => {
+        const a = qq(c, 'Амброксол'), l = qq(c, 'Лоратадин'), r = qq(c, 'Регидрон');
+        return !!(a && l && r) && a.dona === 20 && l.dona === 20 && r.dona === 140; }) },
+    // 1.5 — chekda Регидрон 1 qadoq (20 dona) + Смекта tezkor ro'yxatda
+    '1.5-xodim': { ol: (D, y) => ({ tez: arr((y.K.tez || {})[y.f]).map(y.tvN) }),
+      ok: (x, h) => arr(x.tez).some(n => n.indexOf('Смекта') === 0) && [h.joriy].concat(yopiq(h, 'Продажа')).some(c => { const r = qq(c, 'Регидрон'); return !!r && r.dona === 20; })
+        && !(h.joriy && arr(h.joriy.q).some(q => q.t.indexOf('Регидрон') === 0 && q.dona !== 20)) },
+    // 1.6 — Декстанол o'rniga arzon analog Зумм-25 sotilgan
+    '1.6-mijoz': h => yopiq(h, 'Продажа').some(c => bor(c, 'Зумм-25') && !bor(c, 'Декстанол')),
+    // 1.6 — analog paneli yoqilgan
+    '1.6-xodim': { ol: (D, y) => ({ analogPanel: y.K.analogPanel === undefined ? null : y.K.analogPanel }), ok: x => x.analogPanel === true },
+    // 1.7 — kassadan «Аптека №1» ga Аквамарис 2 qadoq ko'chirilgan va sinxronlangan
+    '1.7-mijoz': { ol: (D, y) => ({ peremlar: arr(y.K.peremlar).filter(p => p.dan === y.f).map(p => ({ ga: p.ga, sinx: !!p.sinx, q: y.qator(p.qatorlar) })) }),
+      ok: x => arr(x.peremlar).some(p => p.ga === 'f2' && p.sinx && arr(p.q).some(r => r.t.indexOf('Аквамарис') === 0 && r.dona === 2)) },
+    // 1.7 — «Аптека №3» ga lupa qo'yilgan va kassaga sinxronlangan
+    '1.7-xodim': { ol: (D, y) => ({ admin: !!((D.filiallar || []).find(f => f.id === 'f4') || {}).qidiruv,
+        kassa: arr(((y.snap().adm) || {}).filiallar).filter(f => f.qidiruv).map(f => f.id) }),
+      ok: x => x.admin === true && arr(x.kassa).indexOf('f4') >= 0 },
+    // 1.8 — Но-шпа + Омепразол bitta chekda: 20 000 naqd + qolgani UzCard
+    '1.8-mijoz': h => yopiq(h, 'Продажа').some(c => {
+      if (!bor(c, 'Но-шпа') || !bor(c, 'Омепразол') || !c.tolov || c.bezChek) return false;
+      const t = c.tolov; return t.nal === 20000 && t.kartaTur === 'UzCard' && t.karta > 0 && !t.kredit && Math.abs(t.nal + t.karta - (c.jami - (c.klientCheg || 0))) < 1; }),
+    // 1.9 — 4 dori, chegirma faqat Вольтаренда (5 000)
+    '1.9-mijoz': h => yopiq(h, 'Продажа').some(c => c.q.length === 4 && ['Вольтарен', 'Диклофенак', 'Бинт', 'Шприц'].every(n => bor(c, n))
+      && c.q.every(r => (r.t.indexOf('Вольтарен') === 0 ? r.cheg === 5000 : !r.cheg))),
+    // 1.9 — chek yopilgan, chegirma faqat Лозартанда (~5 %)
+    '1.9-xodim': h => yopiq(h, 'Продажа').some(c => ['Аспирин', 'Лозартан', 'Амлодипин'].every(n => bor(c, n))
+      && c.q.every(r => (r.t.indexOf('Лозартан') === 0 ? r.cheg > 0 && Math.abs(r.cheg - r.narx * r.dona / 30 * 0.05) <= 1 : !r.cheg))),
+    // 1.10 — Каримова telefon/karta raqami bilan topilib, chek chegirmasi bilan yopilgan
+    '1.10-mijoz': h => yopiq(h, 'Продажа').some(c => bor(c, 'Лоратадин') && bor(c, 'Цетиризин') && typeof c.klient === 'string' && c.klient.indexOf('Каримова') === 0 && c.klientCheg > 0),
+    // 1.11 — Каримова nomiga 5 kunlik qarz (17.12), keyin to'lov qabul qilingan va sinxronlangan (Admin'da qarz 0)
+    '1.11-mijoz': { ol: (D, y) => ({ kredit: arr(y.K.cheklar).filter(c => c.filial === y.f && c.tolov && c.tolov.kredit).map(c => ({ n: c.n, summa: c.tolov.kredit, muddat: c.tolov.muddat || '' })),
+        qarz: ((D.klientlar || []).find(c => c.fio.indexOf('Каримова') === 0) || {}).qarz, pul: y.pul() }),
+      ok: (x, h) => arr(x.kredit).some(k => k.muddat === '2026-12-17' && k.summa > 0 && yopiq(h, 'Продажа').some(c => c.n === k.n && bor(c, 'Аторвастатин') && bor(c, 'Бисопролол') && String(c.klient).indexOf('Каримова') === 0))
+        && x.qarz === 0 && arr(x.pul).some(p => p.tur === 'kredit' && p.sinx && p.summa > 0) },
+    // 1.11 — 40 000 qarz to'lovi kassada qabul qilingan va sinxronlangan: Admin'da qarz 0
+    '1.11-xodim': { ol: (D, y) => ({ qarz: ((D.klientlar || []).find(c => c.fio.indexOf('Каримова') === 0) || {}).qarz, pul: y.pul() }),
+      ok: x => x.qarz === 0 && arr(x.pul).some(p => p.tur === 'kredit' && p.sinx && p.summa === 40000) },
+    // 1.12 — birinchi chek kechiktirilgan (Отложить), Валидол alohida sotilgan, keyin birinchi chek o'sha chek sifatida yopilgan
+    '1.12-mijoz': h => {
+      const m = yopiq(h, 'Продажа').find(c => bor(c, 'Магне B6') && bor(c, 'Аскорутин')), v = yopiq(h, 'Продажа').find(c => bor(c, 'Валидол') && !bor(c, 'Магне B6'));
+      return !!(m && v) && m.n < v.n && !arr(h.cheklar).some(c => c.holat === 'Отложено');
+    },
+    // 1.12 — «Азиз aka» cheki naqd yopilgan, «Ko'k kurtka» kechiktirilganicha qolgan
+    '1.12-xodim': h => arr(h.cheklar).some(c => c.zametka === 'Азиз aka' && c.holat === 'Закрыто' && c.tolov && c.tolov.nal > 0)
+      && arr(h.cheklar).some(c => c.zametka === "Ko'k kurtka" && c.holat === 'Отложено'),
+    // 1.13 — Магне B6 2 qadoq, ikkala qadoq kodi bilan sotilgan
+    '1.13-mijoz': { ol: (D, y) => ({ kodli: arr(y.K.cheklar).filter(c => c.filial === y.f && c.holat === 'Закрыто' && c.tip === 'Продажа').map(c => ({ n: c.n, q: arr(c.qatorlar).map(q => ({ t: y.tvN(q.tovar), dona: q.dona, kod: arr(q.kodlar).length })) })) }),
+      ok: x => arr(x.kodli).some(c => arr(c.q).some(r => r.t.indexOf('Магне B6 №50') === 0 && r.dona === 100 && r.kod === 2)) },
+    // 1.13 — «Аптека №2» da majburiy markirovka yoqilgan va kassaga sinxronlangan
+    '1.13-xodim': { ol: (D, y) => ({ admin: !!((D.filiallar || []).find(f => f.id === 'f3') || {}).majMark, kassa: !!y.snap('f3').majMark }), ok: x => x.admin === true && x.kassa === true },
+    // 1.14 — kechagi chek bo'yicha faqat Магне B6 forte qaytarilgan (Биодент emas), pul va qoldiq
+    '1.14-mijoz': h => !yopiq(h, 'Возврат').some(c => bor(c, 'Биодент')) && qaytdi(h, 'Магне B6 форте'),
+    // 1.15 — kechagi Вольтарен cheki (farm2) topilib nusxasi chop etilgan
+    '1.15-xodim': { ol: (D, y) => ({ nusxa: arr(y.K.cheklar).filter(c => c.filial === y.f && c.nusxa).map(c => ({ n: c.n, nusxa: c.nusxa })) }),
+      ok: (x, h) => arr(x.nusxa).some(r => r.nusxa > 0 && yopiq(h, 'Продажа').some(c => c.n === r.n && c.kassir === 'farm2' && bor(c, 'Вольтарен'))) },
+    // 1.16 — Гексорал 2 va Регидрон 1 otkaz yozilgan va Admin'ga sinxronlangan
+    '1.16-mijoz': h => [['Гексорал', 2], ['Регидрон', 1]].every(([n, s]) => arr(h.otkazlar).some(o => typeof o.t === 'string' && o.t.indexOf(n) === 0 && o.soni === s && o.sinx)),
+    // 1.17 — smenada postavshikka 300 000 (Оплата поставщикам) va 50 000 rasxod yozilgan
+    '1.17-mijoz': { ol: (D, y) => ({ smenalar: y.smenalar(), pul: y.pul() }),
+      ok: x => { const s = arr(x.smenalar).slice(-1)[0]; return !!s && [['post', 300000], ['rasxod', 50000]].every(([t, m]) => arr(x.pul).some(p => p.smena === s.n && p.tur === t && p.summa === m)); } },
+    '1.17-xodim': { ol: (D, y) => ({ smenalar: y.smenalar(), pul: y.pul() }),
+      ok: x => { const s = arr(x.smenalar).slice(-1)[0]; return !!s && [['post', 300000], ['rasxod', 50000]].every(([t, m]) => arr(x.pul).some(p => p.smena === s.n && p.tur === t && p.summa === m)); } },
+    // 1.19 — 100 000 rasxod yozilgan, smena 1 250 000 bilan yopilgan, hisobot chop etilgan
+    '1.19-mijoz': { ol: (D, y) => ({ smenalar: y.smenalar(), pul: y.pul() }),
+      ok: x => { const s = arr(x.smenalar).slice(-1)[0]; return !!s && !!s.yopildi && s.chop > 0 && s.ostKon === 1250000 && arr(x.pul).some(p => p.smena === s.n && p.tur === 'rasxod' && p.summa === 100000); } },
+    // 1.19 — Аквадетрим qaytarilishi dasturda yozilgan (asl chek bo'yicha), keyin smena yopilgan
+    '1.19-xodim': { ol: (D, y) => ({ smenalar: y.smenalar() }), ok: (x, h) => { const s = arr(x.smenalar).slice(-1)[0]; return !!s && !!s.yopildi && qaytdi(h, 'Аквадетрим'); } },
     // ----- 1-modul oxiri -----
 
     // ======================= 2-modul =======================
@@ -165,7 +249,7 @@
             && (tq(k, 'Азитромицин') || {}).muddat === '2028-03-01' && (tq(k, 'Омепразол') || {}).muddat === '2027-11-01' && (tq(k, 'Смекта') || {}).muddat === '2028-07-01') },
         // kartochka va jadval sozlamalari: yashirin maydonlar qaytgan
         '2.8-xodim': { ol: D => ({ karta: D.kartaSoz ? arr(D.kartaSoz.yashirin) : [], jad: D.jadSoz ? arr(D.jadSoz.yashirin) : [] }),
-          ok: x => !['Тип поступления', 'Наценка', 'Дата / Док. номер'].some(s => arr(x.karta).includes(s)) && !arr(x.jad).some(s => String(s).indexOf('Срок годн') === 0) },
+          ok: x => Array.isArray(x.karta) && Array.isArray(x.jad) && !['Тип поступления', 'Наценка', 'Дата / Док. номер'].some(s => arr(x.karta).includes(s)) && !arr(x.jad).some(s => String(s).indexOf('Срок годн') === 0) },
         // Excel: 5 dori to'g'ri bir qadoq narxi bilan, Энтерожель boshqa hujjatda (tanilmagan) saqlangan
         '2.9-mijoz': { ol: (D, y) => ({ kir: kir(D, y) }),
           ok: x => kq(x, k => k.post === 'p1' && k.shartnoma === 'd1' && faNarx(k)).length > 0 && !kq(x, k => k.q.some(q => /ЭНТЕРОЖЕЛЬ/i.test(q.t))).length
@@ -312,7 +396,7 @@
           ok: x => ['Компливит', 'Пантенол', 'Вольтарен'].every(n => hammasi(x, n, 'Подтверждённые')) && ['Цефтриаксон', 'Аторвастатин'].every(n => hammasi(x, n, 'Обработанный')) },
         // 3.9 — «Настройки расчета»: rejalash kunlari 1 emas (Спрос kunlik emas)
         '3.9-xodim': { ol: D => ({ mmSoz: M3(D).mmSoz ? { kunlar: M3(D).mmSoz.kunlar } : null }),
-          ok: x => { const k = x.mmSoz ? +x.mmSoz.kunlar : 10; return isFinite(k) && k > 1; } },
+          ok: x => { if (!('mmSoz' in x)) return false; const k = x.mmSoz ? +x.mmSoz.kunlar : 10; return isFinite(k) && k > 1; } },
         // 3.10 — Спрос bo'yicha: maks = Спрос, min = yarmi (bugun saqlangan)
         '3.10-mijoz': { ol: D => ({ mm: mm(D, 'f2', ['Омепразол', 'Амлодипин', 'Метформин']) }),
           ok: x => mmOk(x, { 'Омепразол': 9, 'Амлодипин': 6, 'Метформин': 13 }) },
@@ -543,6 +627,7 @@
   // Natijasi ombor holatidan aniqlanmaydigan vazifalar (tugma ko'rinmaydi): id → sabab
   const BOLMAYDI = {
     // ----- 1-modul -----
+    '1.18-xodim': "faqat hisobotlarni ko'rib javob topish (ballar va bugungi savdo) — omborda hech narsa o'zgarmaydi",
     // ----- 2-modul -----
     // ----- 3-modul -----
     // ----- 4-modul -----
