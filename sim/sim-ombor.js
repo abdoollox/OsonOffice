@@ -64,7 +64,9 @@
     const sp = D.sprav;
     if (sp && Array.isArray(sp.mv) && Array.isArray(sp.tv)) sp.mv.forEach(m => { const s = sp.tv.find(y => y.id === m.id); const tv = s && D.tovarlar.find(x => x.nom === s.nom); if (tv && m.nom) mv[tv.id] = m.nom; });
     ((D.m3 && D.m3.vitrina) || []).filter(v => v.filial === f && v.soni > 0).forEach(v => { vykl[v.tovar] = v.soni; });
-    D.kassa.snap[f] = { vaqt: vaqt || D.bugun + ' ' + soat(), t, majMark: !!fl.majMark, nofaol, min, mv, vykl, adm: admSnap(D, f) };
+    // kutilayotgan kiruvchi ko'chirishlar (Admin'da «Отправленный», filialda hali qabul qilinmagan) — kassa «Перемещение» menyusi miltillashi uchun [T7 38:23]
+    const kirKut = (D.peremesheniyalar || []).filter(p => p.ga === f && p.holatKir === 'Отправленный').length;
+    D.kassa.snap[f] = { vaqt: vaqt || D.bugun + ' ' + soat(), t, majMark: !!fl.majMark, nofaol, min, mv, vykl, kirKut, adm: admSnap(D, f) };
   }
 
   // ---------- Admin sozlamalarining kassadagi nusxasi (snap[f].adm) — faqat «Синхронизация» bilan yangilanadi ----------
@@ -144,6 +146,32 @@
   }
   const qatorSum = (q, tv) => Math.round(q.narx * q.dona / tv.qadoq - (q.cheg || 0));
 
+  // kassa smenalari → Admin «Торговые точки (Касса)» → «Смены» (D.m5b.sm) — sinxronizatsiyada [T7 26:46 «smena ma'lumotida ham ko'rinadi»;
+  // etalon admin/etalon/otajon/o5-smeny-vdok.png]: Филиал, Док. номер, Дата открытия, Кем открыта, Дата закрытия, Кем закрыта, Остаток на начало / на конец,
+  // Инкассация, Кол-во чеков, Примечание; «В документе» — guruhlar (Продажа, Возврат, Платеже по кредиту, Оплата поставщикам, Денежный поток: приход / расход)
+  // va to'lov turlari, Приход | Расход ustunlari (qaytarish — Приход'da minus). Bo'sh guruh chiqadimi — ETALONSIZ (kadrda hammasi to'la): faqat to'la guruhlar.
+  // «Инкассация» — 0 (kassa inkassatsiyasi ETALONSIZ).
+  const VID_ADM = v => ({ UzCard: 'Uzcard', HUMO: 'Humo' }[v] || v);
+  function smenaAdmin(D, f, log) {
+    const K = D.kassa, M = D.m5b; if (!M || !Array.isArray(M.sm)) return;
+    K.smenalar.filter(s => s.filial === f).forEach(s => {
+      const ch = K.cheklar.filter(c => c.filial === f && c.smena === s.n && c.holat === 'Закрыто'), pul = K.pul.filter(p => p.filial === f && p.smena === s.n);
+      const G = [], qo = (g, n, pr, ra) => { if (!pr && !ra) return; let x = G.find(y => y[0] === g); if (!x) G.push(x = [g, []]); let r = x[1].find(y => y[0] === n); if (!r) x[1].push(r = [n, 0, 0]); r[1] += pr; r[2] += ra; };
+      ch.forEach(c => { const t = c.tolov || {}, voz = c.tip === 'Возврат', g = voz ? 'Возврат' : 'Продажа', z = voz ? -1 : 1;
+        qo(g, 'Наличные', z * Math.abs(t.nal || 0), 0); if (t.karta) qo(g, VID_ADM(t.kartaTur || 'UzCard'), z * Math.abs(t.karta), 0); if (t.kredit) qo(g, 'Кредит', z * Math.abs(t.kredit), 0); });
+      pul.forEach(p => { const v = VID_ADM(p.vid);
+        if (p.tur === 'kredit') qo('Платеже по кредиту', v, p.summa, 0); else if (p.tur === 'post') qo('Оплата поставщикам', v, 0, p.summa);
+        else if (p.tur === 'prixod') qo('Денежный поток: приход', v, p.summa, 0); else if (p.tur === 'rasxod') qo('Денежный поток: расход', v, 0, p.summa); });
+      const TART = ['Продажа', 'Возврат', 'Платеже по кредиту', 'Оплата поставщикам', 'Денежный поток: приход', 'Денежный поток: расход'];
+      G.sort((a, b) => TART.indexOf(a[0]) - TART.indexOf(b[0]));
+      const yoz = { fil: f, raqam: s.n, och: s.sana + ' ' + s.ochildi, ochKim: s.ochdi, yop: s.yopildi ? (s.yopSana || s.sana) + ' ' + s.yopildi : '', yopKim: s.yopdi || '',
+        bosh: s.ost, oxir: s.yopildi ? (s.ostKon || 0) : 0, inkas: 0, chekSoni: ch.length, izoh: s.izoh || '', ochiq: !s.yopildi, doc: G, kassadan: true };
+      const i = M.sm.findIndex(x => x.kassadan && x.fil === f && x.raqam === s.n);
+      if (i >= 0) M.sm[i] = yoz; else M.sm.push(yoz);
+      log.smena = (log.smena || 0) + 1;
+    });
+  }
+
   function sinx(f, A) {
     const D = SIM.D; A = A || SIM.A; const K = D.kassa; f = f || K.filial;
     const vaqt = D.bugun + ' ' + new Date().toTimeString().slice(0, 8);
@@ -176,6 +204,7 @@
       }
       p.sinx = true; log.perem++;
     });
+    smenaAdmin(D, f, log);
     // 2) Admin'dan
     D.peremesheniyalar.filter(p => p.ga === f && p.holatKir === 'Отправленный' && !p.tekKir).forEach(p => {
       p.qatorlar.forEach(q => { const T = (D.tranzit || []).find(x => x.id === q.tPartiya); if (!T) return;

@@ -63,7 +63,18 @@
   .kdd div { padding:6px 26px 6px 30px; cursor:pointer; white-space:nowrap; position:relative; } .kdd div:hover { background:#C9E2FA; }
   .kdd div.g { font-weight:700; color:#666; cursor:default; padding-left:12px; font-size:15px; } .kdd div.g:hover { background:none; }
   .kdd div.off { color:#9A9A9A; }
-  .kdd div .ck { position:absolute; left:10px; }`;
+  .kdd div .ck { position:absolute; left:10px; }
+  .kdd div .ar { position:absolute; right:10px; font-size:11px; color:#333; } .kdd div.on { background:#C9E2FA; }
+  .kr .mn span.blink { animation:ksBlink 1s steps(1) infinite; }
+  @keyframes ksBlink { 0% { background:#1F3FD8; color:#fff; } 50% { background:transparent; color:inherit; } }
+  .ks-desk { position:absolute; inset:0; z-index:300; background:radial-gradient(ellipse at 60% 40%, #2C6CB5, #123460 75%); }
+  .kw.lg { background:#F0F0F0; } .kw.lg .ttl { height:32px; } .kw.lg .ttl .x { cursor:default; } .kw.lg .ttl .x:hover { background:none; }
+  .kw.lg .sep { height:1px; background:#C8C8C8; margin:0 10px; flex:none; }
+  .kw .smbar { display:flex; gap:4px; flex:none; padding:4px 2px 0; } .kw .smbar .btn { height:30px; min-width:130px; justify-content:center; }
+  .kw .smbox { border:1px solid #C8C8C8; padding:8px; display:flex; flex-direction:column; gap:8px; flex:1; min-height:0; background:#F0F0F0; }
+  .kw .smf { display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; }
+  .kw .smf .rr > label { width:170px; } .kw .smf .rr > span { flex:1; height:30px; border:1px solid #DADADA; background:#F4F4F4; display:flex; align-items:center; padding:0 6px; }
+  .kw .smf .rr > span.n { justify-content:flex-end; }`;
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 
   const W = 2560, H = 1390;
@@ -133,15 +144,23 @@
       m.bd.style.flexDirection = 'row'; m.bd.style.alignItems = 'center'; m.bd.style.gap = '18px';
       m.bd.innerHTML = `<div class="ik" style="background:#1F6DCB">?</div><div>${matn}</div>`; return m;
     }
-    let ddEl = null;
-    function dd(x, y, items) {   // items: [matn, fn, {g, ck, off}]
-      ddYop(); ddEl = h('div', 'kdd', '', `left:${x}px;top:${y}px;z-index:200`);
-      items.forEach(([t, fn, o = {}]) => { const d = h('div', (o.g ? 'g' : '') + (o.off ? ' off' : ''), (o.ck != null ? `<span class="ck">${o.ck ? '✓' : ''}</span>` : '') + esc(t)); d.dataset.t = 'dd-' + t;
-        if (!o.g) d.onclick = e => { e.stopPropagation(); ddYop(); fn && fn(); }; ddEl.appendChild(d); });
-      app.appendChild(ddEl);
+    let ddEl = null, ddSub = null;
+    // items: [matn, fn, {g, ck, off, sub}] — sub: ichki menyu bandlari («Клиенты ▶», «Поставщики ▶» [B:kassa-pul P.dd/P.sub, kassa-mijoz M.sub])
+    function ddQur(x, y, items, ichki) {
+      const el = h('div', 'kdd', '', `left:${x}px;top:${y}px;z-index:${ichki ? 201 : 200}`); app.appendChild(el);
+      items.forEach(([t, fn, o = {}]) => { const d = h('div', (o.g ? 'g' : '') + (o.off ? ' off' : ''), (o.ck != null ? `<span class="ck">${o.ck ? '✓' : ''}</span>` : '') + esc(t) + (o.sub ? '<span class="ar">▶</span>' : '')); d.dataset.t = 'dd-' + t;
+        if (o.sub) { d.dataset.sub = '1'; const ochSub = () => { if (ddSub && ddSub._ota === d) return; subYop(); d.classList.add('on'); ddSub = ddQur(x + el.offsetWidth, y + d.offsetTop - 3, o.sub, true); ddSub._ota = d; };
+          d.onmouseenter = ochSub; d.onclick = e => { e.stopPropagation(); ochSub(); }; }
+        else { if (!ichki) d.onmouseenter = () => subYop(); if (!o.g) d.onclick = e => { e.stopPropagation(); ddYop(); fn && fn(); }; }
+        el.appendChild(d); });
+      return el;
     }
-    const ddYop = () => { if (ddEl) { ddEl.remove(); ddEl = null; } };
-    app.addEventListener('mousedown', e => { if (ddEl && !ddEl.contains(e.target)) ddYop(); });
+    function dd(x, y, items) { ddYop(); ddEl = ddQur(x, y, items, false); }
+    const subYop = () => { if (ddSub) { if (ddSub._ota) ddSub._ota.classList.remove('on'); ddSub.remove(); ddSub = null; } };
+    const ddYop = () => { subYop(); if (ddEl) { ddEl.remove(); ddEl = null; } };
+    app.addEventListener('mousedown', e => { if (ddEl && !ddEl.contains(e.target) && !(ddSub && ddSub.contains(e.target))) ddYop(); });
+    // Admin sahifasini ochish (kassadagi «Взаиморасчеты», «Перемещение → Входящие / Исходящие» Admin bo'limini ochadi [T7 15:27, 38:23])
+    const adminOch = id => { if (SIM.korsat) SIM.korsat('admin'); if (SIM.A && SIM.A.och) SIM.A.och(id); };
     const yoq = nom => () => toast(`«${nom}» — simulyatsiyada yo'q (kurs vazifalarida kerak emas).`);
 
     // ================= login (Авторизация) =================
@@ -149,16 +168,19 @@
     function loginChiz() {
       if (loginEl) loginEl.remove(); loginEl = null;
       if (user()) return;
-      loginEl = h('div', '', '', 'position:absolute;inset:0;z-index:300;background:linear-gradient(115deg,#F4F6FC 0%,#D9E1F4 38%,#8EA6DE 68%,#3E63C0 100%)'); app.appendChild(loginEl);
-      const w = h('div', 'kw', '', `left:${(W - 640) / 2}px;top:${(H - 400) / 2}px;width:640px;height:400px`); loginEl.appendChild(w); w.dataset.t = 'w-Авторизация';
-      w.innerHTML = `<div class="ttl"><span style="color:#E2231A">●</span>Авторизация</div><div class="bd"></div>`;
+      // [B:kassa-smena k0084]: ish stoli fonida «OSON APTEKA - KASSA 2.0.2.6» oynasi: «Авторизация» + ⚙, chiziq, Пользователь, Пароль, chiziq, «ООО "OSON APTEKA"» va «Вход».
+      // O'lchami kadrdagidan (442x209) kattaroq — simulyatsiyaning boshqa oynalari bilan bir xil shrift va maydon balandligi uchun. Simulyatsiya izohi oynadan tashqarida.
+      loginEl = h('div', 'ks-desk'); app.appendChild(loginEl);
+      const LW = 620, LH = 300, lx = (W - LW) / 2, ly = (H - LH) / 2;
+      const w = h('div', 'kw lg', '', `left:${lx}px;top:${ly}px;width:${LW}px;height:${LH}px`); loginEl.appendChild(w); w.dataset.t = 'w-Авторизация';
+      w.innerHTML = `<div class="ttl"><span style="color:#E2231A">●</span>OSON APTEKA - KASSA 2.0.2.6<span class="x">✕</span></div>`
+        + `<div style="display:flex;align-items:center;padding:8px 14px 6px;flex:none"><span style="font-size:19px;color:#444">Авторизация</span><span style="margin-left:auto;color:#3873D3;font-size:20px">⚙</span></div><div class="sep"></div><div class="bd" style="gap:8px;justify-content:center"></div><div class="sep"></div>`;
       const bd = w.querySelector('.bd');
-      bd.appendChild(h('div', '', `<b style="font-size:22px">OSON KASSA</b><div class="mut" style="margin-top:4px">Торговая точка: <b>${esc(FIL().nom)}</b></div>`));
-      const u = inp('', { t: 'login-user', w: 360 }); u.setAttribute('list', 'ks-users');
+      const u = inp('', { t: 'login-user', w: 340 }); u.setAttribute('list', 'ks-users');
       const dl = h('datalist'); dl.id = 'ks-users'; dl.innerHTML = loginlar().map(x => `<option value="${x}">`).join(''); bd.appendChild(dl);
-      const p = inp('', { tur: 'password', t: 'login-pass', w: 360 });
+      const p = inp('', { tur: 'password', t: 'login-pass', w: 340 });
       bd.append(qator('Пользователь', u), qator('Пароль', p));
-      bd.appendChild(h('div', 'mut', 'Simulyatsiya: foydalanuvchilar — ' + loginlar().join(', ') + '; parol — istalgan.', 'font-size:14px'));
+      loginEl.appendChild(h('div', '', 'Simulyatsiya: foydalanuvchilar — ' + esc(loginlar().join(', ')) + '; parol — istalgan.', `position:absolute;left:${lx}px;top:${ly + LH + 14}px;width:${LW}px;color:#DCE6F5;font-size:15px;text-align:center`));
       const kir = () => {
         const n = u.value.trim();
         if (!loginlar().includes(n)) return xato('Неверный логин или пароль.');
@@ -167,7 +189,7 @@
         const P = adm().perm; K().user = n; K().perm = P && P[n] ? JSON.parse(JSON.stringify(P[n])) : null;
         saqla(); loginChiz(); chiz(); toast(`Kassaga «${n}» bo'lib kirdingiz (${FIL().nom}).`);
       };
-      const ft = h('div', 'ft'); ft.appendChild(tugma('Вход', kir, 'pr')); w.appendChild(ft);
+      const ft = h('div', 'ft', '', 'border-top:none;background:transparent;align-items:center'); ft.append(h('span', '', 'ООО "OSON APTEKA"', 'margin-right:auto;color:#333'), tugma('Вход', kir)); w.appendChild(ft);
       [u, p].forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') kir(); }));
       setTimeout(() => u.focus(), 30);
     }
@@ -184,8 +206,12 @@
     [...R.pl.children].forEach(c => { if (c !== R.pin && !c.classList.contains('cnt')) c.style.display = 'none'; });
     const list = h('div', 'ks-list'); R.pl.insertBefore(list, R.pl.firstChild); list.appendChild(R.pin); R.pin.style.cssText = 'position:relative;width:max-content;min-width:100%';
     R.pl.querySelector('.cnt').style.bottom = '0';
-    const PC = [[26, ''], [440, 'Наименование'], [220, 'Производитель'], [110, 'Цена', 'r'], [110, 'Цена (шт.)', 'r'], [130, 'Кол-во'], [90, 'Выкладка', 'r'], [110, 'Срок годн...'], [200, 'МНН | АТХ'],
-      [62, 'Мар...', 'c'], [80, 'Балл', 'r'], [150, 'Страна'], [112, 'Серия'], [110, 'Реф. цена', 'r'], [170, 'Штрих-код']];
+    // ustunlar va tartibi — 2.0.2.6 [B:kassa-real PC]: Наименование, Производитель, Цена, Цена (шт.), Кол-во, Срок годн…, МНН | АТХ | АТХ-полный, По…, Мар…, Сил…, Страна,
+    // Место хра…, Температур…, Серия, Реф. цена…, Штрих…; 2.0.2.16 ustunlari [R16 16-19-59]: «Балл» — «Место хранения» oldida, «Выкладка» — «Штрих-код» dan keyin.
+    // Bazada yo'q qiymatlar (MNN nomi, ATX to'liq nomi, По…/Сил… belgilari, harorat) bo'sh; «Место хра…» — «Карточка товара» dagi «Место хранения».
+    const PC = [[26, ''], [440, 'Наименование'], [220, 'Производитель'], [110, 'Цена', 'r'], [110, 'Цена (шт.)', 'r'], [130, 'Кол-во'], [110, 'Срок годн...'], [200, 'МНН | АТХ | А...'],
+      [59, 'По ...', 'c'], [62, 'Мар...', 'c'], [54, 'Сил...', 'c'], [150, 'Страна'], [80, 'Балл', 'r'], [130, 'Место хра...'], [120, 'Температур...'], [112, 'Серия'], [110, 'Реф. цена ...', 'r'], [170, 'Штрих...'], [90, 'Выкладка', 'r']];
+    const PCi = n => PC.findIndex(c => c[1] === n);
     const rowEl = (cols, cells, cls, hgt) => { const r = h('div', 'rw ' + (cls || ''), '', `height:${hgt}px;--lh:${hgt - 1}px`); cells.forEach((c, j) => r.appendChild(h('div', cols[j][2] || '', c, `width:${cols[j][0]}px`))); return r; };
     const CBX = on => `<span class="cb">${on ? '✓' : ''}</span>`;
     // chek jadvali
@@ -207,7 +233,7 @@
         if (ui.sel) { if (e.ctrlKey) hammasi(ui.sel); else qoshOyna(ui.sel); } return; }
       if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); e.stopPropagation(); siljit(e.key === 'ArrowDown' ? 1 : -1); return; }
       if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (qi.value) { qi.value = ''; ui.q = ''; listChiz(); } else qi.blur(); return; }
-      if (['F1', 'F3', 'F4', 'F5', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'Insert'].includes(e.key) || (e.ctrlKey && e.code === 'KeyI')) return;   // umumiy tugmalarga
+      if (['F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', 'Insert'].includes(e.key) || (e.ctrlKey && (e.code === 'KeyI' || e.code === 'KeyD'))) return;   // umumiy tugmalarga
       e.stopPropagation();
     });
 
@@ -228,10 +254,11 @@
       v.forEach(t => {
         const s = snap().t[t.id], b = ballOf(t.id), red = t.referent && s.narx > t.referent;
         const vk = vyk(t.id);
-        const r = rowEl(PC, ['', esc(kn(t)), esc(t.ich), nf(s.narx), nf(Math.round(s.narx / t.qadoq)), fq(s.dona, t.qadoq), vk ? nf(vk) : '', sanaRu(s.muddat), `${esc(t.atx || '')}`, CBX(t.markirovka),
-          b ? (b.tur === 'Процент' ? b.qiymat + ' %' : nf(b.qiymat)) : '', esc(t.mamlakat || ''), esc(s.seriya || ''), t.referent ? nf(t.referent) : '', t.shtrix], (b ? 'ball ' : '') + (ui.sel === t.id ? 'sel' : ''), 25);
-        r.children[1].classList.add('nm'); if (red) r.children[13].classList.add('red');
-        if (vk && s.dona < vk) r.children[6].classList.add('red');   // qoldiq vitrinadagi miqdordan kam (belgilash — TAXMIN)
+        const r = rowEl(PC, ['', esc(kn(t)), esc(t.ich), nf(s.narx), nf(Math.round(s.narx / t.qadoq)), fq(s.dona, t.qadoq), sanaRu(s.muddat), ` | ${esc(t.atx || '')} | `, CBX(false), CBX(t.markirovka), CBX(false),
+          esc(t.mamlakat || ''), b ? (b.tur === 'Процент' ? b.qiymat + ' %' : nf(b.qiymat)) : '', esc((K().joy || {})[t.id] || ''), '', esc(s.seriya || ''), t.referent ? nf(t.referent) : '', t.shtrix, vk ? nf(vk) : ''],
+          (b ? 'ball ' : '') + (ui.sel === t.id ? 'sel' : ''), 25);
+        r.children[1].classList.add('nm'); if (red) r.children[PCi('Реф. цена ...')].classList.add('red');
+        if (vk && s.dona < vk) r.children[PCi('Выкладка')].classList.add('red');   // qoldiq vitrinadagi miqdordan kam (belgilash — TAXMIN)
         if (ui.sel === t.id) r.children[0].innerHTML = '<span class="arw">→</span>';
         r.dataset.t = 'p-' + t.nom;
         r.onclick = e => { e.stopPropagation(); tanla(t.id); };
@@ -343,7 +370,7 @@
       R.itogo.textContent = 'ИТОГО:  ' + (j.qatorlar.length ? (j.vozvrat ? '-' : '') + nf(sum) : '');
       R.itogo.dataset.t = 'itogo';
       const n = j.otlN || K().chekN, j2 = K().ikkinchi;
-      const sotT = (x, nn) => `Чек №${nn}${x.klient ? ' · ' + esc(klient(x.klient).fio) : ''}`;
+      const sotT = (x, nn) => `Чек №${nn}`;   // mijoz qo'llanganda ham yorliqda faqat «Чек №N» [B:kassa-real, kassa-mijoz 1135–1180 s]
       R.tab.innerHTML = j.vozvrat ? `Чек №${j.vozvrat.asos} - Возврат <b data-t="chek-x">⊗</b>` : `${sotT(j, n)} <b data-t="chek-x">⊗</b>`;
       R.tab.style.background = j.vozvrat ? '#F8ADC0' : '';
       R.tab.style.left = '2px';
@@ -898,20 +925,28 @@
       const data = rows.filter(x => x.n);
       return { rows, soni: data.length, jami: data.reduce((a, x) => a + x.s, 0) };
     }
-    // «Смена» oynasi [B:kassa-yopish k813, kassa-smena]: chapda Номер, Начало смены, Кассир(начало), Остаток на начало; o'ngda Остаток на конец, Конец смены,
-    // Кассир(конец), Количество чеков; yorliqlar «Общий» / «Кассир» («Кассир»: Номер, Первий чек | Количество чеков, Последний чек, Инкассация va o'sha jadval).
+    // «Смена» oynasi [B:kassa-smena k0091/k0093, kassa-yopish k813]: yuqorida tugmalar — Открыть, Закрыть, Печать … Инкассация (o'ngda); yorliqlar «Общий» / «Кассир»;
+    // «Общий»: chapda Номер, Начало смены, Кассир(начало), Остаток на начало; o'ngda Остаток на конец, Конец смены, Кассир(конец), Количество чеков, Инкассация; Примечание; jadval.
+    // «Кассир»: Номер, Первий чек | Количество чеков, Последний чек, Инкассация va o'sha jadval. Oyna ✕ bilan yopiladi («Закрыть окно» tugmasi haqiqiysida yo'q).
     function smenaOyna(s0) {
       const s = s0 || smena() || K().smenalar.filter(x => x.filial === F()).slice(-1)[0];
       const m = oyna(s ? `Смена № ${s.n} - ${s.yopildi ? 'закрыта' : 'открыта'}` : 'Смена № 0 - закрыта', 1300, 1100);
-      const bd = m.bd;
+      const bd = m.bd; bd.style.gap = '6px';
       const r = s ? smenaHisob(s) : null;
-      const L = [['Номер', s ? s.n : 0], ['Начало смены', s ? sanaRu(s.sana) + ' ' + s.ochildi : '01.01.0001 0:00'], ['Кассир(начало)', s ? s.ochdi : ''], ['Остаток на начало', s ? nf2(s.ost) : '0,00']];
-      const Rr = [['Остаток на конец', s && s.yopildi ? nf2(s.ostKon != null ? s.ostKon : r.kassa) : '0,00'], ['Конец смены', s && s.yopildi ? sanaRu(s.yopSana || s.sana) + ' ' + s.yopildi : ''], ['Кассир(конец)', s && s.yopdi || ''], ['Количество чеков', r ? r.soni : 0]];
-      const g = h('div', '', '', 'display:grid;grid-template-columns:1fr 1fr;gap:6px 24px'); bd.appendChild(g);
-      L.forEach(([a, b], i) => { [L[i], Rr[i]].forEach(([x, y]) => g.appendChild(h('div', 'rr', `<label style="width:200px">${x}</label><span data-t="sm-${x}">${y}</span>`))); });
+      const tarix = !!s0 && s0 !== smena();
+      const bar = h('div', 'smbar'); bd.appendChild(bar);
+      const bO = tugma('Открыть', () => { if (smena()) return info('Смена уже открыта.'); smenaOch(m); }, !tarix && !smena() ? 'pr' : 'off');
+      const bZ = tugma('Закрыть', () => { if (!smena()) return info('Открытая смена не найдена.'); smenaYop(m); }, !tarix && smena() ? '' : 'off');
+      bO.innerHTML = '<span style="color:#1F6DCB">▦</span>Открыть'; bZ.innerHTML = '<span style="color:#C0392B">◉</span>Закрыть';
+      const bP = tugma('Печать', () => s && smenaChop(s)); bP.innerHTML = '🖶 Печать';
+      const bI = tugma('Инкассация', yoq('Инкассация')); bI.innerHTML = '<span style="color:#2E9E44">▣</span>Инкассация'; bI.style.marginLeft = 'auto';
+      bar.append(bO, bZ, bP, bI);
       const tabs = h('div', 'tabs2', '<span class="on" data-t="tab-obsh">Общий</span><span data-t="tab-kas">Кассир</span>'); bd.appendChild(tabs);
-      const kp = h('div', '', '', 'display:none;grid-template-columns:1fr 1fr;gap:6px 24px'); bd.appendChild(kp);
-      const tw = h('div', 'tw', '', 'flex:1'); bd.appendChild(tw);
+      const box = h('div', 'smbox'); bd.appendChild(box);
+      const kp = h('div', 'smf'); box.appendChild(kp);
+      const izR = h('div', 'rr', `<label style="width:170px">Примечание</label><span data-t="sm-Примечание" style="flex:1;height:30px;border:1px solid #DADADA;background:#F4F4F4;display:flex;align-items:center;padding:0 6px">${esc(s && s.izoh || '')}</span>`); box.appendChild(izR);
+      const tw = h('div', 'tw', '', 'flex:1'); box.appendChild(tw);
+      const maydon = ([a, b, n]) => h('div', 'rr', a ? `<label>${a}</label><span data-t="sm-${a}" class="${n ? 'n' : ''}">${b}</span>` : '');
       const jadv = kassir => {
         if (!r) { tw.innerHTML = '<div class="mut" style="padding:10px">Смена не открыта.</div>'; return; }
         const G = smenaGuruh(r, kassir);
@@ -920,19 +955,18 @@
         [...tb.rows].forEach((x, i) => { const y = G.rows[i]; if (y) x.dataset.t = y.n ? `sr-${y.g}: ${y.n}` : 'sg-' + y.g; });
         tw.appendChild(t);
       };
-      const obsh = () => { kp.style.display = 'none'; jadv(); };
-      const kas = () => { kp.style.display = 'grid'; kp.innerHTML = '';
+      const obsh = () => { kp.innerHTML = ''; izR.style.display = '';
+        const L = [['Номер', s ? s.n : 0, 1], ['Начало смены', s ? sanaRu(s.sana) + ' ' + s.ochildi : '01.01.0001 0:00'], ['Кассир(начало)', s ? esc(s.ochdi) : ''], ['Остаток на начало', s ? nf2(s.ost) : '0,00', 1], ['', '']];
+        const Rr = [['Остаток на конец', s && s.yopildi ? nf2(s.ostKon != null ? s.ostKon : r.kassa) : '0,00', 1], ['Конец смены', s && s.yopildi ? sanaRu(s.yopSana || s.sana) + ' ' + s.yopildi : ''], ['Кассир(конец)', s && esc(s.yopdi) || ''],
+          ['Количество чеков', r ? r.soni : 0, 1], ['Инкассация', '']];
+        L.forEach((x, i) => kp.append(maydon(x), maydon(Rr[i]))); jadv(); };
+      const kas = () => { kp.innerHTML = ''; izR.style.display = 'none';
         const kim = (s && s.yopdi) || user(), ch = r ? r.ch.filter(c => c.kassir === kim) : [];
-        [['Номер', s ? s.n : ''], ['Количество чеков', ch.length], ['Первий чек', ch[0] ? ch[0].n : ''], ['Последний чек', ch.length ? ch[ch.length - 1].n : ''], ['', ''], ['Инкассация', '']]
-          .forEach(([a, b]) => kp.appendChild(h('div', 'rr', a ? `<label style="width:200px">${a}</label><span>${b}</span>` : '')));
+        [['Номер', s ? s.n : '', 1], ['Количество чеков', ch.length, 1], ['Первий чек', ch[0] ? ch[0].n : '', 1], ['Последний чек', ch.length ? ch[ch.length - 1].n : '', 1], ['', ''], ['Инкассация', '']].forEach(x => kp.appendChild(maydon(x)));
         jadv(kim); };
       tabs.children[0].onclick = () => { tabs.children[0].classList.add('on'); tabs.children[1].classList.remove('on'); obsh(); };
       tabs.children[1].onclick = () => { tabs.children[1].classList.add('on'); tabs.children[0].classList.remove('on'); kas(); };
       obsh();
-      const ft = h('div', 'ft'); m.el.appendChild(ft);
-      const tarix = !!s0 && s0 !== smena();
-      if (!tarix) { ft.append(tugma('Открыть', () => { if (smena()) return info('Смена уже открыта.'); smenaOch(m); }, smena() ? 'off' : 'pr'), tugma('Закрыть', () => { if (!smena()) return info('Открытая смена не найдена.'); smenaYop(m); }, smena() ? '' : 'off')); }
-      ft.append(tugma('Печать', () => s && smenaChop(s)), tugma('Инкассация', yoq('Инкассация')), tugma('Закрыть окно', () => m.yop()));
     }
     // Admin «Пользователи» (admin-m5-b.js, D.m5b) — kassa nusxasidan (adm.users): faqat faol loginlar.
     // Ruxsatlar — kirgan paytdagi nusxa K().perm ['KASSA/…'] (sinxronizatsiya + qayta kirishdan keyin yangilanadi).
@@ -1173,13 +1207,16 @@
     const MENU = {
       'Чеки': el => dd(...tagida(el), [['Чеки', () => cheklarOyna()], ['Отложенные чеки', otlCheklarOyna]]),
       'Смена': el => dd(...tagida(el), [['Смена', () => smenaOyna()], ['История кассовых смен', smenaTarix]]),
-      'Денежные операции': el => dd(...tagida(el), [['Клиенты', null, { g: 1 }], ['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['Взаиморасчеты', yoq('Взаиморасчеты'), { off: 1 }], ['Поставщики', null, { g: 1 }], ['Оплата поставщикам', postOplOyna],
-        ['Приход/Расход', null, { g: 1 }], ['Денежный поток', pulOqimOyna]]),
+      // ikki darajali [T7 04:22, 15:27; B:kassa-pul P.dd/P.sub, kassa-mijoz M.sub]: Клиенты ▶ (Платежи по кредиту, Проверка баланса, Взаиморасчеты),
+      // Поставщики ▶ (Оплата поставщикам, Взаиморасчеты), Приход/Расход — to'g'ridan-to'g'ri «Денежный поток». «Взаиморасчеты» Admin sahifasini ochadi.
+      'Денежные операции': el => dd(...tagida(el), [['Клиенты', null, { sub: [['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['Взаиморасчеты', () => adminOch('klient-vz')]] }],
+        ['Поставщики', null, { sub: [['Оплата поставщикам', postOplOyna], ['Взаиморасчеты', () => adminOch('vzaimo')]] }], ['Приход/Расход', pulOqimOyna]]),
       'Поиск по филиалам': () => filialQidir(ui.sel ? TV(ui.sel).nom : ''),
       'Отчеты': el => dd(...tagida(el), [['Мотивация', yoq('Мотивация'), { off: 1 }], ['Система баллов', ballOyna], ['Движение товара', yoq('Движение товара'), { off: 1 }], ['Детализация', yoq('Детализация'), { off: 1 }],
         ['Продажа по кассирам', kassirSotuv], ['История маркировки', markTarix], ['Рецепты DMED', yoq('Рецепты DMED'), { off: 1 }]]),
       'Отказ': el => dd(...tagida(el), [['Добавить', () => otkazOyna(ui.sel)], ['Список', otkazRoyxat], ['Автоотказ', avtoOtkazOyna, { ck: !!K().autoOtkaz }]]),
-      'Перемещение': peremRoyxat,
+      // [T7 38:23]: «Входящие» / «Исходящие» — Admin'dagi tegishli bo'limni ochadi; kutilayotgan ko'chirish bo'lsa menyu ko'k miltillaydi (R16 kadrlarida ham ko'k)
+      'Перемещение': el => dd(...tagida(el), [['Входящие', () => adminOch('vhod')], ['Исходящие', () => adminOch('ishod')]]),
       'Настройки': sozlamalar,
       'Удаленный доступ(бета)': yoq('Удаленный доступ'),
     };
@@ -1202,7 +1239,9 @@
     }
     const skEl = R.lp.querySelector('.sk'); skEl.dataset.t = 'lp-skidka';
     skEl.onclick = e => { e.stopPropagation(); const b = R.box(skEl); dd(b.x + b.w, b.y, [['Скидка на позицию', () => chegOyna('pos')], ['Скидка на весь чек', () => chegOyna('chek')]]); };
-    R.app.querySelector('.dmed').onclick = e => { e.stopPropagation(); yoq('DMED')(); };
+    const dmed = () => yoq('DMED')();
+    R.app.querySelector('.dmed').dataset.t = 'dmed';
+    R.app.querySelector('.dmed').onclick = e => { e.stopPropagation(); dmed(); };
     Object.entries(R.tbIcons).forEach(([n, e]) => { e.dataset.t = 'tb-' + n; e.onclick = ev => { ev.stopPropagation();
       if (n === 'bystry') { otkazOyna(ui.sel); return; }   // «Отказ (INSERT)»
       if (n === 'obnovit') { listChiz(); toast('Ro\'yxat yangilandi (kassa nusxasidan). Admin\'dagi o\'zgarishlar uchun — sinxronizatsiya.'); return; }
@@ -1222,6 +1261,8 @@
       if (FK[e.key]) { e.preventDefault(); lpBos(FK[e.key]); return; }
       if (e.key === 'Insert') { e.preventDefault(); otkazOyna(ui.sel); return; }
       if (e.key === 'F1') { e.preventDefault(); tezOyna(); return; }
+      if (e.key === 'F6') { e.preventDefault(); lpBos('pred'); return; }   // «Пред. список (F6)» [B:kassa-real chap panel] — oynasi ETALONSIZ
+      if (e.key === 'F2' || (e.ctrlKey && e.code === 'KeyD')) { e.preventDefault(); dmed(); return; }   // «DMED (Ctrl+D , F2)» [B:kassa-real, T7 54:50] — oynasi ETALONSIZ
       if (e.key === 'F4') { e.preventDefault(); const j = joriy(); if (j.qatorlar.length || j.vozvrat) return xato('Сначала закройте или отложите текущий чек.'); K().joriy = null; ui.cur = -1; qayta(); return; }   // «Новый чек» (bitta yorliq — ETALONSIZ)
       if (e.key === 'F5') { e.preventDefault(); listChiz(); anChiz(); toast('Обновлено (kassa nusxasidan).'); return; }
       if (e.key === 'F8') { e.preventDefault(); if (ui.sel) { K().analogPanel = true; saqla(); panelKorsat(); anChiz(); } return; }
@@ -1244,6 +1285,8 @@
         const hm = x => +x.slice(0, 2) * 60 + +x.slice(3, 5), kun = t ? Math.round((new Date(D().bugun) - new Date(t.slice(0, 10))) / 864e5) : 0;
         const dq = t ? Math.max(0, kun * 1440 + hm(vaqt()) - hm(t.slice(11, 16))) : null; void min;
         syncSpan.querySelector('span').lastChild.textContent = dq == null ? '—' : dq + ' минут'; syncSpan.dataset.t = 'sync-vaqt'; syncSpan.title = 'Oxirgi sinxronizatsiya: ' + (t || '—'); }
+      // «Перемещение» menyusi ko'k miltillaydi: kassada yaratilgan, hali yuborilmagan ko'chirish yoki oxirgi sinxronizatsiyada kelgan, qabul qilinmagan kiruvchi ko'chirish bo'lsa
+      const pm = menu('Перемещение'); if (pm) pm.classList.toggle('blink', !!user() && (K().peremlar.some(p => p.dan === F() && !p.sinx) || (snap().kirKut || 0) > 0));
       panelKorsat(); listChiz(); anChiz(); ckChiz(); loginChiz();
     }
     KS.chiz = chiz;
