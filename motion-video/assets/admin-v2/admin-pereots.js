@@ -199,8 +199,18 @@
     const ps = A.h('span', 'pe-ps', PSCH); ps.title = 'Пересчитать'; ps.onclick = () => pereschitat(A, r);
     const udl = A.tugma('Удалить', 'rd', () => A.modal('Уведомление об удалении', '<div>Вы не можете вернуть свое действие</div>', { w: 380, tugmalar: [['Отменить', 'wh'], ['Подтвердить', '', () => { D.pereotsenkalar = D.pereotsenkalar.filter(x => x !== r); A.saqla(); A.och('pereots'); }]] }));
     A.sarlavha('Переоценка', { orqaga: () => A.och('pereots'), tugmalar: (akt && window.SIM_TALABA === true ? [nds118()] : []).concat([xlB, ex], akt ? [] : [udl, ps]) });
-    // o'quvchi rejimi — haqiqiy 1.1.8 (solishtirish-admin.md 13-band): aktiv hujjatda qizil «Сделать ставку НДС как в поступлений»; simulyatsiyada NDS stavkasi kirimdagidek — o'zgarish yo'q
-    function nds118() { return A.tugma('Сделать ставку НДС как в поступлений', 'rd', () => A.xabar('Сделать ставку НДС как в поступлений: simulyatsiyada stavka kirimdagidek (oyna surati olinmagan)', 'w')); }
+    // o'quvchi rejimi — haqiqiy 1.1.8 (solishtirish-admin.md 13-band): aktiv hujjatda qizil «Сделать ставку НДС как в поступлений».
+    //   14.12 haqiqiy Admin'dan (etalon-1.1.8/pereots-nds-tasdiq.jpg; tugma faqat tasdiq oynasini ochadi): «!» · «Хотите ли вы, сделать ставку НДС как в поступлений?» ·
+    //   qizil «Вы не можете вернуть свое действие» · Отменить | Подтвердить. Подтвердить → server yangi Переоценка hujjatini yaratadi (ставка НДС — kirimdagidek;
+    //   Обновление 1.0.106), «Успешно» va yangi hujjat yangi oynada ochiladi. Yangi hujjatning holati/ko'rinishi ETALONSIZ — simulyatsiyada yaratilmaydi (xabar chiqadi).
+    function nds118() {
+      return A.tugma('Сделать ставку НДС как в поступлений', 'rd', () => {
+        const m = A.modal('Уведомление об', '<div>Вы не можете вернуть свое действие</div>', { w: 500, tugmalar: [['Отменить', 'wh'], ['Подтвердить', '', () => {
+          A.xabar('Подтвердить: в программе создаётся новый документ Переоценки со ставкой НДС как в поступлении (в симуляции не создаётся)', 'w'); }]] });
+        const tt = m.el.querySelector('.og-t'); if (tt) { tt.textContent = 'Хотите ли вы, сделать ставку НДС как в поступлений?'; tt.style.fontSize = '22px'; }
+        A.peNds = m; return m;
+      });
+    }
     const wrap = h('div', null, null, 'position:absolute;inset:0;display:flex;flex-direction:column'); bd.appendChild(wrap);
     // yuqori qator: Активировать | Редактировать | yig'ish | (savat) ............ Поиск ⟳ Подбор товаров › Редактировать цены ›
     const ap = h('div', 'pe-bt', null, 'height:40px;padding:6px 6px 0 6px;background:#fff;margin:0 6px 0 6px');

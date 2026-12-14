@@ -83,20 +83,46 @@
     'klient-pl': [[FIL('fil', 'Филиал', r => r.filial)], [TAN('kl', 'Клиент', A => (AdminSim.mijozlar ? AdminSim.mijozlar(A.D) : []).map(m => [m.id, m.fio]), r => r.klient)],
       [DAN('dan', 'Дата с', sanaG), PO('po', 'По', sanaG)], [AKTIV()]],
   };
-  const STANDART = { 'tt-pog': A => ({ dan: AdminData.kunQosh(A.D.bugun, -30), po: A.D.bugun }) };
+  // ---- Мотивация → План va «Доп. функции» filtrlari (14.12 haqiqiy Admin'dan: etalon-1.1.8/motiv-plan-filtr.jpg, dop-cheklov-filtr.jpg, dop-ball-filtr-1/2.jpg,
+  //      dop-istisno-filtr.jpg, dop-skidka-filtr.jpg; maydonlar ro'yxati — qoshimcha-2026-12-14.md «Мотивация va Доп. функции filtrlari»). Hammasida ☑ Только активные.
+  //      Filial bo'sh («Все») yozuv — hamma filialga tegishli. Поставщик / Срок годности / Серия — simulyatsiya yozuvlarida yo'q (tanlansa yozuv chiqmaydi).
+  const m5Plan = (A, id) => ((A.D.m5 || {}).planlar || []).find(p => p.id === id) || {};
+  const oyOxir = oy => { if (!oy) return ''; const [y, m] = oy.split('-').map(Number); return `${oy}-${String(new Date(y, m, 0).getDate()).padStart(2, '0')}`; };
+  const ttHamma = A => A.D.filiallar.filter(f => f.tur === 'ТТ').map(f => f.id);
+  const filNomId = (A, nom) => { const f = A.D.filiallar.find(x => x.nom === nom || `(ТТ) ${x.nom}` === nom); return f ? f.id : ''; };
+  const tovNomId = (A, nom) => (A.D.tovarlar.find(t => t.nom === nom) || {}).id;
+  const VSE = (a, b) => [['Все', 'Все'], ['1', a], ['0', b]];
+  const BALL_SK = (tip, tipV, son) => [[{ k: 'fil', t: 'fil', l: 'Филиал', get: (A, r) => r.filial !== undefined ? (r.filial || ttHamma(A)) : (filNomId(A, r.fil) || ttHamma(A)) }],
+    [{ k: 'tov', t: 'tov', l: 'Наименование', get: (A, r) => r.tovar || tovNomId(A, r.nom) }], [{ k: 'ich', t: 'ich', l: 'Производитель', get: (A, r) => r.tovar ? A.tovar(r.tovar).ich : r.ich }],
+    [TAN('post', 'Поставщик', postV, r => r.postId || ''), TAN('tip', tip, () => tipV.map(x => [x, x]), r => r.tur || r.tip)],
+    [MAT('son', son, r => r.qiymat ?? r.foiz ?? ''), { k: 'srok', t: 'teng', l: 'Срок годности', get: r => r.muddat || '' }], [MAT('ser', 'Серия', r => r.seriya || r.ser || '')], [AKTIV()]];
+  Object.assign(CFG, {
+    'motiv-plan': [[FIL('fil', 'Филиалы', (A, r) => r.filial || m5Plan(A, r.plan).filial)],
+      [DAN('dan', 'Дата с', (A, r) => oyOxir(r.oy || m5Plan(A, r.plan).oy)), PO('po', 'По', (A, r) => (r.oy || m5Plan(A, r.plan).oy || '') + '-01')], [AKTIV()]],
+    'dop-cheklov': [[TOV()], [TAN('sk', 'Скидка', () => VSE('Участвует в скидках', 'Не участвует в скидках'), r => r.chegirmasiz ? '0' : '1'),
+      TAN('mx', 'Максимальное кол-во в товарном чеке', () => VSE('Участвует макс. кол-во в товарном чеке', 'Не участвует макс. кол-во в товарном чеке'), r => r.max ? '1' : '0')], [AKTIV()]],
+    'dop-ball-5': BALL_SK('Тип', ['Фиксированный', 'Процент'], 'Балл'),
+    'dop-skidka': BALL_SK('Тип скидки', ['Процентная', 'Суммарная'], 'Скидка'),
+    'dop-istisno': [[TOV()], [FIL('fil', 'Филиал', r => r.filial)], [ICH()], [AKTIV()]],
+    'dop-vitrina-5': [[TOV()], [FIL('fil', 'Филиал', r => r.filial)], [AKTIV()]],
+    'dop-pul': [[AKTIV()]],
+  });
+  const STANDART = { 'tt-pog': A => ({ dan: AdminData.kunQosh(A.D.bugun, -30), po: A.D.bugun }), 'dop-cheklov': () => ({ sk: new Set(['Все']), mx: new Set(['Все']) }) };
+  const M5_SAH = ['motiv-plan', 'dop-ball-5', 'dop-skidka', 'dop-istisno', 'dop-vitrina-5', 'dop-pul'];   // jadvali admin-m5-d.js jadval() (A.jadval emas) — natija keyin filtrlanadi
   CFG.vhod = CFG.ishod;
   const maydonlar = sah => (CFG[sah] || []).flat();
-  const bosh = (f, v) => v == null || v === '' || v === false || (v instanceof Set && !v.size);
+  const bosh = (f, v) => v == null || v === '' || v === false || (v instanceof Set && (!v.size || v.has('Все')));
   function mos(A, f, v, r) {
     if (bosh(f, v) || (f.t === 'fil' && !f.get)) return true;
     const g = f.get ? f.get.length > 1 ? f.get(A, r) : f.get(r) : null;
     if (f.t === 'fil') return [].concat(g).some(id => v.has(id));
     if (f.t === 'dan') return !!g && g >= v;
     if (f.t === 'po') return !!g && g <= v;
+    if (f.t === 'teng') return !!g && g === v;
     if (f.t === 'tan') return [...v].includes(g);
     if (f.t === 'mat') return String(g).toLowerCase().includes(String(v).toLowerCase());
-    if (f.t === 'tov') return tovarlari(A, r).some(t => v.has(t));
-    if (f.t === 'ich') return tovarlari(A, r).some(t => v.has(A.tovar(t).ich));
+    if (f.t === 'tov') return (f.get ? [].concat(g) : tovarlari(A, r)).some(t => v.has(t));
+    if (f.t === 'ich') return f.get ? v.has(g) : tovarlari(A, r).some(t => v.has(A.tovar(t).ich));
     if (f.t === 'bel') return f.pr(r);
     return true;
   }
@@ -124,7 +150,7 @@
         W[f.k] = { el: w, tanl: el, ol: () => new Set(set), hm };
         return w;
       }
-      if (f.t === 'dan' || f.t === 'po') { const el = U.sanaF(A, f.l, S[f.k] || '', { bugun: f.t === 'dan' }); W[f.k] = { el, ol: () => el.iso || '' }; return el; }
+      if (f.t === 'dan' || f.t === 'po' || f.t === 'teng') { const el = U.sanaF(A, f.l, S[f.k] || '', { bugun: f.t !== 'po' }); W[f.k] = { el, ol: () => el.iso || '' }; return el; }
       if (f.t === 'mat') { const el = h('div', 'hb-fl', `<label>${A.esc(f.l)}</label>`); const i = h('div', 'hb-in', '<input>'); el.appendChild(i); const inp = i.querySelector('input'); inp.value = S[f.k] || ''; W[f.k] = { el, inp, ol: () => inp.value.trim() }; return el; }
       if (f.t === 'bel') { const el = U.belgiF(A, f.l, f.k === 'akt' && S[f.k] == null ? true : !!S[f.k]); W[f.k] = { el, ol: () => el.on }; return el; }
     };
@@ -267,11 +293,11 @@
     bd.appendChild(tb);
     A.sarlavha('Погашения долга торговых точек', { orqaga: () => A.och('tt-eshe'), tugmalar: [A.tugma('Добавить', '', () => pogForma(A)), A.qidiruv(v => { q = v; tb.qayta(ruy()); }), A.yangilaTugma(),
       A.filtrTugma(() => filtrOyna(A, 'tt-pog')), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))] });
-    A.t118.pog = { tb, yangi: () => pogForma(A) };
+    A.t118.pog = { tb, yangi: f => pogForma(A, f) };
   }
-  function pogForma(A) {
+  function pogForma(A, fid) {
     const { D, h } = A; const t = h('div');
-    const fil = A.maydon('Филиал', 'select', '', { majburiy: true, variantlar: [['', '']].concat(D.filiallar.filter(f => f.tur === 'ТТ').map(f => [f.id, f.nom])) });
+    const fil = A.maydon('Филиал', 'select', fid || '', { majburiy: true, variantlar: [['', '']].concat(D.filiallar.filter(f => f.tur === 'ТТ').map(f => [f.id, f.nom])) });
     const tur = A.maydon('Тип оплаты', 'select', 'Наличные', { majburiy: true, variantlar: (AdminSim.TOLOV_TURLARI || ['Наличные']).map(x => [x, x]) });
     const sum = A.maydon('Сумма', 'number', '', { majburiy: true, n: true }), iz = A.maydon('Примечание', 'textarea', '');
     t.append(fil, tur, sum, iz);
@@ -284,19 +310,44 @@
     A.t118.pogForma = { el: md.el, fil, tur, sum, iz, saqla: () => [...md.el.querySelectorAll('.mf .btn')].pop().click() };
     return md;
   }
-  // «Взаиморасчеты c торговыми точками» (etalon tt-vzaimo.jpg): Обновить · Фильтр (Дата c, По) · Экспорт EXCEL;
-  //   № Торговая точка / Склад · Сальдо на начало · Дебет · Кредит · Сальдо на конец; jami. Qatorlar — savdo nuqtalari (ТТ).
-  //   Haqiqiy qiymatlardan (qoshimcha-2026-12-14.md): Сальдо на конец = Сальдо на начало − Дебет + Кредит, qarz manfiy; standart davr — bugun − 30 … bugun.
-  //   TAXMIN (manba ko'rsatilmaydi): Дебет = davrdagi savdo (ТТ olgan tovar — qarz), Кредит = davrdagi «Погашения долга».
+  // «Взаиморасчеты c торговыми точками» (etalon tt-vzaimo.jpg, tt-vzaimo-akt-ikonka.jpg): Обновить · Фильтр (Дата c, По) · Экспорт EXCEL;
+  //   № Торговая точка / Склад · Сальдо на начало · Дебет · Кредит · Сальдо на конец · «i» (Акт сверки); jami. Qatorlar — savdo nuqtalari (ТТ).
+  // MANBA (14.12): haqiqiy Admin «Акт сверки» (etalon tt-akt-sverki.png) — Кредит = «Входящее перемещение №N» (ТТ ga kelgan tovar, chakana summa) va
+  //   «Переоценка №N» (qayta baholash farqi, ±); Otajon aka «16 - Торговые точки Касса» 11:35–12:27: входящие — кредит (qarz), исходящие — дебет,
+  //   to'lov qo'shilsa qarz kamayadi («Оплата наличный 500 000» akt ichida) → Дебет = ТТ dan chiquvchi ko'chirishlar + «Погашения долга».
+  //   Ro'yxat raqamlari haqiqiydagidek (tt-vzaimo, 14.12): Кредит — faqat kiruvchi ko'chirishlar (qayta baholashsiz), Сальдо на начало = −(akt boshidagi saldo),
+  //   Сальдо на конец = Сальдо на начало − Дебет + Кредит. Akt: «Сальдо на начало» = davrgacha (Кредит − Дебет), «Сальдо на конец» = −(bosh + Кредит − Дебет).
+  //   Akt ichida to'lov qatorining matni «Оплата <тип>» — Otajon aka 12:11 («Оплата наличный 500 000»); chiquvchi ko'chirish matni — kiruvchi bilan bir xil shaklda (etalon yo'q).
+  const vzHar = (A, f) => {   // ТТ bo'yicha hamma harakatlar: { sana, vaqt, mazmun, db, kr, izoh, kim, rev }
+    const { D } = A; const L = [];
+    const sumP = (p, kir) => p.qatorlar.reduce((s, q) => { const P = partiya(A, q.partiya); const d = kir && q.donaKir != null ? q.donaKir : q.dona; return s + d / (P.qadoqdagi || 1) * (P.chakana || 0); }, 0);
+    (D.peremesheniyalar || []).forEach(p => {
+      if (p.ga === f && p.holatKir === 'Активированный') L.push({ sana: p.sanaKir || p.sana, vaqt: p.yaratildi, mazmun: 'Входящее перемещение №' + p.raqam, db: 0, kr: sumP(p, true), izoh: p.izoh || '', kim: 'apteka' });
+      if (p.dan === f && p.holatChiq === 'Активированный') L.push({ sana: p.sana, vaqt: p.yaratildi, mazmun: 'Исходящее перемещение №' + p.raqam, db: sumP(p, false), kr: 0, izoh: p.izoh || '', kim: 'apteka' });
+    });
+    (D.pereotsenkalar || []).filter(r => r.holat === 'Активированный').forEach(r => {
+      const qs = (r.qatorlar || []).filter(q => partiya(A, q.partiya).filial === f); if (!qs.length) return;
+      const kr = qs.reduce((s, q) => { const P = partiya(A, q.partiya); return s + (P.dona || 0) / (P.qadoqdagi || 1) * ((q.yangi || 0) - (q.eski || 0)); }, 0);
+      L.push({ sana: r.aktivSana || r.sana, vaqt: r.ozgardi || r.yaratildi, mazmun: 'Переоценка №' + r.raqam, db: 0, kr, izoh: r.izoh || '', kim: 'apteka', rev: true });
+    });
+    pogL(D).filter(x => x.filial === f && x.faol !== false).forEach(x => L.push({ sana: x.sana, vaqt: x.yaratildi, mazmun: 'Оплата ' + String(x.tur || '').toLowerCase(), db: x.summa, kr: 0, izoh: x.izoh || '', kim: x.kim || 'apteka' }));
+    return L.sort((a, b) => String(a.sana).localeCompare(String(b.sana)) || String(a.vaqt || '').localeCompare(String(b.vaqt || '')));
+  };
+  const vzDavr = (L, a, b, rev) => L.filter(x => x.sana >= a && x.sana <= b && (rev || !x.rev));
+  const yig = (L, k) => L.reduce((s, x) => s + x[k], 0);
+  const AKT_IK = '<span class="v118-akt" title="Акт сверки" style="font:italic 700 17px Georgia,serif;color:#1F2937;cursor:pointer;padding:0 6px">i</span>';
   function vzSahifa(A, bd) {
     const { D } = A; A.toliq(true);
     const S = holatS(A, 'tt-vz'); const dan = S.dan || AdminData.kunQosh(D.bugun, -30), po = S.po || D.bugun;
-    const sav = (f, a, b) => D.cheklar.filter(c => c.filial === f && c.sana >= a && c.sana <= b).reduce((s, c) => s + c.qatorlar.reduce((x, q) => x + q.summa, 0), 0);
-    const pg = (f, a, b) => pogL(D).filter(x => x.filial === f && x.sana >= a && x.sana <= b).reduce((s, x) => s + x.summa, 0);
     const kun0 = AdminData.kunQosh(dan, -1);
-    const rows = D.filiallar.filter(f => f.tur === 'ТТ').map(f => { const bosh = pg(f.id, '0000', kun0) - sav(f.id, '0000', kun0), db = sav(f.id, dan, po), kr = pg(f.id, dan, po); return { f, bosh, db, kr, oxir: bosh - db + kr }; });
+    const rows = D.filiallar.filter(f => f.tur === 'ТТ').map(f => { const L = vzHar(A, f.id); const old = vzDavr(L, '0000', kun0, true); const dv = vzDavr(L, dan, po, false);
+      const bosh = -(yig(old, 'kr') - yig(old, 'db')), db = yig(dv, 'db'), kr = yig(dv, 'kr'); return { f, bosh, db, kr, oxir: bosh - db + kr }; });
     const n = (nom, k) => ({ n: nom, k: z => dot(z[k], 0), o: 'n', w: 150, jm: r => dot(r.reduce((s, z) => s + z[k], 0), 0) });
-    const tb = A.jadval({ qatorlar: rows, jami: true, ustunlar: [{ n: 'Торговая точка / Склад', k: z => A.esc(z.f.nom), w: 420 }, n('Сальдо на начало', 'bosh'), n('Дебет', 'db'), n('Кредит', 'kr'), n('Сальдо на конец', 'oxir')] });
+    const tb = A.jadval({ qatorlar: rows, jami: true, ustunlar: [{ n: 'Торговая точка / Склад', k: z => A.esc(z.f.nom), w: 420 }, n('Сальдо на начало', 'bosh'), n('Дебет', 'db'), n('Кредит', 'kr'), n('Сальдо на конец', 'oxir'),
+      { n: '', k: () => AKT_IK, w: 34 }] });
+    const ulaQ = () => tb.querySelectorAll('tbody tr').forEach((tr, i) => { const z = rows[i]; if (!z || tr.classList.contains('jm')) return; tr.ondblclick = () => aktSverki(A, z.f.id);
+      const ik = tr.querySelector('.v118-akt'); if (ik) ik.onclick = e => { e.stopPropagation(); aktSverki(A, z.f.id); }; });
+    ulaQ();
     bd.appendChild(tb);
     const filtr = () => {
       const U = AdminSim.HB; const t = A.h('div'); const F = {};
@@ -305,7 +356,39 @@
       md.el.classList.add('hb-md', 'f118'); A.t118.filtr = { el: md.el, F, btn: U.fBtn(md.el), qol: () => U.fBtn(md.el)('Применить').click() }; return md;
     };
     A.sarlavha('Взаиморасчеты c торговыми точками', { orqaga: () => A.och('tt-eshe'), tugmalar: [A.yangilaTugma(), A.filtrTugma(filtr), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))] });
-    A.t118.vz = { tb, rows, filtr };
+    A.t118.vz = { tb, rows, filtr, akt: id => aktSverki(A, id) };
+  }
+  // «Акт сверки c: <ТТ>» (etalon tt-akt-sverki.png): Сальдо на начало / Сальдо на конец; Поиск · Дата c (Сегодня) | По · Обновить · Экспорт EXCEL · Добавить;
+  //   № Дата Содержание Дебет Кредит Примечания Кем создан Дата создания; 1-qator «Сальдо на начало» (davr boshidagi qoldiq); pastda soni va jami.
+  //   «Добавить» — to'lov (Otajon aka 12:00: «торговая точка tanlanadi, тип оплаты … 500 000») — «Погашения долга торговых точек» oynasi, filial tanlangan holda.
+  function aktSverki(A, fid, davr) {
+    const { D, h } = A; const U = AdminSim.HB; const S0 = holatS(A, 'tt-vz');
+    const dan = (davr && davr.dan) || S0.dan || AdminData.kunQosh(D.bugun, -30), po = (davr && davr.po) || S0.po || D.bugun;
+    const L = vzHar(A, fid); const old = vzDavr(L, '0000', AdminData.kunQosh(dan, -1), true);
+    const bosh = yig(old, 'kr') - yig(old, 'db');
+    let q = '';
+    const satr = () => [{ sana: dan, vaqt: dan + ' 00:00', mazmun: 'Сальдо на начало', db: bosh < 0 ? -bosh : 0, kr: bosh >= 0 ? bosh : 0, izoh: '', kim: '' }].concat(vzDavr(L, dan, po, true))
+      .filter(x => !q || [x.mazmun, x.izoh].join(' ').toLowerCase().includes(q));
+    const R = satr(); const jdb = yig(R, 'db'), jkr = yig(R, 'kr');
+    const t = h('div');
+    t.appendChild(h('div', null, `<div style="font-size:13px;color:#4B5563;margin:-4px 0 4px"><b>Сальдо на начало:</b> ${dot(bosh, 0)}</div><div style="font-size:13px;color:#4B5563;margin-bottom:12px"><b>Сальдо на конец:</b> ${dot(-(jkr - jdb), 0)}</div>`));
+    const bar = h('div', null, null, 'display:flex;gap:10px;align-items:flex-end;margin-bottom:10px');
+    const qi = h('div', 'hb-in', '<input placeholder="Поиск">'); qi.style.cssText += ';flex:1.3;height:38px'; const qinp = qi.querySelector('input');
+    const sd = U.sanaF(A, 'Дата c', dan, { bugun: true }), sp = U.sanaF(A, 'По', po); sd.style.flex = sp.style.flex = '1'; sd.style.marginBottom = sp.style.marginBottom = '0';
+    let md = null;
+    const yb = A.tugma('Обновить', 'lt', () => { md.yop(); aktSverki(A, fid, { dan: sd.iso || dan, po: sp.iso || po }); });
+    const eb = A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'));
+    const db = A.tugma('Добавить', '', () => pogForma(A, fid));
+    bar.append(qi, sd, sp, yb, eb, db); t.appendChild(bar);
+    const ust = [{ n: 'Дата', k: x => A.sana(x.sana), w: 96 }, { n: 'Содержание', k: x => A.esc(x.mazmun), w: 160, o: 'n' }, { n: 'Дебет', k: x => dot(x.db, 0), o: 'n', w: 120, jm: r => dot(yig(r, 'db'), 0) },
+      { n: 'Кредит', k: x => dot(x.kr, 0), o: 'n', w: 120, jm: r => dot(yig(r, 'kr'), 0) }, { n: 'Примечания', k: x => A.esc(x.izoh), w: 134, o: 'n' }, { n: 'Кем создан', k: x => A.esc(x.kim), w: 64 },
+      { n: 'Дата создания', k: x => x.vaqt ? A.sanaVaqt(x.vaqt) : '', w: 132 }];
+    const jt = A.jadval({ qatorlar: R, jami: true, ustunlar: ust }); jt.style.cssText += ';position:relative;height:260px;inset:auto';
+    t.appendChild(jt);
+    qinp.oninput = () => { q = qinp.value.trim().toLowerCase(); if (jt.qayta) jt.qayta(satr()); };
+    md = A.modal('Акт сверки c: ' + (A.filial(fid).nom || ''), t, { w: 970 });
+    A.t118.akt = { el: md.el, yop: md.yop, R, bosh, oxir: -(jkr - jdb), jt, dobavit: db, yangila: yb };
+    return md;
   }
 
   // ======================= 13, 14, 15, 23-HISOBOTLAR =======================
@@ -484,6 +567,7 @@
         const hd = A.app.querySelector('.mn .hd');
         const fb = hd && [...hd.children].find(e => /^Фильтр/.test(e.textContent.trim()));
         if (fb) { fb.onclick = () => filtrOyna(A, sah); fb.dataset.f118 = faol(A, sah) ? '1' : ''; }
+        if (M5_SAH.includes(sah) && faol(A, sah)) { const pr = predikat(A, sah); A.app.querySelectorAll('.mn .m5-tb').forEach(tb => { if (tb.qayta && Array.isArray(tb.rows)) tb.qayta(tb.rows.filter(pr)); }); }
       }
       return r;
     };

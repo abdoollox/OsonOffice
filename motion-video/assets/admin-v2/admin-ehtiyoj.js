@@ -143,7 +143,7 @@
       { n: 'Продажа', k: z => dot(z.sotuv), o: 'n', w: 62 },
       { n: 'Продажи за последние 30 дней', k: z => dot(z.s30), o: 'n', w: 92 },
       { n: 'В пути', k: z => dot(z.yolda), o: 'n', w: 56 }]
-      .concat(S.minmax ? [] : [{ n: 'Потребность до автоскрытия', k: z => dot(z.ehtiyoj), o: 'n', w: 92 }])   // asl: мин/макс belgilansa bu ustun yo'q (a3-potreb-jadval-minmax)
+      .concat(S.minmax || (AdminSim.talaba && AdminSim.talaba() && !(S.porog > 0)) ? [] : [{ n: 'Потребность до автоскрытия', k: z => dot(z.ehtiyoj), o: 'n', w: 92 }])   // asl: мин/макс belgilansa bu ustun yo'q (a3-potreb-jadval-minmax); o'quvchi rejimi — 1.1.8 (14.12 haqiqiy: мин/макс o'chiq, «Порог автоскрытия» 0) — ustun yo'q
       .concat([
       { n: 'Форма выпуска', k: z => FORMA(A.tovar(z.tovar).nom), w: 80 },
       { n: 'Кол-во в упаковке', k: z => A.tovar(z.tovar).qadoq, o: 'n', w: 74 },

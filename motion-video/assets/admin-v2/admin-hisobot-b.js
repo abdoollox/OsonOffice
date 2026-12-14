@@ -338,9 +338,13 @@
     const oy = oylar(A); const f2 = v => dot(v, 2).replace(/^(-?\d[\d ]*)$/, '$1,00').replace(/,(\d)$/, ',$10');
     const ust = [{ n: 'Филиал', k: z => A.esc(A.filial(z.f).nom || ''), w: 98 }, { n: 'Oson ID', k: z => dot(z.oid, 0), o: 'n', w: 57 }, { n: 'Наименование', k: z => A.esc(z.t.nom), w: 200, cls: () => 'nm' },
       { n: 'Производитель', k: z => A.esc(z.t.ich || ''), w: 130 }, { n: 'Срок годности', k: z => A.sana(z.p.muddat), w: 80 },
+    ].concat(!AdminSim.talaba || !AdminSim.talaba() ? [] : [   // o'quvchi rejimi — haqiqiy 1.1.8 (14.12, etalon-1.1.8/otchet-30.jpg): Срок годности dan keyin «Баллы», «Категория» (Rx / OTC), «Количество аптек с остатком»
+      { n: 'Баллы', k: z => { const b = ((A.D.m5 || {}).ball || []).find(x => x.tovar === z.t.id && (!x.filial || x.filial === z.f) && (!x.gacha || x.gacha >= A.D.bugun)); return b ? dot(b.qiymat, 0) : ''; }, o: 'n', w: 60 },
+      { n: 'Категория', k: z => { const t = z.t; if (t.rx !== undefined) return t.rx || ''; const n = parseInt(String(t.id || '').slice(1), 10); return isNaN(n) ? '' : ['Rx', 'OTC', ''][n % 3]; }, w: 70 },
+      { n: 'Количество аптек с остатком', k: z => new Set(A.D.partiyalar.filter(p => p.tovar === z.t.id && p.dona > 0 && A.filial(p.filial).tur === 'ТТ').map(p => p.filial)).size || (z.p.id === 'rk-namuna' ? 1 : 0), o: 'n', w: 90 }]).concat([
       { n: 'Остаток', k: z => f2(z.qol), o: 'n', w: 86, jm: r => f2(r.reduce((s, z) => s + z.qol, 0)) },
       { n: 'Итого прогноз списания', k: z => f2(z.sp), o: 'n', w: 98, so: 1, sd: '↓', jm: r => f2(r.reduce((s, z) => s + z.sp, 0)) },
-      { n: 'Средняя цена', k: z => f2(z.narx), o: 'n', w: 86 }, { n: 'Консервативный прогноз уп./день', k: z => f2(z.kun), o: 'n', w: 95 }];
+      { n: 'Средняя цена', k: z => f2(z.narx), o: 'n', w: 86 }, { n: 'Консервативный прогноз уп./день', k: z => f2(z.kun), o: 'n', w: 95 }]);
     const jmM = (i, k) => r => f2(r.reduce((s, z) => s + z.m[i][k], 0));   // etalon a4-r30-srok: jami qatorda oy ustunlari ham yig'iladi
     oy.forEach((o, i) => ust.push({ n: `Остаток на начало (${o.nom})`, key: 'b' + i, k: z => f2(z.m[i].b), o: 'n', w: 82, jm: jmM(i, 'b') }, { n: `Прогноз продаж (${o.nom})`, key: 's' + i, k: z => f2(z.m[i].s), o: 'n', w: 82, jm: jmM(i, 's') },
       { n: `Прогноз списания (${o.nom})`, key: 'p' + i, k: z => f2(z.m[i].sp), o: 'n', w: 82, cls: z => z.m[i].qz ? 'qz' : '', jm: jmM(i, 'sp') }, { n: `Остаток на конец (${o.nom})`, key: 'e' + i, k: z => f2(z.m[i].e), o: 'n', w: 82, jm: jmM(i, 'e') }));

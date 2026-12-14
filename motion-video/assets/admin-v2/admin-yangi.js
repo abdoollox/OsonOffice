@@ -32,7 +32,7 @@
   // Etalon — haqiqiy Admin 1.1.8 (oson-kassa-kurs/admin/etalon/a5-klientlar-1412.md; a5-klientlar.jpg, a5-klient-novyj.jpg, a5-klient-platezhi.jpg, a5-vzaimoraschety.jpg).
   //   Menyu «Клиенты» → Клиенты · Платежи · Взаиморасчеты.
   //   14.12 haqiqiy Admin'dan qo'shimcha (oson-kassa-kurs/admin/etalon-1.1.8/qoshimcha-2026-12-14.md): «Платежи» ustunlari va filtri, «Взаиморасчеты» ning 3 yorlig'i ustunlari.
-  //   ETALONSIZ: «Клиент | Редактировать» (qator bosilganda); validatsiya matnlari; «Должники кассиры» / «Задолженность…» yorliqlaridagi filtr.
+  //   «Клиент | Редактировать» — 14.12 haqiqiydan (klient-tahrir.jpg). ETALONSIZ: validatsiya matnlari; «Должники кассиры» / «Задолженность…» yorliqlaridagi filtr.
   // MA'LUMOT — kassa simulyatsiyasi bilan umumiy D.klientlar (oson-kassa-kurs/simulyatsiya/sim-ombor.js, kassa-sim.js):
   //   [{ id, fio, tel:'+998 90 123-45-67', karta, skidka:3 (%), limit:1000000 (so'm), qarz:0 (so'm, musbat — qarz), tarix:[matn],
   //      + shu sahifa qo'shadi: faol, tug:'YYYY-MM-DD', jins:'Мужчина'|'Женщина'|'', rassrochka (kun), yaratildi, kim, ozg, ozgKim }]
@@ -77,7 +77,7 @@
     A.kl = { jadval: tb, qator: id => tb.querySelector(`tbody tr[data-id="${id}"]`), yangi: () => klientForma(A, null), forma: null };
   });
   // «Клиент | Новый» — etalon a5-klient-novyj: Скидочная карта (+ kulrang ⚙ — raqam yaratish) · Ф.И.О клиента · ☑ Активный статус ·
-  //   Дата рождения | Пол · Номер телефона | Процент скидки · Кредит лимит | Рассрочка (День) · «Сохранить» (markazda). «Редактировать» — o'sha shakl (ETALONSIZ).
+  //   Дата рождения | Пол · Номер телефона | Процент скидки · Кредит лимит | Рассрочка (День) · «Сохранить» (markazda). «Редактировать» — o'sha shakl, «Активный статус» siz (klient-tahrir.jpg).
   const GEAR = '<svg viewBox="0 0 24 24" width="22" height="22" fill="#B8BEC6"><path d="M10.3 2h3.4l.5 2.7 1.6.7 2.3-1.6 2.4 2.4-1.6 2.3.7 1.6 2.7.5v3.4l-2.7.5-.7 1.6 1.6 2.3-2.4 2.4-2.3-1.6-1.6.7-.5 2.7h-3.4l-.5-2.7-1.6-.7-2.3 1.6-2.4-2.4 1.6-2.3-.7-1.6L2 13.7v-3.4l2.7-.5.7-1.6-1.6-2.3 2.4-2.4 2.3 1.6 1.6-.7z"/><circle fill="#fff" cx="12" cy="12" r="3.3"/></svg>';
   function klientForma(A, m) {
     const { D, h } = A; const t = h('div');
@@ -91,9 +91,20 @@
     const kr = h('div', null, null, 'display:flex;align-items:flex-end'); F.karta.style.flex = '1'; kr.append(F.karta, gen);
     const akt = A.belgi('Активный статус', m ? m.faol !== false : true); akt.style.cssText = 'display:block;margin:4px 0 12px';
     const g = (a, b) => { const r = h('div', 'row', null, 'display:flex;gap:16px'); a.style.flex = b.style.flex = '1'; r.append(a, b); return r; };
-    t.append(kr, F.fio, akt, g(F.tug, F.jins), g(F.tel, F.skidka), g(F.limit, F.ras));
+    // «Клиент | Редактировать» — haqiqiy 1.1.8 (14.12, etalon-1.1.8/klient-tahrir.jpg; faqat o'quvchi rejimi): «Активный статус» belgisi YO'Q (u faqat «Новый» da);
+    //   karta raqami guruhlab («2 700 000 000 021»), o'ngida ✕ (tozalash); ⚙ (yaratish) xira. Validatsiya matnlari — ETALONSIZ (eski holicha).
+    const tahrir118 = !!m && AdminSim.talaba();
+    if (tahrir118) {
+      const kInp = F.karta.inp; const guruh = v => String(v || '').replace(/\D/g, '').replace(/(\d)(?=(\d{3})+$)/g, '$1 ');
+      kInp.value = guruh(m.karta); kInp.addEventListener('focus', () => { kInp.value = kInp.value.replace(/\s/g, ''); }); kInp.addEventListener('blur', () => { kInp.value = guruh(kInp.value); });
+      const x = h('span', null, '✕', 'position:absolute;right:8px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:#1E6FD9;color:#fff;font-size:10px;display:grid;place-items:center;cursor:pointer');
+      x.className = 'kl-tozala'; x.onclick = () => { kInp.value = ''; kInp.focus(); };
+      const box = kInp.parentNode; if (getComputedStyle(box).position === 'static') box.style.position = 'relative'; box.appendChild(x);
+      gen.onclick = e => e.preventDefault(); gen.style.opacity = '.6'; gen.style.cursor = 'default';
+    }
+    t.append(...[kr, F.fio].concat(tahrir118 ? [] : [akt]), g(F.tug, F.jins), g(F.tel, F.skidka), g(F.limit, F.ras));
     const md = A.modal('Клиент', t, { w: 560, tugmalar: [['Сохранить', '', () => {
-      const tel = F.tel.inp.value.trim(), karta = F.karta.inp.value.trim();
+      const tel = F.tel.inp.value.trim(), karta = tahrir118 ? F.karta.inp.value.replace(/\s/g, '') : F.karta.inp.value.trim();
       if (!karta && raqamlar(tel).length < 9) { F.tel.xato('Укажите номер телефона или скидочную карту'); return false; }
       const sk = parseFloat(F.skidka.inp.value.replace(',', '.')) || 0; if (sk < 0 || sk > 100) { F.skidka.xato('0 – 100'); return false; }
       const L = mijozlar(D);

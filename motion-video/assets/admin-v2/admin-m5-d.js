@@ -505,6 +505,13 @@
       const t = A.h('div'); const g = S.grad.find(x => x.def) || S.grad[0];
       const F = { fil: fld(A, 'Филиал(ы)', 'sel', '', { variantlar: A.D.filiallar.filter(f => f.tur === 'ТТ').map(f => f.nom) }), oy: fld(A, 'Дата', 'oy', oyNom(oy)), grad: fld(A, 'Градация', 'sel', g ? g.nom : '', { variantlar: S.grad.map(x => x.nom) }) };
       t.append(F.fil, F.oy, F.grad);
+      // o'quvchi rejimi — haqiqiy 1.1.8 (14.12, etalon-1.1.8/motiv-r-apt-filtr.jpg, motiv-r-xod-filtr.jpg): «Филиал(ы)» ostida ☐ «Выбрать все филиалы»;
+      //   «по сотрудникам» hisobotida «Филиал(ы)» dan keyin «Сотрудники». Video rejimida o'zgarmaydi.
+      if (AdminSim.talaba()) {
+        F.hamma = ck(A, 'Выбрать все филиалы', false); F.hamma.style.margin = '-4px 0 6px';
+        F.fil.querySelector('label').after(F.hamma);
+        if (xod) { F.xod = fld(A, 'Сотрудники', 'sel', '', { variantlar: Object.values(FIO) }); F.fil.after(F.xod); }
+      }
       const m = modal(A, 'Фильтр', '', t, 600, [['Сбросить', 'rd f1'], ['Применить', 'f1', () => A.yangila()]]);
       m.el.querySelector('.mf').style.gap = '16px';
       Object.assign(F, { el: m.el, yop: m.yop, prm: [...m.el.querySelectorAll('.mf .btn')][1] }); A.m5.rep.filtr = F; return F;
