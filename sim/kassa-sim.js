@@ -1024,9 +1024,13 @@
     const pulNomer = p => K().pul.filter(x => x.filial === p.filial && (x.tur === p.tur || (/prixod|rasxod/.test(x.tur) && /prixod|rasxod/.test(p.tur)))).indexOf(p) + 1;
     function pulQosh(o) { const s = smena(); K().pul.push(Object.assign({ id: 'pl' + Date.now() % 1e7 + K().pul.length, filial: F(), smena: s.n, sana: D().bugun, vaqt: vaqt(), kim: user(), sinx: false }, o)); saqla(); }
     function postOplOyna() {
-      const m = oyna('Оплата поставщикам', 1700, 820, { tugmalar: [['Новая оплата', () => yangi(), 'pr'], ['Закрыть', () => m.yop()]] });
+      // [B:kassa-pul «Оплата поставщикам» 1110 s; T7 17:22]: yuqorida Дата с / по, Обновить, o'ngda «+ Добавить»; ustunlar → … Описание; pastda jami
+      const m = oyna('Оплата поставщикам', 1700, 820, { tugmalar: [['Закрыть', () => m.yop()]] });
+      const d1 = inp(D().bugun, { tur: 'date', t: 'op-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'op-d2', w: 190 });
+      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить'; const bQ = tugma('+ Добавить', () => yangi(), 'pr'); bQ.dataset.t = 'b-Добавить'; bQ.style.marginLeft = 'auto';
+      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, bOb, bQ); m.bd.appendChild(bar); [d1, d2].forEach(i => i.onchange = () => ch());
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
-      const ch = () => { const L = K().pul.filter(p => p.filial === F() && p.tur === 'post').slice().reverse(); tw.innerHTML = '';
+      const ch = () => { const L = K().pul.filter(p => p.filial === F() && p.tur === 'post' && p.sana >= d1.value && p.sana <= d2.value).slice().reverse(); tw.innerHTML = '';
         tw.appendChild(jadval([['', () => ''], ['Номер', p => pulNomer(p), 'n'], ['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Поставщик', p => esc((D().postavshiklar.find(x => x.id === p.post) || {}).nom)], ['Договор', p => esc(p.dogovor || '')], ['Вид оплаты', p => esc(p.vid)],
           ['Сумма', p => nf2(p.summa), 'n'], ['Кассир', p => esc(p.kim)], ['Смена', p => p.smena, 'n'], ['Описание', p => esc(p.opis)]], L, { jami: [String(L.length), '', '', '', '', '', nf2(L.reduce((a, p) => a + p.summa, 0)), '', '', ''] })); };
       ch();
@@ -1043,12 +1047,17 @@
       }
     }
     function pulOqimOyna() {
-      const m = oyna('Денежный поток', 1700, 820, { tugmalar: [['Приход', () => yangi('prixod'), 'pr'], ['Расход', () => yangi('rasxod'), 'pr'], ['Закрыть', () => m.yop()]] });
+      // [B:kassa-pul «Денежный поток» 1610/1872 s; T7 26:34]: yuqorida Дата с / по, Обновить, o'ngda «+ Приход», «– Расход»; pastda jami (soni, Приход, Расход)
+      const m = oyna('Денежный поток', 1700, 820, { tugmalar: [['Закрыть', () => m.yop()]] });
+      const d1 = inp(D().bugun, { tur: 'date', t: 'dp-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'dp-d2', w: 190 });
+      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить';
+      const bP = tugma('+ Приход', () => yangi('prixod'), 'pr'); bP.dataset.t = 'b-Приход'; bP.style.marginLeft = 'auto'; const bR = tugma('– Расход', () => yangi('rasxod'), 'pr'); bR.dataset.t = 'b-Расход';
+      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, bOb, bP, bR); m.bd.appendChild(bar); [d1, d2].forEach(i => i.onchange = () => ch());
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
-      const ch = () => { const L = K().pul.filter(p => p.filial === F() && (p.tur === 'prixod' || p.tur === 'rasxod')).slice().reverse(); tw.innerHTML = '';
+      const ch = () => { const L = K().pul.filter(p => p.filial === F() && (p.tur === 'prixod' || p.tur === 'rasxod') && p.sana >= d1.value && p.sana <= d2.value).slice().reverse(); tw.innerHTML = '';
         tw.appendChild(jadval([['', () => ''], ['Номер', p => pulNomer(p), 'n'], ['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Тип', p => esc(p.tip || '')], ['Приход', p => p.tur === 'prixod' ? nf2(p.summa) : '', 'n'], ['Расход', p => p.tur === 'rasxod' ? nf2(p.summa) : '', 'n'],
           ['Вид оплаты', p => esc(p.vid)], ['Описание', p => esc(p.opis)], ['Смена', p => p.smena, 'n'], ['Пользователь', p => esc(p.kim)]], L,
-          { cls: p => p.tur === 'rasxod' ? 'pk' : '' })); };
+          { cls: p => p.tur === 'rasxod' ? 'pk' : '', jami: [String(L.length), '', '', '', nf2(L.filter(p => p.tur === 'prixod').reduce((a, p) => a + p.summa, 0)), nf2(L.filter(p => p.tur === 'rasxod').reduce((a, p) => a + p.summa, 0)), '', '', '', ''] })); };
       ch();
       function yangi(tur) {
         if (smenaYoq()) return;
@@ -1123,15 +1132,6 @@
         info(`Перемещение № ${p.n} создано: ${esc(FIL(p.ga).nom)}.<br><span class="mut">Admin qismiga va qabul qiluvchi filialga sinxronizatsiyadan keyin boradi.</span>`);
       }
     }
-    function peremRoyxat() {
-      const m = oyna('Перемещение', 1500, 760, { tugmalar: [['Закрыть', () => m.yop()]] });
-      const L = K().peremlar.filter(p => p.dan === F()).slice().reverse();
-      const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
-      tw.appendChild(jadval([['Номер', p => p.n, 'n'], ['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Получатель', p => esc(FIL(p.ga).nom)], ['Товары', p => p.qatorlar.map(q => `${esc(TV(q.tovar).nom)} — ${fq(q.dona, TV(q.tovar).qadoq)}`).join('; ')],
-        ['Пользователь', p => esc(p.kim)], ['Статус', p => p.sinx ? 'Отправлено' + (p.admin ? ' (док. №' + p.admin + ')' : '') : 'Ожидает синхронизации']], L));
-      if (!L.length) m.bd.appendChild(h('div', 'mut', 'Перемещений нет. Создаются кнопкой «Перемещение» на левой панели.'));
-    }
-
     // ---------- hisobotlar ----------
     function ballOyna() {
       const m = oyna('Система баллов', 1700, 860, { tugmalar: [['Закрыть', () => m.yop()]] });
