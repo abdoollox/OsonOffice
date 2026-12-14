@@ -857,7 +857,7 @@
       m.el.addEventListener('keydown', e => { if (e.key === 'F7') { e.preventDefault(); bT.onclick(e); } if (e.key === 'F5') { e.preventDefault(); chiz2(); } });
       chiz2();
     }
-    function nusxa(c) {
+    function nusxa(c) {   // ETALONSIZ: chek nusxasi ko'rinishi (kadr yo'q)
       const L = c.qatorlar.map(q => { const t = TV(q.tovar); return `${t.nom.slice(0, 30).padEnd(30)} ${fq(q.dona, t.qadoq).padStart(8)} ${nf(qatorSum(q, t)).padStart(10)}`; });
       const txt = [`        ${FIL(c.filial).nom}`, '        *** КОПИЯ ЧЕКА ***', `Чек №${c.n}   ${sanaRu(c.sana)} ${c.vaqt}`, `Кассир: ${c.kassir}`, '-'.repeat(52), ...L, '-'.repeat(52),
         `${c.tip === 'Возврат' ? 'ВОЗВРАТ' : 'ИТОГО'}: ${nf(c.jami - (c.klientCheg || 0)).padStart(40)}`, `Оплата: ${tolovMatn(c)}`, `в т.ч. НДС 12%: ${nf2((c.jami - (c.klientCheg || 0)) * 12 / 112)}`].join('\n');
@@ -952,7 +952,7 @@
       [o, iz].forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') saq(); }));
       setTimeout(() => { o.focus(); o.select(); }, 30);
     }
-    function smenaYop(win) {
+    function smenaYop(win) {   // ETALONSIZ: yopish tasdig'i va xabar matni (kadr yo'q)
       const j = joriy(); if (j.qatorlar.length) return xato('Сначала закройте текущий чек.');
       sorov('Подтверждение', 'Закрыть смену?', () => {
         const s = smena(); s.yopildi = vaqt(); s.yopSana = D().bugun; s.yopdi = user(); s.ostKon = smenaHisob(s).kassa; saqla(); if (win) win.yop();
@@ -1054,7 +1054,7 @@
     }
 
     // ---------- filiallar bo'yicha qidiruv va ko'chirish ----------
-    function filialQidir(q0) {
+    function filialQidir(q0) {   // ETALONSIZ: oyna ko'rinishi (kassa-filial.js ham kadrsiz); ma'lumot — kassa nusxasidan (lupa, rekvizit, qoldiq sinxronizatsiyada)
       const m = oyna('Поиск по филиалам', 2000, 860, { tugmalar: [['Закрыть', () => m.yop()]] });
       const q = inp(q0 || '', { t: 'fq', w: 600 }); q.placeholder = 'Наименование';
       const r = h('div', 'rr'); r.append(h('label', '', 'Наименование', 'width:140px'), q, tugma('Поиск', () => ch(), 'pr')); m.bd.appendChild(r);
@@ -1074,7 +1074,7 @@
       q.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') ch(); });
       ch(); setTimeout(() => q.focus(), 30);
     }
-    function peremOyna() {
+    function peremOyna() {   // ETALONSIZ: «Выберите филиал назначения» ko'rinishi
       const j = joriy(); if (j.vozvrat) return;
       if (smenaYoq()) return;
       if (!j.qatorlar.length) return xato('Добавьте товары для перемещения в чек.');
@@ -1159,7 +1159,7 @@
       }
       q.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') ch(); }); ch();
     }
-    function sozlamalar() {
+    function sozlamalar() {   // ETALONSIZ: «Настройки» kichik oynalari kadrda yo'q — ma'lumot oynasi
       const m = oyna('Настройки', 900, 520, { tugmalar: [['Закрыть', () => m.yop()]] });
       [['Торговая точка', FIL().nom], ['Пользователь', user()], ['Версия', '2.0.2.6 (simulyatsiya)'], ['Виртуальная касса (ОФД)', K().virtual[F()] ? 'Подключена' : 'Не подключена'],
         ['Обязательное сканирование маркировки', snap().majMark ? 'Да' : 'Нет'], ['Последняя синхронизация', K().oxirgiSinx[F()] || '—'], ['Аналог панели', K().analogPanel !== false ? 'Показан' : 'Скрыт']]
@@ -1186,6 +1186,7 @@
     Object.entries(MENU).forEach(([t, fn]) => { const el = menu(t); if (el) el.onclick = e => { e.stopPropagation(); if (!user()) return; fn(el); }; });
     if (syncSpan) syncSpan.onclick = e => { e.stopPropagation(); opt.sinxOyna && opt.sinxOyna(); };
     if (userSpan) userSpan.onclick = e => { e.stopPropagation(); toast(`Foydalanuvchi: ${user()} · ${FIL().nom}`); };
+    // ETALONSIZ: «Выход» tasdig'i
     if (exitSpan) exitSpan.onclick = e => { e.stopPropagation(); sorov('Выход', 'Выйти из программы?', () => { K().user = null; saqla(); stack.slice().reverse().forEach(o => o.yop()); loginChiz(); }); };
     const LBM = ['nal', 'karta', 'HUMO', 'oplata', 'QR', 'otl', 'pred', 'uds', 'perem', 'strah'];
     R.payBtns.forEach((b, i) => { b.dataset.t = 'lp-' + LBM[i]; b.onclick = e => { e.stopPropagation(); lpBos(LBM[i]); }; });
