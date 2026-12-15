@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8"><title>Simulyatsiya ochilmoqda…</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>body{margin:0;display:grid;place-items:center;height:100vh;font:16px system-ui,sans-serif;background:#1B1F27;color:#E8EAED}</style></head>
+<body><div id="m">Simulyatsiya ochilmoqda…</div>
+<script>
+// Exode dars ichidagi havolani o'z ichida ochganda «?vazifa=» ni tashlab yuboradi.
+// Shuning uchun darsdagi havola shu sahifaga keladi, u Exode sahifasini to'liq qayta yuklab, vazifani yetkazadi.
+// Ishlatilishi: https://office.osonacademy.uz/sim/ochish/?v=1.8-xodim
+(function () {
+  var v = new URLSearchParams(location.search).get('v') || '';
+  if (!/^\d+\.\d+-(xodim|mijoz)$/.test(v)) { document.getElementById('m').textContent = 'Vazifa ko\'rsatilmagan. Darsdagi havolani qayta bosing.'; return; }
+  var u = 'https://oson.exode.biz/oson-kassa-sim?vazifa=' + encodeURIComponent(v);
+  try { window.top.location.replace(u); } catch (e) { location.replace(u); }
+})();
+</script></body></html>

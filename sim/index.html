@@ -33,7 +33,10 @@
   #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(10px); max-width:min(820px, 90vw); background:#12161D; color:#fff; border:1px solid #3A4456;
     padding:11px 18px; border-radius:8px; font-size:15px; line-height:1.4; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:999; box-shadow:0 6px 24px rgba(0,0,0,.4); }
   #toast.on { opacity:1; transform:translateX(-50%); }
-  #pan { position:fixed; right:12px; top:54px; width:420px; max-height:calc(100vh - 70px); overflow:auto; background:#FFFDF4; color:#1E1E1E; border:1px solid #D9C98A; border-radius:10px;
+  #panFon { position:fixed; inset:0; background:rgba(10,13,18,.72); z-index:998; display:none; } body.start #panFon { display:block; }
+  body.start #pan { right:auto; left:50%; top:50%; transform:translate(-50%,-50%); width:min(600px, 92vw); z-index:999; font-size:15px; padding:22px 26px; box-shadow:0 18px 60px rgba(0,0,0,.6); }
+  body.start #pan .x { display:none; } body.start #pan .ft { justify-content:center; } body.start #pan .ft button.asos { font-size:16px; padding:9px 40px; }
+  #pan { right:12px; top:54px; width:420px; max-height:calc(100vh - 70px); overflow:auto; background:#FFFDF4; color:#1E1E1E; border:1px solid #D9C98A; border-radius:10px;
     padding:14px 16px; font-size:14px; line-height:1.45; z-index:998; box-shadow:0 10px 30px rgba(0,0,0,.45); display:none; }
   #pan.on { display:block; }
   #pan h3 { margin:0 0 2px; font-size:16px; } #pan .rol { font-size:12px; color:#8A6D00; text-transform:uppercase; letter-spacing:.05em; }
@@ -69,7 +72,7 @@
   <button class="bt" id="bReset" title="Vazifani boshlang'ich holatiga qaytarish (qilgan o'zgarishlaringiz o'chadi)">Boshidan</button>
 </div>
 <div id="st"><div class="vp" id="vpK"></div><div class="vp" id="vpA"></div></div>
-<div id="pan"></div>
+<div id="panFon"></div><div id="pan"></div>
 <div id="topM"><div class="q"></div></div>
 <div id="toast"></div>
 
@@ -222,12 +225,12 @@
         ${kod.length ? `<b class="l">Qutilardagi DataMatrix kodlari</b><div class="mut">«Skanerlash» — kassa skaneri o'qigandek kodni kassaga yuboradi (yoki kodni nusxalab qidiruv maydoniga qo'yib Enter bosing).</div>` + kod.map((k, i) => `<div class="kod"><span style="flex:1">${k.kod}</span><button data-i="${i}" data-a="s">Skanerlash</button><button data-i="${i}" data-a="c">Nusxa</button></div>`).join('') : ''}
         ${(SIM.FAYLLAR[id] || []).length ? `<b class="l">Fayllar</b><div class="mut">Vazifa uchun fayl — kompyuteringizga yuklab oling, so'ng Admin'da «Импорт» orqali tanlang.</div>` + SIM.FAYLLAR[id].map((f, i) => `<div class="kod"><span style="flex:1">${f.nom}</span><button data-f="${i}" data-t="fayl-${f.nom}">Yuklab olish</button></div>`).join('') : ''}
         ${window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id) ? `<b class="l">Topshirish</b><div class="mut">Bajarib bo'lgach yuqoridagi «Vazifani topshirish» tugmasini bosing. «Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing.</div>` : `<b class="l">Topshirish (Exode)</b><ul>${v.top.map(t => `<li>${t}</li>`).join('')}</ul>`}
-        <div class="ft"><button id="pBoshla" class="asos">Boshlash</button></div>`;
+        <div class="ft"><button id="pBoshla" class="asos">${document.body.classList.contains('start') ? 'Boshlash' : 'Davom etish'}</button></div>`;
       pan.querySelectorAll('.kod button').forEach(b => b.onclick = () => { const k = kod[+b.dataset.i].kod;
         if (b.dataset.a === 'c') { navigator.clipboard && navigator.clipboard.writeText(k).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.')); return; }
         if (!SIM.D.kassa.user) return toast('Avval kassaga kiring.'); korsat('kassa'); KS.api.kodSkan(k); });
       pan.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { const f = SIM.FAYLLAR[id][+b.dataset.f], x = f.ol(SIM.D); SimExcel.yukla(f.nom, x.ustunlar, x.qatorlar); toast('«' + f.nom + '» yuklab olindi.'); });
-      const pb = pan.querySelector('#pBoshla'); if (pb) pb.onclick = () => pan.classList.remove('on');
+      const pb = pan.querySelector('#pBoshla'); if (pb) pb.onclick = () => { pan.classList.remove('on'); document.body.classList.remove('start'); };
     }
     pan.querySelector('.x').onclick = () => pan.classList.remove('on');
     $('#bTop').hidden = !(id && window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id));
@@ -280,7 +283,8 @@
   const saqlangan = prm.has('yangi') ? null : AdminData.ol();
   if (saqlangan && (saqlangan.sim.vazifa || null) === (vazifa || null)) qur(saqlangan);
   else yangiHolat(vazifa);
-  if (vazifa || window.SIM_INIT) pan.classList.add('on');
+  if (vazifa && window.SIM_VAZIFALAR && SIM_VAZIFALAR[vazifa]) { document.body.classList.add('start'); panelChiz(); pan.classList.add('on'); }
+  else if (vazifa || window.SIM_INIT) pan.classList.add('on');
 })();
 </script>
 </body>
