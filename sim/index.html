@@ -205,7 +205,7 @@
     return D;
   }
   SIM.holat = fn => yangiHolat(SIM.D && SIM.D.sim.vazifa, fn);
-  SIM.vazifa = id => { history.replaceState(null, '', '?vazifa=' + encodeURIComponent(id)); return yangiHolat(id); };
+  SIM.vazifa = id => { history.replaceState(null, '', '?vazifa=' + encodeURIComponent(id)); try { sessionStorage.setItem('oson-sim-vazifa', id); } catch (e) {} return yangiHolat(id); };
   SIM.korsat = korsat; SIM.sinxQil = sinxQil;
 
   // ---------- vazifa paneli ----------
@@ -213,14 +213,19 @@
   function panelChiz() {
     const id = SIM.D.sim.vazifa, v = id && window.SIM_VAZIFALAR ? SIM_VAZIFALAR[id] : null;
     $('#sNom').textContent = v ? `${v.nom} — ${v.rol === 'mijoz' ? 'mijoz uchun' : 'xodim uchun'}` : "Erkin mashq: ma'lumotlar o'ylab topilgan, faqat shu brauzerda saqlanadi.";
-    if (!v) { pan.innerHTML = `<span class="x">✕</span><h3>Erkin mashq</h3><div class="mut">Vazifa tanlanmagan. Havolaga <b>?vazifa=1.4-mijoz</b> ko'rinishida vazifa qo'shing.</div>`; }
+    if (!v) {
+      const ids = Object.keys(window.SIM_VAZIFALAR || {}).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+      pan.innerHTML = `<span class="x">✕</span><h3>Erkin mashq</h3><div class="mut">Vazifa tanlanmagan. Darsdagi «Simulyatsiyani ochish» havolasini qayta bosing yoki vazifani shu yerdan tanlang:</div>
+        <div class="kod"><select id="pTanla" style="flex:1">${ids.map(i => `<option value="${i}">${i} — ${SIM_VAZIFALAR[i].nom}</option>`).join('')}</select><button id="pBoshla">Boshlash</button></div>`;
+      const pt = pan.querySelector('#pBoshla'); if (pt) pt.onclick = () => { SIM.vazifa(pan.querySelector('#pTanla').value); pan.classList.add('on'); panelChiz(); };
+    }
     else {
       const kod = SIM.D.sim.kodlar || [];
       pan.innerHTML = `<span class="x" title="Yopish">✕</span><div class="rol">${v.rol === 'mijoz' ? 'Amaliy vazifa — mijoz' : 'Amaliy vazifa — xodim'}</div><h3>${v.nom}</h3>
         <b class="l">Vaziyat</b><div class="k">${v.keys}</div><b class="l">Vazifa</b><div class="k"><b>${v.vazifa}</b></div>
         ${kod.length ? `<b class="l">Qutilardagi DataMatrix kodlari</b><div class="mut">«Skanerlash» — kassa skaneri o'qigandek kodni kassaga yuboradi (yoki kodni nusxalab qidiruv maydoniga qo'yib Enter bosing).</div>` + kod.map((k, i) => `<div class="kod"><span style="flex:1">${k.kod}</span><button data-i="${i}" data-a="s">Skanerlash</button><button data-i="${i}" data-a="c">Nusxa</button></div>`).join('') : ''}
         ${(SIM.FAYLLAR[id] || []).length ? `<b class="l">Fayllar</b><div class="mut">Vazifa uchun fayl — kompyuteringizga yuklab oling, so'ng Admin'da «Импорт» orqali tanlang.</div>` + SIM.FAYLLAR[id].map((f, i) => `<div class="kod"><span style="flex:1">${f.nom}</span><button data-f="${i}" data-t="fayl-${f.nom}">Yuklab olish</button></div>`).join('') : ''}
-        <b class="l">Topshirish (Exode)</b><ul>${v.top.map(t => `<li>${t}</li>`).join('')}</ul>
+        ${window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id) ? `<b class="l">Topshirish</b><div class="mut">Bajarib bo'lgach yuqoridagi «Vazifani topshirish» tugmasini bosing. «Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing.</div>` : `<b class="l">Topshirish (Exode)</b><ul>${v.top.map(t => `<li>${t}</li>`).join('')}</ul>`}
         <div class="ft"><button id="pBosh">Boshidan (holatni tiklash)</button></div>`;
       pan.querySelectorAll('.kod button').forEach(b => b.onclick = () => { const k = kod[+b.dataset.i].kod;
         if (b.dataset.a === 'c') { navigator.clipboard && navigator.clipboard.writeText(k).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.')); return; }
@@ -269,11 +274,13 @@
   $('#bReset').onclick = bosh;
 
   // ---------- ishga tushirish ----------
-  const vazifa = prm.get('vazifa');
+  let vazifa = prm.get('vazifa');
+  // Exode qayta yuklangan oynani parametrsiz tiklaydi — shu sessiyadagi oxirgi vazifa olinadi (faqat Exode ichida)
+  try { if (vazifa) sessionStorage.setItem('oson-sim-vazifa', vazifa); else if (window.SIM_INIT) vazifa = sessionStorage.getItem('oson-sim-vazifa'); } catch (e) {}
   const saqlangan = prm.has('yangi') ? null : AdminData.ol();
   if (saqlangan && (saqlangan.sim.vazifa || null) === (vazifa || null)) qur(saqlangan);
   else yangiHolat(vazifa);
-  if (vazifa) pan.classList.add('on');
+  if (vazifa || window.SIM_INIT) pan.classList.add('on');
 })();
 </script>
 </body>
