@@ -41,6 +41,7 @@
   #pan ul { margin:4px 0 0; padding-left:18px; } #pan li { margin:2px 0; }
   #pan .kod { font-family:Consolas, monospace; font-size:12.5px; background:#fff; border:1px solid #E1D6A8; border-radius:5px; padding:5px 6px; margin:4px 0; display:flex; gap:6px; align-items:center; word-break:break-all; }
   #pan .kod button, #pan .ft button { font:inherit; font-size:12px; border:1px solid #C9B76A; background:#FFF6CC; border-radius:4px; cursor:pointer; padding:2px 7px; white-space:nowrap; }
+  #pan .ft button.asos { background:#1E8E3E; border-color:#2FB457; color:#fff; font-size:14px; padding:6px 22px; font-weight:600; }
   #pan .ft { display:flex; gap:8px; margin-top:12px; } #pan .x { float:right; cursor:pointer; color:#999; font-size:18px; line-height:1; }
   #pan .mut { color:#777; font-size:12.5px; }
   #bar .bt.top { background:#1E8E3E; border-color:#2FB457; font-weight:600; } #bar .bt.top:hover { background:#24A347; } #bar .bt[hidden] { display:none; }
@@ -65,7 +66,7 @@
   <span class="s" id="sNom">Haqiqiy dastur emas: ma'lumotlar o'ylab topilgan, faqat shu brauzerda saqlanadi.</span>
   <button class="bt top" id="bTop" hidden>Vazifani topshirish</button>
   <button class="bt ye" id="bVaz">Vazifa</button>
-  <button class="bt" id="bReset">Boshidan</button>
+  <button class="bt" id="bReset" title="Vazifani boshlang'ich holatiga qaytarish (qilgan o'zgarishlaringiz o'chadi)">Boshidan</button>
 </div>
 <div id="st"><div class="vp" id="vpK"></div><div class="vp" id="vpA"></div></div>
 <div id="pan"></div>
@@ -212,13 +213,8 @@
   const pan = $('#pan');
   function panelChiz() {
     const id = SIM.D.sim.vazifa, v = id && window.SIM_VAZIFALAR ? SIM_VAZIFALAR[id] : null;
-    $('#sNom').textContent = v ? `${v.nom} — ${v.rol === 'mijoz' ? 'mijoz uchun' : 'xodim uchun'}` : "Erkin mashq: ma'lumotlar o'ylab topilgan, faqat shu brauzerda saqlanadi.";
-    if (!v) {
-      const ids = Object.keys(window.SIM_VAZIFALAR || {}).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-      pan.innerHTML = `<span class="x">✕</span><h3>Erkin mashq</h3><div class="mut">Vazifa tanlanmagan. Darsdagi «Simulyatsiyani ochish» havolasini qayta bosing yoki vazifani shu yerdan tanlang:</div>
-        <div class="kod"><select id="pTanla" style="flex:1">${ids.map(i => `<option value="${i}">${i} — ${SIM_VAZIFALAR[i].nom}</option>`).join('')}</select><button id="pBoshla">Boshlash</button></div>`;
-      const pt = pan.querySelector('#pBoshla'); if (pt) pt.onclick = () => { SIM.vazifa(pan.querySelector('#pTanla').value); pan.classList.add('on'); panelChiz(); };
-    }
+    $('#sNom').textContent = v ? `${v.nom} — ${v.rol === 'mijoz' ? 'mijoz uchun' : 'xodim uchun'}` : "Vazifa topilmadi — darsdagi havolani qayta bosing.";
+    if (!v) { pan.innerHTML = `<span class="x">✕</span><h3>Vazifa topilmadi</h3><div class="mut">Darsdagi «Simulyatsiyani ochish» havolasini qayta bosing.</div>`; }
     else {
       const kod = SIM.D.sim.kodlar || [];
       pan.innerHTML = `<span class="x" title="Yopish">✕</span><div class="rol">${v.rol === 'mijoz' ? 'Amaliy vazifa — mijoz' : 'Amaliy vazifa — xodim'}</div><h3>${v.nom}</h3>
@@ -226,12 +222,12 @@
         ${kod.length ? `<b class="l">Qutilardagi DataMatrix kodlari</b><div class="mut">«Skanerlash» — kassa skaneri o'qigandek kodni kassaga yuboradi (yoki kodni nusxalab qidiruv maydoniga qo'yib Enter bosing).</div>` + kod.map((k, i) => `<div class="kod"><span style="flex:1">${k.kod}</span><button data-i="${i}" data-a="s">Skanerlash</button><button data-i="${i}" data-a="c">Nusxa</button></div>`).join('') : ''}
         ${(SIM.FAYLLAR[id] || []).length ? `<b class="l">Fayllar</b><div class="mut">Vazifa uchun fayl — kompyuteringizga yuklab oling, so'ng Admin'da «Импорт» orqali tanlang.</div>` + SIM.FAYLLAR[id].map((f, i) => `<div class="kod"><span style="flex:1">${f.nom}</span><button data-f="${i}" data-t="fayl-${f.nom}">Yuklab olish</button></div>`).join('') : ''}
         ${window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id) ? `<b class="l">Topshirish</b><div class="mut">Bajarib bo'lgach yuqoridagi «Vazifani topshirish» tugmasini bosing. «Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing.</div>` : `<b class="l">Topshirish (Exode)</b><ul>${v.top.map(t => `<li>${t}</li>`).join('')}</ul>`}
-        <div class="ft"><button id="pBosh">Boshidan (holatni tiklash)</button></div>`;
+        <div class="ft"><button id="pBoshla" class="asos">Boshlash</button></div>`;
       pan.querySelectorAll('.kod button').forEach(b => b.onclick = () => { const k = kod[+b.dataset.i].kod;
         if (b.dataset.a === 'c') { navigator.clipboard && navigator.clipboard.writeText(k).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.')); return; }
         if (!SIM.D.kassa.user) return toast('Avval kassaga kiring.'); korsat('kassa'); KS.api.kodSkan(k); });
       pan.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { const f = SIM.FAYLLAR[id][+b.dataset.f], x = f.ol(SIM.D); SimExcel.yukla(f.nom, x.ustunlar, x.qatorlar); toast('«' + f.nom + '» yuklab olindi.'); });
-      const pb = pan.querySelector('#pBosh'); if (pb) pb.onclick = () => bosh();
+      const pb = pan.querySelector('#pBoshla'); if (pb) pb.onclick = () => pan.classList.remove('on');
     }
     pan.querySelector('.x').onclick = () => pan.classList.remove('on');
     $('#bTop').hidden = !(id && window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id));
@@ -270,7 +266,11 @@
   }
   $('#bTop').onclick = topshir;
   $('#bVaz').onclick = () => { panelChiz(); pan.classList.toggle('on'); };
-  function bosh() { if (confirm('Hamma o\'zgarishlar o\'chib, vazifa boshlang\'ich holatiga qaytadi. Davom etasizmi?')) { yangiHolat(SIM.D.sim.vazifa); pan.classList.add('on'); panelChiz(); toast('Boshlang\'ich holat tiklandi.'); } }
+  function bosh() {
+    topQ.innerHTML = `<div class="nat" style="font-size:20px">Boshidan boshlaysizmi?</div><div class="mut">Qilgan hamma o'zgarishlaringiz o'chadi, vazifa boshlang'ich holatiga qaytadi.</div><div class="ft"><button id="bsHa" data-t="bosh-ha">Ha, boshidan</button><button id="bsYoq">Bekor qilish</button></div>`;
+    topM.classList.add('on'); topQ.querySelector('#bsYoq').onclick = () => topM.classList.remove('on');
+    topQ.querySelector('#bsHa').onclick = () => { topM.classList.remove('on'); yangiHolat(SIM.D.sim.vazifa); pan.classList.add('on'); panelChiz(); toast('Boshlang\'ich holat tiklandi.'); };
+  }
   $('#bReset').onclick = bosh;
 
   // ---------- ishga tushirish ----------
