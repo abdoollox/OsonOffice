@@ -230,7 +230,7 @@
         if (b.dataset.a === 'c') { navigator.clipboard && navigator.clipboard.writeText(k).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.')); return; }
         if (!SIM.D.kassa.user) return toast('Avval kassaga kiring.'); korsat('kassa'); KS.api.kodSkan(k); });
       pan.querySelectorAll('button[data-f]').forEach(b => b.onclick = () => { const f = SIM.FAYLLAR[id][+b.dataset.f], x = f.ol(SIM.D); SimExcel.yukla(f.nom, x.ustunlar, x.qatorlar); toast('«' + f.nom + '» yuklab olindi.'); });
-      const pb = pan.querySelector('#pBoshla'); if (pb) pb.onclick = () => { pan.classList.remove('on'); document.body.classList.remove('start'); };
+      const pb = pan.querySelector('#pBoshla'); if (pb) pb.onclick = () => { pan.classList.remove('on'); document.body.classList.remove('start'); try { sessionStorage.setItem('oson-sim-boshlandi', SIM.D.sim.vazifa); } catch (e) {} };
     }
     pan.querySelector('.x').onclick = () => pan.classList.remove('on');
     $('#bTop').hidden = !(id && window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id));
@@ -243,7 +243,24 @@
   const topM = $('#topM'), topQ = topM.querySelector('.q');
   const anon = (() => { try { let a = localStorage.getItem('oson-sim-anon'); if (!a) { a = Math.random().toString(36).slice(2, 12); localStorage.setItem('oson-sim-anon', a); } return a; } catch (e) { return 'nomalum'; } })();
   function urinishOl(id, qosh) { try { const m = JSON.parse(localStorage.getItem('oson-sim-urinish') || '{}'); if (qosh) { m[id] = (m[id] || 0) + 1; localStorage.setItem('oson-sim-urinish', JSON.stringify(m)); } return m[id] || 0; } catch (e) { return 0; } }
-  function topKorsat(html) { topQ.innerHTML = html + '<div class="ft"><button id="topYop">Yopish</button></div>'; topM.classList.add('on'); topQ.querySelector('#topYop').onclick = () => topM.classList.remove('on'); }
+  // Exode ichida: rasmiy MiniApp SDK orqali «Yopish» → Exode'dagi darsga qaytish (iframe'ga Exode sahifasini o'zi almashtirish ruxsati yo'q)
+  let exApp = null;
+  const dars = (() => { try { const d = prm.get('dars'); if (d) sessionStorage.setItem('oson-sim-dars', d); return d || (window.SIM_INIT ? sessionStorage.getItem('oson-sim-dars') : null); } catch (e) { return prm.get('dars'); } })();
+  if (window.SIM_INIT && window.parent !== window) {
+    const sc = document.createElement('script'); sc.src = 'https://static.exode.biz/sdk/v0.12.0/miniapp.global.js';
+    sc.onload = () => { try { const a = new ExodeMiniAppSDK.ExodeMiniApp({ appId: 'oson-kassa-sim', targetOrigin: 'https://oson.exode.biz', edgeToEdge: false }); a.init().then(() => { exApp = a; }, () => {}); } catch (e) {} };
+    document.head.appendChild(sc);
+  }
+  function darsgaQayt() {
+    if (!exApp) return false;
+    const p = /^\d+$/.test(dars || '') ? exApp.route.navigate('/courses/:page([0-9]+)/:courseId([0-9]+)/study/:lessonId([0-9]+)', { page: '1', courseId: '3369', lessonId: String(dars) }) : exApp.route.back();
+    Promise.resolve(p).catch(() => {}); return true;
+  }
+  function topKorsat(html, qayt) {
+    const yop = qayt && window.SIM_INIT ? 'Yopish va darsga qaytish' : 'Yopish';
+    topQ.innerHTML = html + '<div class="ft"><button id="topYop">' + yop + '</button></div>'; topM.classList.add('on');
+    topQ.querySelector('#topYop').onclick = () => { topM.classList.remove('on'); if (qayt) darsgaQayt(); };
+  }
   let topBand = false;
   async function topshir() {
     const id = SIM.D.sim.vazifa; if (!id || !SIM_TEKSHIR.bormi(id) || topBand) return;
@@ -258,7 +275,7 @@
       const ur = `<div class="ur">${j.urinish}-urinish</div>`;
       if (j.ok) topKorsat(`<div class="nat ha" data-t="top-natija">Tasdiqlandi</div>` + (j.kod
         ? `<div class="mut">Kodni Exode'dagi amaliy topshiriq javobiga yozing:</div><div class="kd" data-t="top-kod">${j.kod}</div><div class="ft"><button id="topNus">Nusxa olish</button></div>`
-        : `<div class="mut">${j.xato || ''}</div>`) + ur);
+        : `<div class="mut">${j.xato || ''}</div>`) + ur, true);
       else topKorsat(`<div class="nat yoq" data-t="top-natija">Tasdiqlanmadi</div><div class="mut">Ishingizni qayta ko'rib chiqing va yana topshiring.</div>` + ur);
       const nb = topQ.querySelector('#topNus');
       if (nb) nb.onclick = () => navigator.clipboard && navigator.clipboard.writeText(j.kod).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.'));
@@ -283,7 +300,8 @@
   const saqlangan = prm.has('yangi') ? null : AdminData.ol();
   if (saqlangan && (saqlangan.sim.vazifa || null) === (vazifa || null)) qur(saqlangan);
   else yangiHolat(vazifa);
-  if (vazifa && window.SIM_VAZIFALAR && SIM_VAZIFALAR[vazifa]) { document.body.classList.add('start'); panelChiz(); pan.classList.add('on'); }
+  let boshlangan = null; try { boshlangan = sessionStorage.getItem('oson-sim-boshlandi'); } catch (e) {}
+  if (vazifa && window.SIM_VAZIFALAR && SIM_VAZIFALAR[vazifa] && boshlangan !== vazifa) { document.body.classList.add('start'); panelChiz(); pan.classList.add('on'); }
   else if (vazifa || window.SIM_INIT) pan.classList.add('on');
 })();
 </script>
