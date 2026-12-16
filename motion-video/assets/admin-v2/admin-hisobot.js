@@ -746,8 +746,8 @@
     chD(A, S.dan, S.po, S.fil).forEach(([c]) => { const k = c.filial + '|' + c.sana; const z = m[k] || (m[k] = { f: c.filial, sana: c.sana, xq: 0, x0: 0, sq: 0, s0: 0 });
       c.qatorlar.forEach(q => { if (qqssiz(A, q.tovar)) { z.x0 += q.xarid; z.s0 += q.summa; } else { z.xq += q.xarid; z.sq += q.summa; } }); });
     const rows = Object.values(m).map(z => { z.x = z.xq + z.x0; z.s = z.sq + z.s0; z.p = z.s - z.x; tolov(z); return z; });
-    const nm = m['f2|' + AdminData.kunQosh(A.D.bugun, -1)];   // 4.4 t5 namunasi
-    if (nm) { Object.assign(nm, { xq: 752000, x0: 48000, sq: 940000, s0: 60000, x: 800000, s: 1000000, p: 200000, nam: true }); nm.tl = { nal: 420000, uzc: 210000, humo: 150000, click: 130000, payme: 90000, uzum: 0 }; }
+    const nm = m['f2|' + AdminData.kunQosh(A.D.bugun, -1)];   // 4.4 t5 namunasi (faqat video; o'quvchi rejimida haqiqiy cheklar — 16.12)
+    if (nm && !TL()) { Object.assign(nm, { xq: 752000, x0: 48000, sq: 940000, s0: 60000, x: 800000, s: 1000000, p: 200000, nam: true }); nm.tl = { nal: 420000, uzc: 210000, humo: 150000, click: 130000, payme: 90000, uzum: 0 }; }
     return rows.filter(z => !S.q || (A.filial(z.f).nom || '').toLowerCase().includes(S.q) || A.sana(z.sana).includes(S.q))
       .sort((a, b) => b.sana.localeCompare(a.sana) || a.f.localeCompare(b.f));
   }

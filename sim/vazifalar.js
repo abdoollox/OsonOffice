@@ -1,4 +1,4 @@
-// AVTOMATIK yasalgan (vazifalar-yasash.mjs) — qo'lda o'zgartirmang. Manba: oson-kassa-kurs/baholash/N-modul.json
+// AVTOMATIK yasalgan (vazifalar-yasash.mjs) — qo'lda o'zgartirmang. Manba: oson-kassa-kurs/baholash/N-modul.json + simulyatsiya/vazifalar-qosh.json
 window.SIM_VAZIFALAR = {
  "1.2-xodim": {
   "nom": "1.2 Oson Kassa qanday qismlardan iborat",
@@ -1375,6 +1375,189 @@ window.SIM_VAZIFALAR = {
    "1-rasm: «Чеки» — filtr «Только удаленные чеки», 12.12.2026: 85 000 so'mlik chek qatori («Кем создан», «Дата», «Смена» ko'rinsin).",
    "2-rasm: o'sha chek tanlangan — pastda «В документе» tarkibi.",
    "Gap: mijozga javob (2–3 gap) — chek urilganmi, kim va qachon, hozir qanday holatda va buni o'zi qayerdan ko'radi."
+  ]
+ },
+ "2.2-mijoz": {
+  "nom": "2.2 Bosh sahifa: kunlik ko'rsatkichlar",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Egasi kechqurun yozdi: «Bugun filialimiz qanday ishladi? Nechta chek urildi, o'rtacha chek qancha?» Bosh sahifa esa hozir butun tarmoqning oylik ko'rsatkichini ko'rsatyapti.",
+  "vazifa": "Bosh sahifadan «Аптека №1» ning bugungi cheklar sonini va o'rtacha chekini toping.",
+  "top": [
+   "Exode'dagi savolga: cheklar soni va o'rtacha chek (so'm)."
+  ]
+ },
+ "3.9-mijoz": {
+  "nom": "3.9 Min-Maks nima va qanday hisoblanadi",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Лозартан tez-tez tugab qoladi. Mudira min-maksni dastur hisoblagan «Спрос» bo'yicha qo'ymoqchi: min — «Спрос» ning yarmi, maks — «Спрос».",
+  "vazifa": "«Мин. / Макс. остаток» oynasidan Лозартаннинг «Спрос» i va qoldig'ini toping. Shunday min-maks qo'yilsa, hozir nechta qadoq buyurtma qilish kerakligini hisoblang.",
+  "top": [
+   "Exode'dagi savolga: Лозартан «Спрос» i va buyurtma soni (qadoq)."
+  ]
+ },
+ "3.11-mijoz": {
+  "nom": "3.11 Ehtiyoj (potrebnost) formulasi",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Амлодипинга min 5, maks 15 qo'yilgan, qoldiq 3 qadoq. Mudira dastur hisobiga ishonishdan oldin uni tekshirmoqchi: ehtiyoj hisobotida Амлодипин uchun juda kichik son chiqyapti.",
+  "vazifa": "«Потребность» hisobotida Амлодипин ehtiyoji min-maks bo'yicha hisoblanadigan qiling va natijani qo'lda tekshiring.",
+  "top": [
+   "Exode'dagi savolga: Амлодипин ehtiyoji (qadoq)."
+  ]
+ },
+ "3.12-mijoz": {
+  "nom": "3.12 Ehtiyojni hisobotdan o'qish",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Buyurtma kuni. Ehtiyoj hisoboti 500 qator chiqaryapti — yarmida ehtiyoj 0. Анальгинга 15 qadoq ehtiyoj chiqyapti, «Склад хранения» da esa 20 qadoq Анальгин yotibdi.",
+  "vazifa": "Ehtiyoj hisobotini buyurtma uchun sozlang: ombordagi qoldiq hisobga olinsin, ro'yxatda faqat ehtiyoji bor dorilar qolsin.",
+  "top": [
+   "Vazifani bajarib, «Vazifani topshirish» ni bosing.",
+   "«Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing."
+  ]
+ },
+ "4.2-mijoz": {
+  "nom": "4.2 Hisobotlar bo'limi qanday tuzilgan",
+  "rol": "mijoz",
+  "keys": "Rahbar so'radi: «Faqat «Аптека №1» ning joriy qoldig'ini Excel'da yuboring — omborlarniki kerak emas.»",
+  "vazifa": "«Текущие остатки» hisobotida faqat «Аптека №1» qoldig'ini chiqaring — Excel'ga eksport qilishga tayyor bo'lsin.",
+  "top": [
+   "Vazifani bajarib, «Vazifani topshirish» ni bosing.",
+   "«Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing."
+  ]
+ },
+ "4.3-mijoz": {
+  "nom": "4.3 Joriy qoldiq hisoboti",
+  "rol": "mijoz",
+  "keys": "Soliq qo'mitasi e'loni: 2026-yil 11-dekabrdan majburiy markirovkalanadigan mahsulotlarning 84 ta umumiy MXIK kodi nofaol bo'ladi. Rahbar: «Bizda oxiri olti nol (000000) bilan tugaydigan umumiy kodli tovar nechta?»",
+  "vazifa": "«Аптека №1» qoldig'ida umumiy MXIK kodli (oxiri 000000) tovarlar sonini toping.",
+  "top": [
+   "Exode'dagi savolga: tovarlar soni."
+  ]
+ },
+ "4.4-mijoz": {
+  "nom": "4.4 Savdo hisobotlari",
+  "rol": "mijoz",
+  "keys": "Ertalab rahbar kechagi (11-dekabr) savdoni so'radi: jami va naqd pul. Odatda buni kassirlarning cheklaridan qo'lda qo'shasiz — 20 daqiqa ketadi va xato chiqadi.",
+  "vazifa": "«Аптека №1» ning 11-dekabrdagi jami chakana savdosini va naqd tushumini hisobotdan toping.",
+  "top": [
+   "Exode'dagi savolga: jami chakana savdo va naqd (so'm)."
+  ]
+ },
+ "4.5-mijoz": {
+  "nom": "4.5 Foyda va marja hisoboti",
+  "rol": "mijoz",
+  "keys": "Rahbar ishonadi: «Eng ko'p sotiladigan dorimiz — eng foydalisi ham.» Shunga qarab keyingi oy buyurtmani ko'paytirmoqchi. Buni raqam bilan tekshirish kerak.",
+  "vazifa": "Noyabr oyi bo'yicha «Аптека №1» da eng ko'p foyda (ustama, so'mda) keltirgan dorini toping.",
+  "top": [
+   "Exode'dagi savolga: shu dorining noyabrdagi ustamasi (so'm)."
+  ]
+ },
+ "4.6-mijoz": {
+  "nom": "4.6 ABC va XYZ tahlili",
+  "rol": "mijoz",
+  "keys": "Foydaning asosiy qismini beradigan dorilar vaqti-vaqti bilan tugab qolyapti, lekin qaysilari ekani aniq emas — javondagi hamma dori bir xil kuzatiladi.",
+  "vazifa": "ABCDE-XYZ hisobotidan (standart chegaralar bilan) A guruhiga kirgan dorilar sonini toping.",
+  "top": [
+   "Exode'dagi savolga: A guruhidagi dorilar soni."
+  ]
+ },
+ "4.7-mijoz": {
+  "nom": "4.7 Pul oqimi hisoboti",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Hafta oxirida kassadagi pul hisobdagidan kam chiqdi. Kassirlar «kimdir kuryerga yoki xo'jalik uchun bergan bo'lsa kerak» deyishyapti, lekin hech kim aniq eslamaydi.",
+  "vazifa": "7–12-dekabr kunlari «Аптека №1» kassasidan chiqqan pullarni toping: nechta yozuv va jami qancha.",
+  "top": [
+   "Exode'dagi savolga: yozuvlar soni va jami summa (so'm)."
+  ]
+ },
+ "4.8-mijoz": {
+  "nom": "4.8 Minimal qoldiq va ehtiyoj hisoboti",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Kassirlar tez-tez «bu dori yo'q» deyapti, holbuki minimal va maksimal qoldiq qo'yilgan. Bugun buyurtma berish kerak.",
+  "vazifa": "Minimaldan tushgan dorini toping: unga nechta qadoq buyurtma kerak va uning matritsa servis darajasi (%) qancha.",
+  "top": [
+   "Exode'dagi savolga: buyurtma soni (qadoq) va servis darajasi (%)."
+  ]
+ },
+ "4.9-mijoz": {
+  "nom": "4.9 Markirovka bo'yicha hisobotlar",
+  "rol": "mijoz",
+  "keys": "Markirovka tekshiruvi kelishi mumkin: markirovkali tovarni xato sotish — katta jarima. Rahbar: «Oxirgi 3 oyda «Аптека №1» da markirovkada xato bormi? Bo'lsa — qaysi chekda?»",
+  "vazifa": "Oxirgi 3 oyda «Аптека №1» da muammoli markirovka kodi bilan qilingan sotuvni toping.",
+  "top": [
+   "Exode'dagi savolga: chek raqami."
+  ]
+ },
+ "4.11-mijoz": {
+  "nom": "4.11 Muddat va likvid bo'lmagan qoldiq",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Javonda oylab sotilmay turgan dorilar bor — pul «muzlab» turibdi. Rahbar: «Qaysi dorilar 90 kundan beri sotilmayapti?»",
+  "vazifa": "«Аптека №1» da 90 kundan ortiq sotilmagan dorilar sonini toping.",
+  "top": [
+   "Exode'dagi savolga: dorilar soni."
+  ]
+ },
+ "4.12-mijoz": {
+  "nom": "4.12 Xodimlar samaradorligi",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Ikki farmatsevt — farm1 va farm2 orasida tortishuv: har biri «men ko'proq sotaman» deydi. Rahbar oylik mukofotni taxmin bilan emas, raqam bilan bermoqchi.",
+  "vazifa": "Oxirgi 30 kun bo'yicha farm1 va farm2 ning «Аптека №1» dagi cheklar sonini toping.",
+  "top": [
+   "Exode'dagi savolga: farm1 cheklari soni va farm2 cheklari soni."
+  ]
+ },
+ "4.13-mijoz": {
+  "nom": "4.13 Dorixonalarni ko'rsatkichlar bo'yicha solishtirish",
+  "rol": "mijoz",
+  "keys": "Rahbar filialni faqat savdo summasiga qarab baholaydi: «Savdo o'smoqda — demak hammasi yaxshi.» Lekin ustama, aylanish, muzlagan qoldiq ham bor — ularni bitta ko'rsatkich jamlaydi.",
+  "vazifa": "Noyabr oyi bo'yicha «Аптека №1» ning «Индекс эффективности» ini toping.",
+  "top": [
+   "Exode'dagi savolga: «Индекс эффективности»."
+  ]
+ },
+ "4.14-mijoz": {
+  "nom": "4.14 Qo'shimcha hisobotlar: savdo hisobotlari",
+  "rol": "mijoz",
+  "keys": "«Аптека №1». Dekabrda ba'zi dorilar bir necha kun javonda bo'lmadi. Rahbar: «Qaysi dori yo'qligi bizga eng qimmatga tushdi? Ta'minotni shunga qarab qayta ko'ramiz.»",
+  "vazifa": "Dekabr bo'yicha «Аптека №1» da yo'qligi eng ko'p savdoni (so'mda) olib ketgan dorini toping.",
+  "top": [
+   "Exode'dagi savolga: shu dori bo'yicha qo'ldan ketgan savdo (so'm)."
+  ]
+ },
+ "4.15-mijoz": {
+  "nom": "4.15 Qo'shimcha hisobotlar: «Аналитика склада»",
+  "rol": "mijoz",
+  "keys": "«Аптека №1» mudirasi: «Ombor kecha Цитрамон yubordim deyapti. Bizda qoldiqda yo'q — omborchi adashyaptimi yoki dori yo'qoldimi?»",
+  "vazifa": "Цитрамон qayerda turganini toping: qaysi ombordan, qaysi filialga va nechta qadoq.",
+  "top": [
+   "Exode'dagi savolga: yo'ldagi Цитрамон soni (qadoq)."
+  ]
+ },
+ "4.16-mijoz": {
+  "nom": "4.16 Qaysi savolga qaysi hisobot javob beradi",
+  "rol": "mijoz",
+  "keys": "Ertalabki yig'ilishda rahbar so'radi: «10-dekabr kuni butun tarmoq xarajatlardan keyin qancha foyda qildi?» Javob 10 daqiqada kerak.",
+  "vazifa": "Mos hisobotni tanlang va 10-dekabr kuni butun tarmoqning xarajatlardan keyingi foydasini toping.",
+  "top": [
+   "Exode'dagi savolga: foyda (so'm; zarar bo'lsa — minus bilan)."
+  ]
+ },
+ "5.2-mijoz": {
+  "nom": "5.2 Admin qismi va filiallar tuzilishi",
+  "rol": "mijoz",
+  "keys": "«Аптека №3» mudirasi: «Kecha 10 qadoq Амоксициллин kirim qildik, kirim faollashgan. Bugun kassada qidirsak — yo'q. Kassani bir necha marta sinxronlab ko'rdik, foydasi yo'q.»",
+  "vazifa": "Dori qayerda qolganini toping va muammoni hal qiling: Амоксициллин «Аптека №3» kassasiga yetib borsin.",
+  "top": [
+   "Vazifani bajarib, «Vazifani topshirish» ni bosing.",
+   "«Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing."
+  ]
+ },
+ "5.13-mijoz": {
+  "nom": "5.13 Cheklar bo'limi va kassa nazorati",
+  "rol": "mijoz",
+  "keys": "«Аптека №2». Xaridor 12-dekabr kechqurun 85 000 so'mlik dori oldi va «chek olmadim» deyapti. Kassir «urdim» deydi, lekin kassadagi cheklar tarixida bu chek yo'q.",
+  "vazifa": "Admin'da shu chekni toping: u urilganmi va hozir qanday holatda.",
+  "top": [
+   "Exode'dagi savolga: chek raqami."
   ]
  }
 };

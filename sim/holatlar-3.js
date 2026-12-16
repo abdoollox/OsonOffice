@@ -320,4 +320,23 @@
     M.cheklovlar = M.cheklovlar.filter(c => c.tovar !== H.tv('Регидрон пак. №20').id);
     M.cheklovlar.push({ tovar: H.tv('Регидрон пак. №20').id, max: 30, chegirmasiz: false, vaqt: H.kun(-2) + ' 15:42' });
   }, { oyna: 'admin', adminOyna: 'dop-cheklov' });
+
+  // ======================= 3.9 / 3.11 / 3.12 — mijoz (16.12) =======================
+  // 3.9 mijoz — «Аптека №1»: Лозартан 20 kunda 32 qadoq sotilgan, qoldiq 5; min/maks bo'sh → Спрос 16, min 8, maks 16, buyurtma 16 − 5 = 11
+  q('3.9-mijoz', (D, H) => {
+    kassa(H, 'Аптека №1', 150000);
+    H.qoldiq('Лозартан 50мг №30', 'Аптека №1', 5); sotuv(D, H, 'Лозартан 50мг №30', 'Аптека №1', 32, 20); qKun(D, H, 'Лозартан 50мг №30', 'Аптека №1', 20);
+    minmaxQoy(D, H, 'Лозартан 50мг №30', 'Аптека №1', null);
+    mmSoz(D, H, { fil: 'f2', shart: 'oborot' });
+  }, { oyna: 'admin', adminOyna: 'glavnaya' });
+  // 3.11 mijoz — xodim holati (Амлодипин min 5 / maks 15, qoldiq 3, «Учитывать мин/макс» o'chiq), lekin Admin bosh sahifadan boshlanadi
+  q('3.11-mijoz', (D, H) => {
+    kassa(H, 'Аптека №1', 150000);
+    H.qoldiq('Амлодипин 5мг №30', 'Аптека №1', 3); minmaxQoy(D, H, 'Амлодипин 5мг №30', 'Аптека №1', 5, 15);
+    sotuv(D, H, 'Амлодипин 5мг №30', 'Аптека №1', 9, 18); qKun(D, H, 'Амлодипин 5мг №30', 'Аптека №1', 24);
+    otkazTozala(D, H, 'Аптека №1', ['Амлодипин 5мг №30']);
+    ehtSoz(D, H, { filial: ['f2'], minmax: false, nolYashir: true });
+  }, { oyna: 'admin', adminOyna: 'glavnaya' });
+  // 3.12 mijoz — xodim holati bilan bir xil (tekshiruv ham bir xil: ombor hisobga olinadi, nol ehtiyoj yashiriladi)
+  SIM.HOLATLAR['3.12-mijoz'] = SIM.HOLATLAR['3.12-xodim'];
 })();

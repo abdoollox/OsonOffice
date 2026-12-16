@@ -161,4 +161,49 @@
       adminChek(D, c);
     });
   }, { oyna: 'admin', adminOyna: 'otchet-mat8' });
+
+  // ======================= 4-modul — mijoz (16.12) =======================
+  // Javob — hisobotdan topilgan raqam (Exode savoliga), kod yo'q; 4.2 — tekshiriladi (xodim holati va sharti bilan bir xil).
+  // Hisobot va filtrni o'quvchi o'zi tanlaydi: Admin «Отчеты» dan boshlanadi, «noto'g'ri» filtr qo'yilmaydi.
+  const mBosh = (D, H) => { H.kassa({ filial: 'Аптека №1', user: 'kassir' }); };
+  SIM.HOLATLAR['4.2-mijoz'] = SIM.HOLATLAR['4.2-xodim'];
+  ['4.3', '4.4', '4.5', '4.6', '4.12', '4.13', '4.14'].forEach(n => q(n + '-mijoz', mBosh, { oyna: 'admin', adminOyna: 'otchet' }));
+  // 4.7 — oxirgi 7 kunda «Аптека №1» kassasidan 3 ta chiqim (kassada yozilgan, Admin'ga sinxronlangan)
+  q('4.7-mijoz', (D, H) => {
+    mBosh(D, H); AdminSim.pulOqim(H.A0);
+    [[-5, '12:10', 30000, 'Kuryerga — dori yetkazish', 'kassir'], [-3, '16:40', 45000, 'Xo\'jalik mollari', 'farm1'], [-1, '19:05', 120000, 'Elektr ustasi', 'farm2']].forEach(([d, v, sum, iz, kim], i) =>
+      AdminSim.pulQosh(H.A0, { id: 'po-m' + i, f: 'f2', m: 'POS', tur: 'Прочие расходы', chq: sum, sana: H.kun(d), vq: v, iz, kim }));
+  }, { oyna: 'admin', adminOyna: 'otchet' });
+  // 4.8 — Аспирин Кардио min 5 / maks 10, qoldiq 4 (xodim holati, Admin «Отчеты» dan)
+  q('4.8-mijoz', (D, H) => {
+    mBosh(D, H);
+    const t = H.qoldiq('Аспирин Кардио 100мг №28', 'Аптека №1', 4);
+    const M = AdminM3.tayyorla(D); M.minmax = M.minmax.filter(m => !(m.tovar === t.id && m.filial === 'f2'));
+    M.minmax.push({ tovar: t.id, filial: 'f2', min: 5, max: 10, sana: H.kun(-3) + ' 10:40', kim: 'apteka' });
+  }, { oyna: 'admin', adminOyna: 'otchet' });
+  // 4.9 — 10 kun oldin kirill harfli kod bilan sotuv (xodim holati), filtr standart
+  q('4.9-mijoz', (D, H) => {
+    mBosh(D, H);
+    const sm = H.smena({ ost: 150000, sana: H.kun(-10), yopiq: true, kim: 'farm1' });
+    const t = H.tv('Но-шпа 40мг №24');
+    const c = H.chek({ qatorlar: [['Но-шпа 40мг №24', 1]], sana: H.kun(-10), vaqt: '18:42', kassir: 'farm1', smena: sm, snapKam: false, sinx: false });
+    c.qatorlar[0].kodlar = ['010' + t.shtrix + '21' + 'ЫЧ4ЛКТ7ЙЯ2Ь' + '93ЯЗ8ц'];
+    adminChek(D, c);
+  }, { oyna: 'admin', adminOyna: 'otchet' });
+  // 4.11 — Глицин va Термометр 100 kundan beri sotilmagan; Панкреатин, Мезим, Компливит — zaxira ko'p, kecha sotilgan (xodim holati, filtr standart)
+  q('4.11-mijoz', (D, H) => {
+    mBosh(D, H);
+    ['Глицин 100мг №50', 'Термометр электронный'].forEach(n => { const t = H.qoldiq(n, 'Аптека №1', 6); sotuvOchir(D, 'f2', t.id, H.kun(-100), D.bugun); });
+    ['Панкреатин 25ЕД №60', 'Мезим форте №20', 'Компливит №60'].forEach((n, i) => {
+      H.qoldiq(n, 'Аптека №1', 150);
+      adminChek(D, H.chek({ qatorlar: [[n, 1]], sana: H.kun(-1), vaqt: ['11:20', '15:45', '19:10'][i], kassir: 'farm2', snapKam: false, sinx: false }));
+    });
+  }, { oyna: 'admin', adminOyna: 'otchet' });
+  // 4.15 — kecha «Склад хранения» → «Аптека №1»: Цитрамон 10 qadoq yo'lda (xodim holati)
+  q('4.15-mijoz', (D, H) => {
+    mBosh(D, H);
+    H.qoldiq('Цитрамон П №10', 'Склад хранения', 25, { faqatAdmin: true });
+    H.perem('Склад хранения', 'Аптека №1', [['Цитрамон П №10', 10]], { sana: H.kun(-1), vaqt: '17:20', izoh: 'Пополнение' });
+  }, { oyna: 'admin', adminOyna: 'otchet' });
+  q('4.16-mijoz', mBosh, { oyna: 'admin', adminOyna: 'otchet' });
 })();

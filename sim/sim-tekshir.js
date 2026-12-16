@@ -637,6 +637,10 @@
     '4.4-xodim': "javob — hisobotdan topilgan ma'lumot (hujjat, kim, qachon); omborda o'zgarish qoldirmaydi",
     '4.5-xodim': "javob — hisobotdan topilgan 3 dori va solishtirish; saralash faqat ko'rish usuli",
     '4.8-xodim': "javob — hisobotdagi raqamlarni (ehtiyoj, servis darajasi) topish va hisoblash; holat o'zgarmaydi",
+    // 16.12: raqamli mijoz vazifalari — javob (hisobotdan topilgan raqam) Exode savoliga yoziladi, kod yo'q (javoblar mijoz-javoblar.local.json)
+    '2.2-mijoz': 'raqam', '3.9-mijoz': 'raqam', '3.11-mijoz': 'raqam', '4.3-mijoz': 'raqam', '4.4-mijoz': 'raqam', '4.5-mijoz': 'raqam', '4.6-mijoz': 'raqam',
+    '4.7-mijoz': 'raqam', '4.8-mijoz': 'raqam', '4.9-mijoz': 'raqam', '4.11-mijoz': 'raqam', '4.12-mijoz': 'raqam', '4.13-mijoz': 'raqam', '4.14-mijoz': 'raqam',
+    '4.15-mijoz': 'raqam', '4.16-mijoz': 'raqam', '5.13-mijoz': 'raqam',
     '4.10-mijoz': "javob — topilgan kod va chek (ma'lumot); omborda o'zgarish yo'q",
     '4.10-xodim': "javob — topilgan kod, chek va kassir (ma'lumot); omborda o'zgarish yo'q",
     '4.15-xodim': "javob — topilgan hujjat (qayerdan, qayerga, qancha); omborda o'zgarish yo'q",
@@ -646,6 +650,8 @@
   };
 
   const bormi = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(SHART, id);
+  // 16.12: mijoz varianti xodim vazifasi bilan bir xil holat va shart bilan tekshiriladi (3.12, 4.2, 5.2)
+  ['3.12', '4.2', '5.2'].forEach(n => { SHART[n + '-mijoz'] = SHART[n + '-xodim']; });
   const VAZIFALAR = {};
   Object.keys(SHART).forEach(id => { const [dars, rol] = id.split('-'); VAZIFALAR[id] = { dars, rol, nom: (PILOT[id] && PILOT[id].nom) || '' }; });
 

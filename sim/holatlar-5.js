@@ -187,4 +187,10 @@
       yangila(A);
     },
   }, { oyna: 'admin', adminOyna: 'tt' });
+
+  // ======================= 5.2 / 5.13 — mijoz (16.12) =======================
+  // 5.2 mijoz — xodim holati bilan bir xil (Амоксициллин «Склад поступления» da qolgan, «Аптека №3» kassasiga yetmagan)
+  SIM.HOLATLAR['5.2-mijoz'] = SIM.HOLATLAR['5.2-xodim'];
+  // 5.13 mijoz — xodim holati (o'chirilgan 85 000 so'mlik chek, «Аптека №2») — javob: chek raqami (Exode savoliga)
+  SIM.HOLATLAR['5.13-mijoz'] = SIM.HOLATLAR['5.13-xodim'];
 })();
