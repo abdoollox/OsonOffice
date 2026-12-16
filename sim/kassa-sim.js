@@ -161,6 +161,11 @@
     app.addEventListener('mousedown', e => { if (ddEl && !ddEl.contains(e.target) && !(ddSub && ddSub.contains(e.target))) ddYop(); });
     // Admin sahifasini ochish (kassadagi «Взаиморасчеты», «Перемещение → Входящие / Исходящие» Admin bo'limini ochadi [T7 15:27, 38:23])
     const adminOch = id => { if (SIM.korsat) SIM.korsat('admin'); if (SIM.A && SIM.A.och) SIM.A.och(id); };
+    // «Экспорт» / «MS Excel»: oynadagi birinchi jadval .xlsx bo'lib yuklanadi (haqiqiysida ham Excel fayl saqlanadi; ustunlar — ekrandagidek)
+    const eksport = (m, nom) => () => { const tb = m.bd.querySelector('table'); if (!tb || !window.SimExcel) return xato('Нет данных для экспорта.');
+      const tx = c => c.textContent.replace(/\s+/g, ' ').trim(); const tr = [...tb.querySelectorAll('tr')]; const bosh = tr.find(r => r.querySelector('th'));
+      const ust = bosh ? [...bosh.children].map(tx) : []; const qat = tr.filter(r => r !== bosh && r.querySelector('td')).map(r => [...r.children].map(tx));
+      SimExcel.yukla(nom + ' ' + D().bugun + '.xlsx', ust, qat); toast('Файл сохранён: ' + nom + '.xlsx'); };
     const yoq = nom => () => toast(`«${nom}» — simulyatsiyada yo'q (kurs vazifalarida kerak emas).`);
 
     // ================= login (Авторизация) =================
@@ -390,23 +395,35 @@
       const t = TV(tid), s = snap().t[tid] || { dona: 0, narx: 0 };
       const bor = idx != null ? j.qatorlar[idx] : null;
       const maxD = vozvrat ? (bor.maxDona || bor.dona) : s.dona - j.qatorlar.filter((q, i) => q.tovar === tid && i !== idx).reduce((a, q) => a + q.dona, 0);
-      const m = oyna('Добавить товар в чек', 900, 760, { tugmalar: [['Отмена', () => m.yop()], ['Сохранить', () => saq(), 'pr']] });
+      // 2.0.2.16 [R16 16-19-59, 0:25]: sariq nom; ramkali maydonlar (Срок годности yonida «Не продавать по штучно», Цена · НДС bitta qatorda);
+      // ramkada «Осталось | В упаковке»; ramkada «Количество» + УП (В упаковке > 1 bo'lsa ШТ ham — 2.0.2.6 kadridek, 2.0.2.16 kadri yo'q); sariq «N сум»; Отмена · Добавить
+      const m = oyna('Добавить товар в чек', 900, 820, { tugmalar: [['Отмена', () => m.yop()], ['Добавить', () => saq(), 'pr']] });
       const nx = bor ? bor.narx : s.narx;
-      m.bd.appendChild(h('div', 'yel', esc(kn(t)), 'text-align:left;font-size:24px'));
-      const gr = h('div', 'box', '', 'gap:4px'); m.bd.appendChild(gr);
+      m.bd.appendChild(h('div', 'yel', esc(kn(t)), 'text-align:left;font-size:26px;font-weight:700;line-height:1.25'));
+      const nfx = n => { const r = Math.round(n * 100) / 100; return Number.isInteger(r) ? nf(r) : nf2(r); };
+      const QB = 'border:1px solid #D4D4D4;background:#F4F4F4;height:30px;display:flex;align-items:center;padding:0 8px;overflow:hidden;white-space:nowrap';
+      const gr = h('div', '', '', 'display:grid;grid-template-columns:170px 1fr 120px 1fr;gap:5px 8px;align-items:center'); m.bd.appendChild(gr);
+      const qator = (lab, val, o = {}) => { gr.appendChild(h('label', '', lab)); gr.appendChild(h('span', '', val, QB + (o.r ? ';justify-content:flex-end;font-weight:700' : '') + (o.span ? ';grid-column:span ' + o.span : ''))); };
       const ncb = inp('', { tur: 'checkbox', t: 'ne-shtuchno' }); ncb.checked = !!minS(t) || t.qadoq <= 1; ncb.disabled = true;
-      [['Производитель', esc(t.ich)], ['Штрих-код', esc(t.shtrix || '')], ['ИКПУ/МХИК', esc(t.ikpu || '')], ['Срок годности', sanaRu(s.muddat)], ['Серия', esc(s.seriya || '')],
-        ['Цена', nf2(nx)], ['Цена (шт.)', nf2(nx / t.qadoq)], ['НДС', '12,00']].forEach(([a, b]) => gr.appendChild(h('div', 'rr', `<label>${a}</label><span>${b}</span>`)));
-      const nl = h('label', 'cbl'); nl.append(ncb, document.createTextNode('Не продавать по штучно')); gr.appendChild(nl);
-      m.bd.appendChild(h('div', '', `Осталось: <b>${fq(maxD, t.qadoq)}</b> &nbsp;|&nbsp; В упаковке: <b>${t.qadoq}</b>`));
+      qator('Производитель', esc(t.ich), { span: 3 }); qator('Штрих-код', esc(t.shtrix || ''), { span: 3 }); qator('ИКПУ/МХИК', esc(t.ikpu || ''), { span: 3 });
+      qator('Срок годности', sanaRu(s.muddat) + ' ▾');
+      const nl = h('label', 'cbl', '', 'grid-column:span 2'); nl.append(ncb, document.createTextNode('Не продавать по штучно')); gr.appendChild(nl);
+      qator('Серия', esc(s.seriya || ''), { span: 3 });
+      qator('Цена', nfx(nx), { r: 1 }); qator('НДС', '12,00', { r: 1 });
+      qator('Цена (шт.)', nfx(nx / t.qadoq), { r: 1 }); gr.appendChild(h('span', '', '', 'grid-column:span 2'));
+      const fr = h('div', '', '', 'border:1px solid #CFCFCF;padding:6px 8px;display:grid;grid-template-columns:90px 1fr 120px 1fr;gap:8px;align-items:center'); m.bd.appendChild(fr);
+      fr.append(h('label', '', 'Осталось'), h('span', '', fq(maxD, t.qadoq), QB), h('label', '', 'В упаковке'), h('span', '', String(t.qadoq), QB + ';justify-content:flex-end'));
       const zap = adm().m5 && adm().m5.zapret;
       if (!vozvrat && zap && t.referent && (bor ? bor.narx : s.narx) > t.referent) { m.yop(); return xato(`Продажа выше референтной цены запрещена (${nf(t.referent)}).<br><span class="mut">Admin → Настройки → «Запрет продаж выше референтной цены».</span>`); }
-      const kol = inp(bor ? String(Math.floor(bor.dona / t.qadoq)) : '1', { t: 'kol', cls: 'big', w: 200 }), sht = inp(bor ? String(bor.dona % t.qadoq) : '0', { t: 'kol-sht', cls: 'big', w: 200 });
+      const kol = inp(bor ? String(Math.floor(bor.dona / t.qadoq)) : '0', { t: 'kol', cls: 'big', w: 140 }), sht = inp(bor ? String(bor.dona % t.qadoq) : '0', { t: 'kol-sht', cls: 'big', w: 140 });
+      kol.type = 'number'; kol.min = '0'; sht.type = 'number'; sht.min = '0';
       if (ncb.checked) { sht.disabled = true; sht.value = '0'; }
-      const r = h('div', 'rr'); r.append(h('label', '', 'Количество'), kol, h('span', '', 'УП'), sht, h('span', '', 'ШТ')); m.bd.appendChild(r);
-      const sm = h('div', 'yel', ''); sm.dataset.t = 'qosh-sum'; m.bd.appendChild(sm);
-      const dona = () => Math.round(num(kol.value) * t.qadoq + num(sht.value));
-      const yan = () => { sm.textContent = nf2(nx * dona() / t.qadoq); };
+      const r = h('div', '', '', 'border:1px solid #CFCFCF;padding:14px 8px;display:flex;align-items:center;gap:10px'); r.append(h('label', '', 'Количество', 'width:220px'), kol, h('span', '', 'УП'));
+      const shL = h('span', '', 'ШТ'); r.append(sht, shL); if (t.qadoq <= 1) { sht.style.display = 'none'; shL.style.display = 'none'; }
+      m.bd.appendChild(r);
+      const sm = h('div', 'yel', '', 'text-align:center;font-size:40px;padding:14px'); sm.dataset.t = 'qosh-sum'; m.bd.appendChild(sm);
+      const dona = () => Math.round(num(kol.value) * t.qadoq + (t.qadoq > 1 ? num(sht.value) : 0));
+      const yan = () => { sm.textContent = nfx(nx * dona() / t.qadoq) + ' сум'; };
       kol.oninput = yan; sht.oninput = yan; yan();
       function saq() {
         const d = dona();
@@ -470,7 +487,7 @@
       const ki = inp('', { t: 'kod', w: 640 });
       const r = h('div', 'rr'); r.append(h('label', '', 'Маркировка', 'width:110px'), ki, tugma('Добавить', () => add(), 'pr')); m.bd.appendChild(r);
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
-      const bx = tugma('▦ MS Excel', yoq('MS Excel')); const fr = h('div', 'bar'); fr.appendChild(bx); m.bd.appendChild(fr);
+      const bx = tugma('▦ MS Excel', eksport(m, 'Маркировки')); const fr = h('div', 'bar'); fr.appendChild(bx); m.bd.appendChild(fr);
       const chiz2 = () => { const KL = q.kodlar || []; tw.innerHTML = ''; tw.appendChild(jadval([['Маркировка', x => esc(x)], ['Кол-во тов...', () => '1', 'n'], ['Дата', () => sanaRu(D().bugun) + ' ' + vaqt()], ['', (x, k) => `<span data-t="kod-del-${k}" style="color:#E2231A;cursor:pointer">✕</span>`]], KL,
           { jami: [String(KL.length), String(KL.length), '', ''] }));
         tw.querySelectorAll('[data-t^=kod-del]').forEach(e => e.onclick = ev => { ev.stopPropagation(); q.kodlar.splice(+e.dataset.t.slice(8), 1); chiz2(); qayta(); });
@@ -778,7 +795,7 @@
       const tw = h('div', 'tw', '', 'flex:1.3'); m.bd.appendChild(tw);
       const bar2 = h('div', 'bar'); m.bd.appendChild(bar2);
       const bP = tugma('🖶 Печать', () => S.sel && nusxa(S.sel), 'off'); bP.dataset.t = 'b-Печать';
-      const bE = tugma('▦ Экспорт', yoq('Экспорт')); bE.dataset.t = 'b-Экспорт';
+      const bE = tugma('▦ Экспорт', eksport(m, 'Чеки')); bE.dataset.t = 'b-Экспорт';
       bar2.append(bP, bE);
       const tw2 = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw2);
       const tl = h('div', '', ''); tl.dataset.t = 'chek-oplata'; m.bd.appendChild(tl);
@@ -1154,7 +1171,7 @@
     function kassirSotuv() {
       const m = oyna('Продажа по кассирам', 2200, 860, { tugmalar: [['Закрыть', () => m.yop()]] });
       const d1 = inp(D().bugun, { tur: 'date', t: 'pk-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'pk-d2', w: 190 }), ks = sel([['', 'Все'], ...loginlar().map(x => [x, x])], user(), { t: 'pk-kassir', w: 260 });
-      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить'; const bE = tugma('▦ Экспорт', yoq('Экспорт')); bE.dataset.t = 'b-Экспорт';
+      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить'; const bE = tugma('▦ Экспорт', eksport(m, 'Продажа по кассирам')); bE.dataset.t = 'b-Экспорт';
       const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, h('span', '', 'Кассир'), ks, bOb, bE); m.bd.appendChild(bar);
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       function ch() {
@@ -1212,8 +1229,8 @@
       'Денежные операции': el => dd(...tagida(el), [['Клиенты', null, { sub: [['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['Взаиморасчеты', () => adminOch('klient-vz')]] }],
         ['Поставщики', null, { sub: [['Оплата поставщикам', postOplOyna], ['Взаиморасчеты', () => adminOch('vzaimo')]] }], ['Приход/Расход', pulOqimOyna]]),
       'Поиск по филиалам': () => filialQidir(ui.sel ? TV(ui.sel).nom : ''),
-      'Отчеты': el => dd(...tagida(el), [['Мотивация', yoq('Мотивация'), { off: 1 }], ['Система баллов', ballOyna], ['Движение товара', yoq('Движение товара'), { off: 1 }], ['Детализация', yoq('Детализация'), { off: 1 }],
-        ['Продажа по кассирам', kassirSotuv], ['История маркировки', markTarix], ['Рецепты DMED', yoq('Рецепты DMED'), { off: 1 }]]),
+      'Отчеты': el => dd(...tagida(el), [['Мотивация', yoq('Мотивация')], ['Система баллов', ballOyna], ['Движение товара', yoq('Движение товара')], ['Детализация', () => adminOch('otchet-detal')],
+        ['Продажа по кассирам', kassirSotuv], ['История маркировки', markTarix], ['Рецепты DMED', yoq('Рецепты DMED')]]),   // R16 16-04-58: hech bir band o'chiq emas; «Детализация» — Admin hisobotiga [T7 05:11, 35:45]
       'Отказ': el => dd(...tagida(el), [['Добавить', () => otkazOyna(ui.sel)], ['Список', otkazRoyxat], ['Автоотказ', avtoOtkazOyna, { ck: !!K().autoOtkaz }]]),
       // [T7 38:23]: «Входящие» / «Исходящие» — Admin'dagi tegishli bo'limni ochadi; kutilayotgan ko'chirish bo'lsa menyu ko'k miltillaydi (R16 kadrlarida ham ko'k)
       'Перемещение': el => dd(...tagida(el), [['Входящие', () => adminOch('vhod')], ['Исходящие', () => adminOch('ishod')]]),
