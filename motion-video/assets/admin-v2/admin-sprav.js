@@ -556,9 +556,35 @@
   // etalon a5-proizv (Создать · Обновить · Фильтр · Поиск (F2); №, Наименование, Варианты поиска, Страна, Дата создания, Кем создан, Дата изменения, Кем изменен, holat),
   // a5-formy (Создать · Обновить · Фильтр; №, Наименование, Короткое наименование, Дата создания, Кем создан, Дата изменения ↑, Кем изменен, holat),
   // a5-strana (Создать · Обновить · Фильтр; №, Наименование, Тип, Дата создания, Кем создан, Дата изменения ↑, Кем изменен, holat)
-  function oddiy(A, bd, nom, ust, q, qid) {
+  // o'quvchi rejimi: «Создать» → «<Nom> | Новый» (test Admin 1.1.8, 16.12 — etalon-1.1.8/qoshimcha-2026-12-16.md):
+  // Производитель: Наименование · Варианты поиска · Страна (tanlov) · Сохранить; Форма выпуска: Наименование · Короткое наименование · Сохранить;
+  // Страна: Наименование · Тип (Импортный / Местный) · Сохранить. Yangi yozuvlar A.D.sprav.yangi da saqlanadi va ro'yxatning boshida turadi
+  const YN = A => { const s = A.D.sprav = A.D.sprav || {}; return s.yangi = s.yangi || { pr: [], fo: [], st: [] }; };
+  function tanlovFld(A, lb, opts, v0) {
+    const f = fld(A, lb, v0 || '', { sel: 1 }); let dd = null;
+    const yop = () => { if (dd) { dd.remove(); dd = null; } f.inp.classList.remove('fk'); };
+    f.inp.onclick = e => { e.stopPropagation(); if (dd) return yop(); f.inp.classList.add('fk'); const a = A.app.getBoundingClientRect(), k = a.width / 2048, r = f.inp.getBoundingClientRect();
+      dd = A.h('div', 'sp-dd sp-dd2', opts.map(x => `<div>${A.esc(x)}</div>`).join(''), `left:${(r.left - a.left) / k}px;min-width:${r.width / k}px;top:${(r.bottom - a.top) / k + 2}px;z-index:30;max-height:320px;overflow:auto`);
+      A.app.appendChild(dd); [...dd.children].forEach(d => { d.onclick = ev => { ev.stopPropagation(); f.val(d.textContent); yop(); }; }); };
+    f.yop = yop; return f;
+  }
+  function yangiYozuv(A, tur) {
+    const { h } = A; const t = h('div'); const yn = YN(A); let F;
+    const NOM = { pr: 'Производитель', fo: 'Форма выпуска', st: 'Страна' }[tur];
+    if (tur === 'pr') F = [fld(A, 'Наименование', '', { fk: 1 }), fld(A, 'Варианты поиска', '', { ta: 1 }), tanlovFld(A, 'Страна', STRANA.concat(yn.st).map(x => x[0]))];
+    else if (tur === 'fo') F = [fld(A, 'Наименование', '', { fk: 1 }), fld(A, 'Короткое наименование', '')];
+    else F = [fld(A, 'Наименование', '', { fk: 1 }), tanlovFld(A, 'Тип', ['Импортный', 'Местный'])];
+    const bt = h('div', 'sp-bt'); const sq = A.tugma('Сохранить'); bt.appendChild(sq); t.append(...F, bt);
+    const m = modal(A, NOM, 'Новый', t, 600); const v = f => f.querySelector('.v').textContent.trim();
+    m.el.addEventListener('click', () => F.forEach(f => f.yop && f.yop()));
+    sq.onclick = () => { const q = F.map(v); if (!q[0]) return A.xabar('Заполните поле «Наименование»', 'w'); if (tur === 'st' && !q[1]) return A.xabar('Заполните поле «Тип»', 'w');
+      const bor = (tur === 'pr' ? PROIZV : tur === 'fo' ? FORMY : STRANA).concat(yn[tur]).some(x => x[0].toLowerCase() === q[0].toLowerCase()); if (bor) return A.xabar('Такая запись уже существует', 'w');
+      yn[tur].unshift(q); saqla(A); m.yop(); A.xabar('Успешно'); A.yangila(); };
+    A.sp.yz = { m, F, sq }; return A.sp.yz;
+  }
+  function oddiy(A, bd, nom, ust, q, qid, tur) {
     tayyorla(A); ulash(A);
-    const yang = A.tugma('Обновить', 'lt'), fl = A.filtrTugma(), sz = A.tugma('Создать', '', () => A.xabar("Yangi yozuv: simulyatsiyada yo'q", 'w'));
+    const yang = A.tugma('Обновить', 'lt'), fl = A.filtrTugma(), sz = A.tugma('Создать', '', () => TL() && tur ? yangiYozuv(A, tur) : A.xabar("Yangi yozuv: simulyatsiyada yo'q", 'w'));
     const tug = [sz, yang, fl]; if (qid) tug.push(srch(A));
     sarlavha(A, nom, tug);
     ust.push({ n: '', k: () => sw(true), w: 94, o: 'c', st: 'r' });
@@ -568,15 +594,15 @@
   const DK = (y, i) => `${String(10 + (i % 18)).padStart(2, '0')}.${String(1 + (i % 12)).padStart(2, '0')}.${y} 1${i % 8}:${String(10 + i * 7 % 50)}`;
   AdminSim.sahifa('sprav-proizv', (A, bd) => {
     ulash(A); A.sp.pr = oddiy(A, bd, 'Производители', [{ n: 'Наименование', k: r => A.esc(r[0]), w: 230 }, { n: 'Варианты поиска', k: r => A.esc(r[1]), w: 760 }, { n: 'Страна', k: r => r[2], w: 120 },
-      { n: 'Дата создания', k: (r, i) => DK(2025, i), w: 132, nw: 1 }, { n: 'Кем создан', k: () => '', w: 70 }, { n: 'Дата изменения', k: (r, i) => DK(2025, i), w: 132, nw: 1 }, { n: 'Кем изменен', k: () => '', w: 80 }], PROIZV, true);
+      { n: 'Дата создания', k: (r, i) => DK(2025, i), w: 132, nw: 1 }, { n: 'Кем создан', k: () => '', w: 70 }, { n: 'Дата изменения', k: (r, i) => DK(2025, i), w: 132, nw: 1 }, { n: 'Кем изменен', k: () => '', w: 80 }], YN(A).pr.concat(PROIZV), true, 'pr');
   });
   AdminSim.sahifa('sprav-formy', (A, bd) => {
     ulash(A); A.sp.fo = oddiy(A, bd, 'Формы выпуска', [{ n: 'Наименование', k: r => A.esc(r[0]), w: 260 }, { n: 'Короткое наименование', k: r => A.esc(r[1]), w: 400 },
-      { n: 'Дата создания', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем создан', k: () => '', w: 70 }, { n: 'Дата изменения', th: 'Дата изменения <span class="sp-sr">↑</span>', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем изменен', k: () => '', w: 80 }], FORMY);
+      { n: 'Дата создания', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем создан', k: () => '', w: 70 }, { n: 'Дата изменения', th: 'Дата изменения <span class="sp-sr">↑</span>', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем изменен', k: () => '', w: 80 }], YN(A).fo.concat(FORMY), false, 'fo');
   });
   AdminSim.sahifa('sprav-strana', (A, bd) => {
     ulash(A); A.sp.st = oddiy(A, bd, 'Страна', [{ n: 'Наименование', k: r => A.esc(r[0]), w: 360 }, { n: 'Тип', k: r => r[1], w: 160 },
-      { n: 'Дата создания', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем создан', k: () => '', w: 120 }, { n: 'Дата изменения', th: 'Дата изменения <span class="sp-sr">↑</span>', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем изменен', k: () => '', w: 120 }], STRANA);
+      { n: 'Дата создания', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем создан', k: () => '', w: 120 }, { n: 'Дата изменения', th: 'Дата изменения <span class="sp-sr">↑</span>', k: () => '11.04.2023 17:25', w: 132, nw: 1 }, { n: 'Кем изменен', k: () => '', w: 120 }], YN(A).st.concat(STRANA), false, 'st');
   });
 
   // ======================= «Мои товары, привязанные к товарам в системе» =======================
