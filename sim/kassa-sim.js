@@ -1,4 +1,4 @@
-// O'quvchi uchun TO'LIQ bosiladigan Oson Kassa (2.0.2.6 ko'rinishida). Asosiy ekran — motion-video/assets/kassa-real.js (video nusxasi),
+// O'quvchi uchun TO'LIQ bosiladigan Oson Kassa (2.0.2.16 ko'rinishida; 16.12 gacha 2.0.2.6). Asosiy ekran — motion-video/assets/kassa-real.js (video nusxasi),
 // oynalar shu uslubda shu faylda chiziladi. Ma'lumot — Admin bilan umumiy D (SIM.D): D.tovarlar, D.kassa.snap[filial] (kassa nusxasi),
 // D.kassa.cheklar / smenalar / pul / otkazlar / peremlar. Yangi yozuvlar Admin'ga faqat «Синхронизация» bilan o'tadi (sim-ombor.js → SIM.sinx).
 //   const KS = KassaSim.build(mount, { toast, sinxOyna })  ->  KS.app, KS.chiz() (qayta chizish), KS.W, KS.H
@@ -178,7 +178,7 @@
       loginEl = h('div', 'ks-desk'); app.appendChild(loginEl);
       const LW = 620, LH = 300, lx = (W - LW) / 2, ly = (H - LH) / 2;
       const w = h('div', 'kw lg', '', `left:${lx}px;top:${ly}px;width:${LW}px;height:${LH}px`); loginEl.appendChild(w); w.dataset.t = 'w-Авторизация';
-      w.innerHTML = `<div class="ttl"><span style="color:#E2231A">●</span>OSON APTEKA - KASSA 2.0.2.6<span class="x">✕</span></div>`
+      w.innerHTML = `<div class="ttl"><span style="color:#E2231A">●</span>OSON APTEKA - KASSA 2.0.2.16<span class="x">✕</span></div>`
         + `<div style="display:flex;align-items:center;padding:8px 14px 6px;flex:none"><span style="font-size:19px;color:#444">Авторизация</span><span style="margin-left:auto;color:#3873D3;font-size:20px">⚙</span></div><div class="sep"></div><div class="bd" style="gap:8px;justify-content:center"></div><div class="sep"></div>`;
       const bd = w.querySelector('.bd');
       const u = inp('', { t: 'login-user', w: 340 }); u.setAttribute('list', 'ks-users');
@@ -214,16 +214,20 @@
     // ustunlar va tartibi — 2.0.2.6 [B:kassa-real PC]: Наименование, Производитель, Цена, Цена (шт.), Кол-во, Срок годн…, МНН | АТХ | АТХ-полный, По…, Мар…, Сил…, Страна,
     // Место хра…, Температур…, Серия, Реф. цена…, Штрих…; 2.0.2.16 ustunlari [R16 16-19-59]: «Балл» — «Место хранения» oldida, «Выкладка» — «Штрих-код» dan keyin.
     // Bazada yo'q qiymatlar (MNN nomi, ATX to'liq nomi, По…/Сил… belgilari, harorat) bo'sh; «Место хра…» — «Карточка товара» dagi «Место хранения».
-    const PC = [[26, ''], [440, 'Наименование'], [220, 'Производитель'], [110, 'Цена', 'r'], [110, 'Цена (шт.)', 'r'], [130, 'Кол-во'], [110, 'Срок годн...'], [200, 'МНН | АТХ | А...'],
-      [59, 'По ...', 'c'], [62, 'Мар...', 'c'], [54, 'Сил...', 'c'], [150, 'Страна'], [80, 'Балл', 'r'], [130, 'Место хра...'], [120, 'Температур...'], [112, 'Серия'], [110, 'Реф. цена ...', 'r'], [170, 'Штрих...'], [90, 'Выкладка', 'r']];
+    // 2.0.2.16 tartibi [R16 ro'yxat sarlavhasi]: Наименование, Производитель, Кол-во, Цена, Цена (шт.), Срок годн…, Цена со скидкой, Мар…, Цена (шт.) со скидкой, Балл; qolganlari
+    // (o'ng tomonda, R16 da surilmagan — tartibi 2.0.2.6 dagidek): МНН | АТХ, По…, Сил…, Страна, Место хра…, Температур…, Серия, Реф. цена…, Штрих…, Выкладка. «Цена со скидкой» — chegirma tizimi bo'lmasa narxning o'zi
+    const PC = [[26, ''], [440, 'Наименование'], [220, 'Производитель'], [130, 'Кол-во'], [110, 'Цена', 'r'], [110, 'Цена (шт.)', 'r'], [110, 'Срок годн...'], [130, 'Цена со скидкой', 'r'], [62, 'Мар...', 'c'],
+      [170, 'Цена (шт.) со скидкой', 'r'], [80, 'Балл', 'r'], [200, 'МНН | АТХ | А...'], [59, 'По ...', 'c'], [54, 'Сил...', 'c'], [150, 'Страна'], [130, 'Место хра...'], [120, 'Температур...'], [112, 'Серия'], [110, 'Реф. цена ...', 'r'], [170, 'Штрих...'], [90, 'Выкладка', 'r']];
     const PCi = n => PC.findIndex(c => c[1] === n);
     const rowEl = (cols, cells, cls, hgt) => { const r = h('div', 'rw ' + (cls || ''), '', `height:${hgt}px;--lh:${hgt - 1}px`); cells.forEach((c, j) => r.appendChild(h('div', cols[j][2] || '', c, `width:${cols[j][0]}px`))); return r; };
     const CBX = on => `<span class="cb">${on ? '✓' : ''}</span>`;
     // chek jadvali
     [...R.ck.children].forEach(c => c.remove());
     const ckBox = h('div', 'ks-ck'); R.ck.appendChild(ckBox);
-    const CC = [[43, '№', 'r'], [55, 'Мар...', 'c'], [70, 'Мар. %', 'c'], [40, 'М', 'c'], [440, 'Наименование'], [120, 'Цена розни...', 'r'], [130, 'Кол-во'], [110, 'Срок год...'],
-      [90, 'НДС(12)', 'r'], [106, 'Скидка (п...', 'r'], [109, 'Сумма скидки', 'r'], [130, 'Сумма розни...', 'r'], [180, 'Производитель'], [130, 'Серия']];
+    // chek ustunlari — 2.0.2.16 [R16 16-04-58…16-19-59, chek sarlavhasi har 4 s]: №, Мар… (markirovkali — ✓), Мар… (skanerlangan kod %, pushti/yashil), Ма… (Data Matrix belgisi),
+    // Наименование, Цена розни…, Кол-во, Скидка, Срок год…, НДС, Производитель, Место хранен…, Сумма розни…, Ед. изм. ОФД, ИКПУ(МХИК). «Срок год…» rangi (to'q sariq/yashil) chegarasi manbada yo'q — rangsiz
+    const CC = [[43, '№', 'r'], [55, 'Мар...', 'c'], [70, 'Мар...', 'c'], [40, 'Ма...', 'c'], [440, 'Наименование'], [120, 'Цена розни...', 'r'], [130, 'Кол-во'], [110, 'Скидка', 'r'], [110, 'Срок год...'],
+      [56, 'НДС', 'r'], [180, 'Производитель'], [130, 'Место хранен...'], [130, 'Сумма розни...', 'r'], [190, 'Ед. изм. ОФД'], [170, 'ИКПУ(МХИК)']];
     // analog paneli
     [...R.an.children].forEach(c => c.remove());
     const anBox = h('div', 'ks-an'); R.an.appendChild(anBox);
@@ -260,8 +264,11 @@
       v.forEach(t => {
         const s = snap().t[t.id], b = ballOf(t.id), red = t.referent && s.narx > t.referent;
         const vk = vyk(t.id);
-        const r = rowEl(PC, ['', esc(kn(t)), esc(t.ich), nf(s.narx), nf(Math.round(s.narx / t.qadoq)), fq(s.dona, t.qadoq), sanaRu(s.muddat), ` | ${esc(t.atx || '')} | `, CBX(false), CBX(t.markirovka), CBX(false),
-          esc(t.mamlakat || ''), b ? (b.tur === 'Процент' ? b.qiymat + ' %' : nf(b.qiymat)) : '', esc((K().joy || {})[t.id] || ''), '', esc(s.seriya || ''), t.referent ? nf(t.referent) : '', t.shtrix, vk ? nf(vk) : ''],
+        const V = { '': '', 'Наименование': esc(kn(t)), 'Производитель': esc(t.ich), 'Кол-во': fq(s.dona, t.qadoq), 'Цена': nf(s.narx), 'Цена (шт.)': nf(Math.round(s.narx / t.qadoq)), 'Срок годн...': sanaRu(s.muddat),
+          'Цена со скидкой': nf(s.narx), 'Мар...': CBX(t.markirovka), 'Цена (шт.) со скидкой': nf(Math.round(s.narx / t.qadoq)), 'Балл': b ? (b.tur === 'Процент' ? b.qiymat + ' %' : nf(b.qiymat)) : '',
+          'МНН | АТХ | А...': ` | ${esc(t.atx || '')} | `, 'По ...': CBX(false), 'Сил...': CBX(false), 'Страна': esc(t.mamlakat || ''), 'Место хра...': esc((K().joy || {})[t.id] || ''), 'Температур...': '', 'Серия': esc(s.seriya || ''),
+          'Реф. цена ...': t.referent ? nf(t.referent) : '', 'Штрих...': t.shtrix, 'Выкладка': vk ? nf(vk) : '' };
+        const r = rowEl(PC, PC.map(c => V[c[1]]),
           (b ? 'ball ' : '') + (ui.sel === t.id ? 'sel' : ''), 25);
         r.children[1].classList.add('nm'); if (red) r.children[PCi('Реф. цена ...')].classList.add('red');
         if (vk && s.dona < vk) r.children[PCi('Выкладка')].classList.add('red');   // qoldiq vitrinadagi miqdordan kam (belgilash — TAXMIN)
@@ -360,11 +367,12 @@
       ckBox.appendChild(rowEl(CC, CC.map(c => c[1]), 'h', 31));
       j.qatorlar.forEach((q, i) => {
         const t = TV(q.tovar), pct = t.markirovka ? Math.min(100, Math.round((q.kodlar || []).length / qadoqSoni(q) * 100)) : null, s = qatorSum(q, t);
-        const r = rowEl(CC, [String(i + 1), CBX(true), t.markirovka ? pct + '%' : '', t.markirovka ? '<span class="dm" title="Маркировка">▦</span>' : '', esc(kn(t)), nf(q.narx),
-          (j.vozvrat ? '-' : '') + fq(q.dona, t.qadoq), sanaRu((snap().t[q.tovar] || {}).muddat), nf(Math.round(s * 12 / 112)), q.cheg ? nf2(q.cheg / (q.narx * q.dona / t.qadoq) * 100) + '%' : '', q.cheg ? nf(q.cheg) : '', (j.vozvrat ? '-' : '') + nf(s), esc(t.ich), esc((snap().t[q.tovar] || {}).seriya || '')],
+        const r = rowEl(CC, [String(i + 1), CBX(t.markirovka), t.markirovka ? pct + '%' : '', t.markirovka ? '<span class="dm" title="Маркировка">▦</span>' : '', esc(kn(t)), nf(q.narx),
+          (j.vozvrat ? '-' : '') + fq(q.dona, t.qadoq), q.cheg ? nf(q.cheg) : '', sanaRu((snap().t[q.tovar] || {}).muddat), '12', esc(t.ich), esc((K().joy || {})[t.id] || ''), (j.vozvrat ? '-' : '') + nf(s),
+          t.qadoq > 1 ? 'упаковка=' + t.qadoq + ' шт.' : 'шт.', esc(t.ikpu || '')],
           i === ui.cur ? 'cur' : '', 30);
         if (t.markirovka) r.children[2].classList.add(pct >= 100 ? 'gr100' : 'pk50');
-        if (q.cheg) { r.children[9].style.background = '#BDE7E3'; r.children[10].style.background = '#BDE7E3'; }
+        if (q.cheg) r.children[7].style.background = '#BDE7E3';
         r.dataset.t = 'c-' + t.nom;
         r.onclick = e => { e.stopPropagation(); ui.cur = i; ckChiz(); };
         r.ondblclick = e => { e.stopPropagation(); ui.cur = i; if (e.target.closest('.dm') || [2, 3].includes([...r.children].indexOf(e.target.closest('.rw > div')))) return kodOyna(i); if (!j.vozvrat) qoshOyna(q.tovar, i); else qoshOyna(q.tovar, i, true); };
@@ -1476,7 +1484,7 @@
 
     // ================= umumiy chizish =================
     function chiz() {
-      R.app.querySelector('.tb span').textContent = `OSON KASSA - 2.0.2.6 - [progress | ${FIL().nom} | AB]`;
+      R.app.querySelector('.tb span').textContent = `OSON KASSA - 2.0.2.16 - [progress | ${FIL().nom} | AB]`;
       if (userSpan) userSpan.querySelector('span').lastChild.textContent = user() || '—';
       if (syncSpan) { const t = K().oxirgiSinx[F()]; const min = t ? Math.max(0, Math.round((Date.now() - new Date(t.replace(' ', 'T')).getTime()) / 60000)) : 0;
         // haqiqiysida — oxirgi sinxronizatsiyadan beri o'tgan vaqt «N минут» [B:kassa-real «2 минут»]

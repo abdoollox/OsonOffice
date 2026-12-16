@@ -331,7 +331,7 @@
       A.app.querySelectorAll('.kr-eks').forEach(x => x.remove());
       const ar = A.app.getBoundingClientRect(), sk = ar.width / (A.app.offsetWidth || ar.width) || 1, r = btn.getBoundingClientRect();
       const m = h('div', 'kr-dd kr-edm kr-eks'), b1 = h('div', null, 'Экспорт отчет'), b2 = h('div', null, 'Экспорт сводный отчет');
-      [b1, b2].forEach(b => { b.style.display = 'flex'; b.style.alignItems = 'center'; b.onclick = ev => { ev.stopPropagation(); m.remove(); A.xabar(b.textContent + ': simulyatsiyada fayl yuklanmaydi', 'w'); }; });
+      [b1, b2].forEach(b => { b.style.display = 'flex'; b.style.alignItems = 'center'; b.onclick = ev => { ev.stopPropagation(); m.remove(); A.excel.nom = (A.app.querySelector('.hd .tt') || {}).textContent + (b === b2 ? ' (сводный)' : ''); A.excel(); }; });   // сводный — jadvalning o'zi (umumlashtirilgan shakli etalonda yo'q)
       m.append(b1, b2); A.app.appendChild(m);
       const w = Math.max(r.width / sk, 190); m.style.minWidth = w + 'px';
       m.style.left = ((r.right - ar.left) / sk - w) + 'px'; m.style.top = ((r.bottom - ar.top) / sk + 2) + 'px';

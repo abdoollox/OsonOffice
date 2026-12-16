@@ -214,7 +214,7 @@
     const qora = v.holat === 'Черновик', akt = v.holat === 'Активированные';
     const S = summa(A, v);
     const tug = qora ? [A.tugma('Удалить', 'rd', () => AdminSim.ochirOyna(A, () => { M(A).hujjatlar = M(A).hujjatlar.filter(x => x !== v); A.saqla(); A.och('invent2'); }))]
-      : [A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.tugma('Печать', 'lt', () => A.xabar('Печать: simulyatsiyada chop etilmaydi', 'w'))];
+      : [A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.tugma('Печать', 'lt', () => { const tb = [...A.app.querySelectorAll('.bd2 table')].find(t => t.offsetParent); return AdminSim.talaba && AdminSim.talaba() && tb ? A.chop(tb, (A.app.querySelector('.hd .tt') || {}).textContent) : A.xabar('Печать: simulyatsiyada chop etilmaydi', 'w'); })];
     A.sarlavha('Инвентаризация (v2)', { orqaga: () => A.och('invent2'), tugmalar: tug });
     const ust0 = h('div', 'kr-top'); bd.appendChild(ust0);
     const tg = h('div', 'kr-lt');

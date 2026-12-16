@@ -256,7 +256,7 @@
   function dmOyna(A, z, k) {
     const { h } = A;
     const t = h('div', 'mkd-dmb', `<h4>${A.esc(z.nom)}</h4><div>${A.esc(z.ich)}</div><div class="kd">Код маркировки: <b>${k.kod}</b></div><div class="im">${dmSvg(k.kod, 250)}</div>`);
-    const md = A.modal('Код Data Matrix', t, { w: 470, tugmalar: [['Печать', '', () => { A.xabar('Печать: simulyatsiyada printer yo\'q', 'w'); return false; }]] });
+    const md = A.modal('Код Data Matrix', t, { w: 470, tugmalar: [['Печать', '', () => { if (AdminSim.talaba && AdminSim.talaba()) A.chop(t, 'Код Data Matrix'); else A.xabar('Печать: simulyatsiyada printer yo\'q', 'w'); return false; }]] });
     md.el.classList.add('mkd-dmd');
     A.mkd.DM = { el: md.el, yop: md.yop, kod: t.querySelector('.kd'), rasm: t.querySelector('.im svg'), pechat: md.el.querySelector('.mf .btn') };
     return md;

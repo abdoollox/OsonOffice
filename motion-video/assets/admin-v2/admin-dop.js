@@ -224,7 +224,7 @@
     const yan = ib('lt', mdi(MDI.yangi, 19, '#fff'), 'Обновить', () => A.yangila());
     const bFiltr = ib('wh', '<svg viewBox="0 0 24 24" width="18" height="18"><path d="M3 4h18l-7 8.5V19l-4 2v-8.5z" fill="#455A64"/></svg>', 'Фильтр', filtr, true); bFiltr.classList.add('flt');
     const bNastr = ib('', mdi(MDI.kalk, 19, '#fff'), 'Настройки расчета', sozlama, true);
-    const bTayoq = ib('', mdi(MDI.tayoq, 18, '#fff'), 'Автозаполнение', () => A.xabar('Bu funksiya simulyatsiyada yo\'q', 'w'));
+    const bTayoq = ib('', mdi(MDI.tayoq, 18, '#fff'), 'Автозаполнение', () => avtoTol(A));
     const bTahrir = ib('', '<span class="px"><svg viewBox="0 0 24 24" width="14" height="14"><path d="M9 5l7 7-7 7" fill="none" stroke="#1976D2" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>', 'Редактирование', () => A.och('dop-minmax-red'));
     const exB = ib('or mm-xlb', '<svg viewBox="0 0 24 24" width="22" height="22"><rect width="24" height="24" rx="5" fill="#fff"/><path d="M12.6 6.6h5.8v10.8h-5.8z" fill="#21A366"/><path d="M13.9 8.8h3.3M13.9 11h3.3M13.9 13.2h3.3M13.9 15.4h3.3" stroke="#fff" stroke-width="1.1"/><path d="M5.2 6.4l8.2-1.6v14.4l-8.2-1.6z" fill="#1E9E57"/><path d="M7.3 9.3l3.5 5.4M10.8 9.3l-3.5 5.4" stroke="#fff" stroke-width="1.7" stroke-linecap="round"/></svg><span class="xlt">Мин. / Макс. в EXCEL</span><svg viewBox="0 0 24 24" width="18" height="18"><path d="M7.41,8.58L12,13.17L16.59,8.58L18,10L12,16L6,10L7.41,8.58Z" fill="#fff"/></svg>', 'Мин. / Макс. в EXCEL', () => xlMenyu());
     const bOch = ib('dl', mdi(MDI.filtrOch, 18, 'rgba(229,72,77,.45)'), 'Удалить по фильтру');
@@ -465,6 +465,29 @@
     A.mmImport = { el: md, yop: () => ov.remove(), tanla: i => { md.querySelectorAll('.r').forEach(x => x.classList.remove('on')); const r = md.querySelector(`[data-f="${i}"]`); if (r) { r.classList.add('on'); md.querySelector('[data-nm]').textContent = fl[i][0]; } return r; } };
     return A.mmImport;
   }
+  // «Мин. / Макс. остаток | Автозаполнение» — haqiqiy test Admin 1.1.8 (16.12): chapda «Филиал(ы)» (Поиск (F2), hamma filiallar), o'ngda «Филиал(ы)»
+  //   (Поиск (F4), faqat omborlar — «С»), pastda «Проценты», «Применить». Hisoblash qoidasi manbada yo'q — «Применить» faqat tekshiradi va xabar beradi (❓ Humoyunga).
+  function avtoTol(A) {
+    const { h } = A; const t = h('div'); t.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:18px';
+    const tanL = new Set(), tanO = new Set();
+    const pan = (fl, tan, ph, k) => { const p = h('div'); let q = '';
+      const qi = h('input'); qi.placeholder = ph; qi.setAttribute('data-t', 'av-q-' + k); qi.style.cssText = 'width:100%;box-sizing:border-box;height:30px;border:1px solid #CBD2DB;border-radius:4px;padding:0 8px;margin:6px 0';
+      const w = h('div'); w.style.cssText = 'height:420px;overflow:auto;border:1px solid #E0E4EA;font-size:12px';
+      const chiz = () => { const r = fl.filter(f => !q || A.filNom(f.id).toLowerCase().includes(q));
+        w.innerHTML = '<table style="width:100%;border-collapse:collapse"><thead><tr style="background:#F5F7FA"><th style="width:26px">№</th><th style="width:26px"><input type="checkbox"></th><th style="text-align:left">Наименование</th></tr></thead><tbody>' +
+          r.map((f, i) => `<tr><td>${i + 1}</td><td><input type="checkbox" data-t="av-${k}-${A.esc(A.filNom(f.id))}" data-f="${A.esc(f.id)}"${tan.has(f.id) ? ' checked' : ''}></td><td>${A.esc(A.filNom(f.id))}</td></tr>`).join('') + '</tbody></table>';
+        w.querySelectorAll('[data-f]').forEach(c => c.onchange = () => c.checked ? tan.add(c.dataset.f) : tan.delete(c.dataset.f));
+        w.querySelector('thead input').onchange = e => { r.forEach(f => e.target.checked ? tan.add(f.id) : tan.delete(f.id)); chiz(); }; };
+      qi.oninput = () => { q = qi.value.trim().toLowerCase(); chiz(); };
+      p.append(h('div', null, '<b style="font-size:12px">Филиал(ы)</b>'), qi, w); chiz(); return p; };
+    t.append(pan(A.D.filiallar.slice().sort((x, y) => (x.tur === 'С') - (y.tur === 'С')), tanL, 'Поиск (F2)', 'l'), pan(A.D.filiallar.filter(f => f.tur === 'С'), tanO, 'Поиск (F4)', 'o'));
+    const pr = h('div', null, '<div style="font-size:12px;color:#555;margin-top:10px">Проценты</div><input data-t="av-foiz" type="number" style="width:128px;height:28px;border:1px solid #888;border-radius:4px;padding:0 6px">'); t.appendChild(pr);
+    return U().modal(A, 'Мин. / Макс. остаток', 'Автозаполнение', t, 785, [['Применить', '', () => {
+      if (!tanL.size || !tanO.size) { A.xabar('Выберите филиалы', 'w'); return false; }
+      if (!pr.querySelector('input').value) { A.xabar('Укажите проценты', 'w'); return false; }
+      A.xabar('Автозаполнение: hisoblash qoidasi simulyatsiyada hali yo\'q', 'w'); return false;
+    }]]);
+  }
   AdminSim.minmaxExcel = { faylYasa, xlFormula, xlOyna, importOyna, importQil };   // 3.9 (30.11): video uchun
 
   // ======================= АССОРТИМЕНТНОЕ ИСКЛЮЧЕНИЕ va ВЫКЛАДКА =======================
@@ -544,7 +567,7 @@
     const { jadval, btn, syncB, fltB, qB, fld, modal } = U(); const { h } = A;
     const bC = btn(A, 'Создать', '', () => forma());
     const bE = A.h('span', 'm5-ex', 'Экспорт'); bE.style.border = 'none';
-    A.sarlavha('Система баллов', { orqaga: () => A.och('dop'), tugmalar: [delB(A, 'Удалить(Отменить)'), bC, syncB(A), bE, btn(A, 'Импорт/Экспорт', 'or'), fltB(A), qB(A)] });
+    A.sarlavha('Система баллов', { orqaga: () => A.och('dop'), tugmalar: [delB(A, 'Удалить(Отменить)'), bC, syncB(A), bE, U().ieBtn(A, 'Система баллов'), fltB(A), qB(A)] });
     const box = h('div', 'm5-part'); box.style.cssText = 'top:6px;bottom:6px';
     const tabs = h('div', 'm5-tabs', '<span>Все</span><span class="on" style="color:#22A45D;border-bottom-color:#22A45D">Активные</span><span style="color:#E5484D">Прошедшие</span>');
     const CBX = '<span class="ch-cb"></span>';
@@ -586,14 +609,40 @@
     }
     A.dop5 = { jadval: tb, dobavit: bD, forma };
   });
+
+  // ===== o'quvchi rejimi (16.12, haqiqiy test Admin 1.1.8 da ko'rildi): tovar tanlash oynasi — Поиск (F2) · № ☐ Наименование ↑1 Производитель ↑2 · «Строк 50 … из N»
+  const TL5 = () => AdminSim.talaba && AdminSim.talaba();
+  const vaqt5 = A => A.D.bugun + 'T' + new Date().toTimeString().slice(0, 8);
+  function tovarTanla(A, tt, kichik, tugmalar, o = {}) {
+    const { h } = A; const t = h('div'); let q = ''; const tan = new Set();
+    const qi = h('input'); qi.placeholder = 'Поиск (F2)'; qi.setAttribute('data-t', 'tt-q'); qi.style.cssText = 'width:100%;box-sizing:border-box;height:32px;border:1px solid #CBD2DB;border-radius:4px;padding:0 8px;margin-bottom:8px';
+    const w = h('div'); w.style.cssText = 'height:430px;overflow:auto;border:1px solid #E0E4EA';
+    const ro = () => A.D.tovarlar.filter(x => x.faol !== false && !(o.chiqar || []).includes(x.id) && (!q || (x.nom + ' ' + (x.ich || '')).toLowerCase().includes(q))).sort((a, b) => a.nom.localeCompare(b.nom, 'ru'));
+    const chiz = () => { const r = ro();
+      w.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12px"><thead><tr style="background:#F5F7FA"><th style="width:30px">№</th><th style="width:26px"><input type="checkbox" data-t="tt-hammasi"></th><th style="text-align:left">Наименование <sup>↑1</sup></th><th style="text-align:left;width:220px">Производитель <sup>↑2</sup></th></tr></thead><tbody>` +
+        r.map((x, i) => `<tr data-id="${A.esc(x.id)}"><td>${i + 1}</td><td><input type="checkbox" data-t="tt-${A.esc(x.nom)}"${tan.has(x.id) ? ' checked' : ''}></td><td>${A.esc(x.nom)}</td><td>${A.esc(x.ich || '')}</td></tr>`).join('') + '</tbody></table>' +
+        (r.length ? '' : '<div style="text-align:center;color:#999;padding:8px">Отсутствуют данные</div>');
+      w.querySelectorAll('tbody tr').forEach(tr => { const c = tr.querySelector('input'); c.onchange = () => c.checked ? tan.add(tr.dataset.id) : tan.delete(tr.dataset.id); });
+      const ha = w.querySelector('[data-t=tt-hammasi]'); ha.onchange = () => { r.forEach(x => ha.checked ? tan.add(x.id) : tan.delete(x.id)); chiz(); };
+    };
+    qi.oninput = () => { q = qi.value.trim().toLowerCase(); chiz(); };
+    const ft = h('div'); ft.style.cssText = 'font-size:12px;color:#555;text-align:right;margin-top:6px'; ft.textContent = `Строк: 50   1 - 50 из ${A.D.tovarlar.length}`;
+    if (o.sarlavha) t.appendChild(h('div', null, `<b style="font-size:12px">${A.esc(o.sarlavha)}</b>`));
+    t.append(qi, w, ft); chiz();
+    const m = U().modal(A, tt, kichik, t, o.w || 620, tugmalar.map(([n, cls, fn]) => [n, cls, () => { if (!tan.size) { A.xabar('Выберите товар', 'w'); return false; } return fn([...tan], () => { tan.clear(); chiz(); }); }]));
+    return Object.assign(m, { tanla: id => { tan.add(id); chiz(); } });
+  }
   // «Не показывать товары в справочнике "Oson Apteka"» (etalon a5-yashir): ← · Удалить (o'chiq) · Добавить · ⟳ · Поиск; № ☐ Наименование ↑1 Производитель ↑2 Дата создания Кем создан Дата изменения Кем изменен
   AdminSim.sahifa('dop-yashir', (A, bd) => {
     const { jadval, btn, syncB, qB } = U();
-    const bD = btn(A, 'Добавить', '', () => A.xabar('Добавить: simulyatsiyada forma yo\'q', 'w'));
+    const YS = () => A.D.yashirin || (A.D.yashirin = []);
+    const bD = btn(A, 'Добавить', '', () => !TL5() ? A.xabar('Добавить: simulyatsiyada forma yo\'q', 'w') : tovarTanla(A, 'Не показывать товары в справочнике "Oson Apteka"', 'Новый', [['Добавить', '', ids => {
+      ids.forEach(id => YS().push({ tovar: id, yaratildi: vaqt5(A), kim: 'apteka' })); A.saqla(); A.xabar('Успешно'); A.yangila(); }]], { sarlavha: 'Товар(ы)', chiqar: YS().map(x => x.tovar) }));
     A.sarlavha('Не показывать товары в справочнике "Oson Apteka"', { orqaga: () => A.och('dop'), tugmalar: [delB(A), bD, syncB(A), qB(A)] });
     const CBX = '<span class="ch-cb"></span>';
-    const tb = jadval(A, { toliq: 1, rows: [], jami: () => ({}), jamiBosh: 1, ust: [{ n: '', nh: CBX, k: () => CBX, w: 30 }, { n: 'Наименование', sa: 1, k: () => '', w: 300 }, { n: 'Производитель', sa: 2, k: () => '', w: 300 },
-      { n: 'Дата создания', k: () => '', w: 130 }, { n: 'Кем создан', k: () => '', w: 90 }, { n: 'Дата изменения', k: () => '', w: 130 }, { n: 'Кем изменен', k: () => '', w: 90 }] });
+    const tv = r => A.D.tovarlar.find(x => x.id === r.tovar) || {};
+    const tb = jadval(A, { toliq: 1, rows: TL5() ? YS() : [], jami: () => ({}), jamiBosh: 1, ust: [{ n: '', nh: CBX, k: () => CBX, w: 30 }, { n: 'Наименование', sa: 1, k: r => A.esc(tv(r).nom || ''), w: 300 }, { n: 'Производитель', sa: 2, k: r => A.esc(tv(r).ich || ''), w: 300 },
+      { n: 'Дата создания', k: r => r.yaratildi ? A.sanaVaqt(r.yaratildi) : '', w: 130 }, { n: 'Кем создан', k: r => r.kim || '', w: 90 }, { n: 'Дата изменения', k: r => r.yaratildi ? A.sanaVaqt(r.yaratildi) : '', w: 130 }, { n: 'Кем изменен', k: r => r.kim || '', w: 90 }] });
     bd.appendChild(tb); A.dop5 = { jadval: tb, dobavit: bD };
   });
   // ======================= 09.12 (5.10, fidbek 315): «Представитель товаров», «Система скидок» =======================
@@ -604,26 +653,72 @@
   // «Представитель товаров» (a5-predstavitel): sarlavha faqat ← va nom; chapda tor panel (col-4): Поиск (F2) · ⟳ (och ko'k) · voronka (qizil nuqta) · + (och ko'k);
   //   jadval № · Ф.И.О · Описание · Дата создания · Кем создан · Дата изменения · Кем изменен; bo'sh — «Отсутствуют данные»
   AdminSim.sahifa('dop-vakil', (A, bd) => {
-    const { jadval, qB } = U(); const { h } = A;
+    const { jadval, qB, fld, modal } = U(); const { h } = A;
     A.sarlavha('Представитель товаров', { orqaga: () => A.och('dop') });
     const box = h('div', 'm5-part'); box.style.cssText = 'left:7px;right:auto;width:604px;top:0;bottom:8px';
     const tl = h('div'); tl.style.cssText = 'height:40px;flex:none;display:flex;align-items:center;justify-content:flex-end;gap:6px';
     const kv = (html, bg) => { const b = h('span', null, html); b.style.cssText = `width:32px;height:29px;border-radius:4px;display:grid;place-items:center;background:${bg};position:relative;cursor:pointer`; return b; };
     const q = qB(A); const fl = kv(IK_FLT, '#fff'); fl.insertAdjacentHTML('beforeend', '<i style="position:absolute;right:-1px;top:-1px;width:7px;height:7px;border-radius:50%;background:#FF5252"></i>');
-    const bP = kv(IK_PLUS, '#6CA4FF'); bP.onclick = () => A.xabar('Добавить: simulyatsiyada forma yo\'q', 'w');
+    const bP = kv(IK_PLUS, '#6CA4FF'); bP.setAttribute('data-t', 'vk-plus'); bP.onclick = () => TL5() ? vForma() : A.xabar('Добавить: simulyatsiyada forma yo\'q', 'w');
     tl.append(q, kv(IK_SYNC, '#6CA4FF'), fl, bP);
     const tb = jadval(A, { rows: [], ust: [{ n: 'Ф.И.О', k: () => '', w: 58 }, { n: 'Описание', k: () => '', w: 88 }, { n: 'Дата создания', k: () => '', w: 105 }, { n: 'Кем создан', k: () => '', w: 102 },
       { n: 'Дата изменения', k: () => '', w: 105 }, { n: 'Кем изменен', k: () => '', w: 110 }] });
     tb.querySelector('table').style.width = '100%';
     box.append(tl, tb); bd.appendChild(box);
     A.dop5 = { jadval: tb, dobavit: bP };
+    if (!TL5()) return;
+    // o'quvchi rejimi (16.12, haqiqiy test Admin 1.1.8): «Представитель товаров | Новый» — Ф.И.О, Описание, «Сохранить»; qatorda faollik va ✎;
+    //   qator tanlansa o'ngda «Товары» paneli (Поиск (F4) · ⟳ · +): № · Наименование · Дата создания · Кем создан · Дата изменения · Кем изменен;
+    //   «+» — vakil nomi sarlavhali tovar tanlash oynasi: «Сохранить / Продолжать» va «Сохранить». Ma'lumot D.vakillar ga yoziladi — 13-hisobot shundan o'qiydi.
+    const VK = () => A.D.vakillar || (A.D.vakillar = []);
+    let tanV = null, q2 = '';
+    const tvN = id => A.D.tovarlar.find(x => x.id === id) || {};
+    const chizL = () => {
+      tbL.qayta(VK());
+      tbL.querySelectorAll('tbody tr.r').forEach((tr, i) => { const v = VK()[i]; tr.setAttribute('data-t', 'vk-' + v.fio); if (v.id === tanV) tr.classList.add('sel');
+        tr.onclick = e => { if (e.target.closest('[data-sw]')) { v.faol = v.faol === false; A.saqla(); return chizL(); } if (e.target.closest('[data-pen]')) return vForma(v); tanV = v.id; chizL(); chizO(); }; });
+    };
+    const ust0 = [{ n: 'Ф.И.О', k: v => A.esc(v.fio), w: 90 }, { n: 'Описание', k: v => A.esc(v.izoh || ''), w: 88 }, { n: 'Дата создания', k: v => A.sanaVaqt(v.yaratildi), w: 105 }, { n: 'Кем создан', k: () => 'apteka', w: 70 },
+      { n: 'Дата изменения', k: v => A.sanaVaqt(v.ozgardi || v.yaratildi), w: 105 }, { n: 'Кем изменен', k: () => 'apteka', w: 70 },
+      { n: '', k: v => '<span data-sw class="m5-sw' + (v.faol === false ? ' off' : '') + '"></span><span data-pen style="cursor:pointer;margin-left:6px">✎</span>', w: 64 }];
+    const tbL = jadval(A, { rows: VK(), ust: ust0 }); tb.replaceWith(tbL); A.dop5.jadval = tbL;
+    tbL.querySelector('table').style.width = '100%';
+    const box2 = h('div', 'm5-part'); box2.style.cssText = 'left:622px;right:7px;top:0;bottom:8px;display:flex;flex-direction:column'; bd.appendChild(box2);
+    function chizO() {
+      box2.innerHTML = ''; const v = VK().find(x => x.id === tanV);
+      const tl2 = h('div'); tl2.style.cssText = 'height:40px;flex:none;display:flex;align-items:center;gap:6px';
+      const ttl = h('span', null, 'Товары'); ttl.style.cssText = 'font-size:16px;margin-right:auto';
+      const qi = h('input'); qi.placeholder = 'Поиск (F4)'; qi.value = q2; qi.style.cssText = 'width:170px;height:28px;border:1px solid #CBD2DB;border-radius:4px;padding:0 8px';
+      qi.oninput = () => { q2 = qi.value.trim().toLowerCase(); jd(); };
+      const p2 = kv(IK_PLUS, '#6CA4FF'); p2.setAttribute('data-t', 'vk-tovar-plus');
+      p2.onclick = () => { if (!v) return A.xabar('Выберите представителя', 'w');
+        const qo = (ids, tozala) => { v.tovarlar = [...new Set((v.tovarlar || []).concat(ids))]; v.tvSana = Object.assign(v.tvSana || {}, Object.fromEntries(ids.map(i => [i, vaqt5(A)]))); A.saqla(); A.xabar('Успешно'); tozala(); jd(); };
+        tovarTanla(A, v.fio, '', [['Сохранить / Продолжать', '', (ids, t) => { qo(ids, t); return false; }], ['Сохранить', '', (ids, t) => { qo(ids, t); }]], { sarlavha: 'Товары', chiqar: v.tovarlar || [], w: 700 }); };
+      tl2.append(ttl, qi, kv(IK_SYNC, '#6CA4FF'), p2);
+      const w2 = h('div'); w2.style.cssText = 'flex:1;min-height:0'; box2.append(tl2, w2);
+      function jd() { w2.innerHTML = ''; const rows = v ? (v.tovarlar || []).filter(id => !q2 || (tvN(id).nom || '').toLowerCase().includes(q2)) : [];
+        const t3 = jadval(A, { rows, ust: [{ n: 'Наименование', k: id => A.esc(tvN(id).nom || ''), w: 300 }, { n: 'Дата создания', k: id => A.sanaVaqt((v.tvSana || {})[id] || ''), w: 120 }, { n: 'Кем создан', k: () => 'apteka', w: 90 },
+          { n: 'Дата изменения', k: id => A.sanaVaqt((v.tvSana || {})[id] || ''), w: 120 }, { n: 'Кем изменен', k: () => 'apteka', w: 90 }] }); t3.querySelector('table').style.width = '100%'; w2.appendChild(t3); }
+      jd();
+    }
+    function vForma(v) {
+      const t = A.h('div'); const F = { fio: fld(A, 'Ф.И.О', 'text', v ? v.fio : ''), izoh: fld(A, 'Описание', 'ta', v ? v.izoh || '' : '') }; t.append(F.fio, F.izoh);
+      F.fio.querySelector('.v').setAttribute('data-t', 'vk-fio'); F.izoh.querySelector('.v').setAttribute('data-t', 'vk-izoh');
+      modal(A, 'Представитель товаров', v ? 'Редактировать' : 'Новый', t, 400, [['Сохранить', '', () => {
+        const fio = String(F.fio.v || '').trim(); if (!fio) { F.fio.hint('Обязательное поле'); return false; }
+        if (v) Object.assign(v, { fio, izoh: String(F.izoh.v || '').trim(), ozgardi: vaqt5(A) });
+        else VK().push({ id: 'vk' + Date.now(), fio, izoh: String(F.izoh.v || '').trim(), tovarlar: [], yaratildi: vaqt5(A), faol: true });
+        A.saqla(); A.xabar('Успешно'); chizL(); }]]);
+    }
+    chizL(); chizO();
+    A.dop5.vForma = vForma;
   });
   // «Система скидок» (a5-skidka): yorliqlar Все | Активные | Прошедшие | Проблемные позиции; ← · Удалить(Отменить) (o'chiq) · Создать · ⟳ · Экспорт (o'chiq) · Импорт/Экспорт · Фильтр · Поиск
   AdminSim.sahifa('dop-skidka', (A, bd) => {
     const { jadval, btn, syncB, fltB, qB, fld, modal } = U(); const { h } = A;
     const bC = btn(A, 'Создать', '', () => forma());
     const bE = A.h('span', 'm5-ex', 'Экспорт'); bE.style.cssText = 'border:none;color:rgba(0,0,0,.26);background:rgba(0,0,0,.12)';
-    A.sarlavha('Система скидок', { orqaga: () => A.och('dop'), tugmalar: [delB(A, 'Удалить(Отменить)'), bC, syncB(A), bE, btn(A, 'Импорт/Экспорт', 'or'), fltB(A), qB(A)] });
+    A.sarlavha('Система скидок', { orqaga: () => A.och('dop'), tugmalar: [delB(A, 'Удалить(Отменить)'), bC, syncB(A), bE, U().ieBtn(A, 'Система скидок'), fltB(A), qB(A)] });
     const box = h('div', 'm5-part'); box.style.cssText = 'top:5px;bottom:6px';
     const tabs = h('div', 'm5-tabs', '<span style="color:#3873D3">Все</span><span class="on" style="color:#22A45D;border-bottom-color:#22A45D">Активные</span><span style="color:#E5484D">Прошедшие</span><span style="color:#E5484D">Проблемные позиции</span>');
     const CBX = '<span class="ch-cb"></span>';

@@ -141,7 +141,11 @@
       const tbs = [...app.querySelectorAll('.ov table'), ...bd.querySelectorAll('table')].filter(t => t.offsetParent); const tb = tbs[0]; if (!tb) return A.xabar('Отсутствуют данные', 'w');
       const tx = c => c.textContent.replace(/\s+/g, ' ').trim(); const tr = [...tb.querySelectorAll('tr')]; const bosh = tr.find(r => r.querySelector('th'));
       const ust = bosh ? [...bosh.children].map(tx) : []; const qat = tr.filter(r => r !== bosh && r.querySelector('td') && !/Отсутствуют данные/.test(r.textContent)).map(r => [...r.children].map(tx));
-      const sar = (hd.querySelector('.tt') || {}).textContent || 'Экспорт'; X.yukla(sar.trim() + '.xlsx', ust, qat); };
+      const sar = (A.excel.nom || (hd.querySelector('.tt') || {}).textContent || 'Экспорт'); A.excel.nom = null; X.yukla(sar.trim() + '.xlsx', ust, qat); };
+    // «Печать» (o'quvchi rejimi, 16.12): element nusxasi brauzerning chop etish oynasida (haqiqiy Admin ham brauzer chop etishini ochadi)
+    A.chop = (el, sar) => { const f = document.createElement('iframe'); f.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px'; document.body.appendChild(f);
+      const css = [...document.querySelectorAll('style')].map(x => x.outerHTML).join(''); const d = f.contentDocument; d.open(); d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(sar || 'Печать')}</title>${css}<style>body{background:#fff;font:12px Roboto,Arial,sans-serif}table{border-collapse:collapse}td,th{border:1px solid #ccc;padding:3px 6px}</style></head><body><div class="ad">${el.outerHTML}</div></body></html>`); d.close();
+      setTimeout(() => { f.contentWindow.focus(); f.contentWindow.print(); setTimeout(() => f.remove(), 1000); }, 200); };
     A.sarlavha = (tt, o = {}) => {
       hd.innerHTML = '';
       if (o.orqaga) { const b = h('span', 'bk', svg('<path d="M15 6l-6 6 6 6"/>', 12, '#fff', 3)); b.onclick = o.orqaga; hd.appendChild(b); }

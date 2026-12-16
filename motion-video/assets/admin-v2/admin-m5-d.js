@@ -115,6 +115,45 @@
 
   // ---------- umumiy qismlar ----------
   function btn(A, matn, cls, fn) { const b = A.h('span', 'm5-btn ' + (cls || ''), matn); if (fn) b.onclick = fn; return b; }
+  // «Импорт/Экспорт» (Система баллов / скидок) — haqiqiy test Admin 1.1.8 (16.12): menyu «Экспорт» | «Импорт»; «Импорт» → «Настройки импорта»:
+  //   ◉ Импорт на уровне товара / ○ Импорт на уровне партии · Филиалы (☐ Выбрать все филиалы + ro'yxat) · izoh · ☑ Удалить существующие данные и перезаписать при импорте · «Применить».
+  //   «Применить» dan keyin fayl tanlanadi; Excel shabloni manbada yo'q — simulyatsiyada fayl qabul qilinmaydi (xabar). «Экспорт» — jadvalni Excel'ga.
+  function ieBtn(A, nom) {
+    const b = btn(A, 'Импорт/Экспорт', 'or'); b.setAttribute('data-t', 'ie');
+    b.onclick = e => {
+      e.stopPropagation(); const old = A.app.querySelector('.m5-iedd'); if (old) return old.remove();
+      const r = b.getBoundingClientRect(), ar = A.app.getBoundingClientRect(), sk = ar.width / A.app.offsetWidth || 1;
+      const dd = A.h('div', 'mm-dd m5-iedd', '<div data-t="ie-ex">Экспорт</div><div data-t="ie-im">Импорт</div>');
+      dd.style.cssText = `position:absolute;z-index:50;left:${(r.left - ar.left) / sk}px;top:${(r.bottom - ar.top) / sk + 2}px;min-width:150px;background:#fff;box-shadow:0 4px 14px rgba(0,0,0,.2);border-radius:4px;font-size:13px`;
+      dd.querySelectorAll('div').forEach(x => x.style.cssText = 'padding:9px 14px;cursor:pointer');
+      dd.querySelector('[data-t=ie-ex]').onclick = () => { dd.remove(); A.excel.nom = nom; A.excel(); };
+      dd.querySelector('[data-t=ie-im]').onclick = () => { dd.remove(); ieImport(A); };
+      A.app.appendChild(dd); setTimeout(() => document.addEventListener('click', () => dd.remove(), { once: true }), 0);
+    };
+    return b;
+  }
+  function ieImport(A) {
+    const { h } = A; const t = h('div'); let daraja = 'tovar', hammasi = false, ochir = true; const fil = new Set();
+    const chiz = () => {
+      const rb = (k, m) => `<label data-t="ie-${k}" style="display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer"><span style="width:14px;height:14px;border-radius:50%;border:2px solid ${daraja === k ? '#1976D2' : '#888'};display:grid;place-items:center">${daraja === k ? '<i style="width:8px;height:8px;border-radius:50%;background:#1976D2"></i>' : ''}</span>${m}</label>`;
+      t.innerHTML = rb('tovar', 'Импорт на уровне товара') + rb('partiya', 'Импорт на уровне партии') +
+        `<div style="margin-top:14px;font-size:12px;color:#555">Филиалы</div><label data-t="ie-hammasi" style="display:flex;gap:6px;font-size:12px;margin:6px 0;cursor:pointer"><input type="checkbox"${hammasi ? ' checked' : ''}>Выбрать все филиалы</label>
+        <div data-t="ie-fil" style="border:1px solid #CBD2DB;border-radius:4px;min-height:30px;padding:4px 8px;font-size:12px">${A.D.filiallar.map(f => `<label style="display:block"><input type="checkbox" data-f="${A.esc(f.id)}"${hammasi || fil.has(f.id) ? ' checked' : ''}> ${A.esc(A.filNom(f.id))}</label>`).join('')}</div>
+        <div style="font-size:12px;color:#555;margin:6px 0 12px">Если филиалы не выбраны, баллы применяются ко всем филиалам</div>
+        <label data-t="ie-ochir" style="display:flex;gap:8px;align-items:center;cursor:pointer"><input type="checkbox"${ochir ? ' checked' : ''}>Удалить существующие данные и перезаписать при импорте</label>`;
+      t.querySelector('[data-t=ie-tovar]').onclick = () => { daraja = 'tovar'; chiz(); };
+      t.querySelector('[data-t=ie-partiya]').onclick = () => { daraja = 'partiya'; chiz(); };
+      t.querySelector('[data-t=ie-hammasi] input').onchange = e => { hammasi = e.target.checked; chiz(); };
+      t.querySelectorAll('[data-f]').forEach(c => c.onchange = () => { c.checked ? fil.add(c.dataset.f) : fil.delete(c.dataset.f); });
+      t.querySelector('[data-t=ie-ochir] input').onchange = e => { ochir = e.target.checked; };
+    };
+    chiz();
+    modal(A, 'Настройки импорта', '', t, 460, [['Применить', '', () => {
+      const fi = document.createElement('input'); fi.type = 'file'; fi.accept = '.xlsx,.xls';
+      fi.onchange = () => { if (fi.files[0]) A.xabar('Импорт: в симуляции файл не загружается', 'w'); };
+      fi.click();
+    }]]);
+  }
   const syncB = (A, fn) => btn(A, SYNC, 'ic', () => { fn ? fn() : A.yangila(); A.xabar('Обновлено'); });
   const fltB = (A, fn) => { const b = A.h('span', 'm5-flt', 'Фильтр<i></i>'); if (fn) b.onclick = fn; return b; };
   const exB = (A, dis) => { const b = A.h('span', 'm5-ex', 'Экспорт EXCEL'); if (dis) b.style.color = '#BDBDBD'; b.onclick = () => A.excel(); return b; };
@@ -542,7 +581,7 @@
     const bC = btn(A, 'Создать', '', () => forma());
     // tugmalar — haqiqiy 1.1.8 (solishtirish-admin.md 0-bo'lim 9-band): Удалить(Отменить) (o'chiq) · Создать · ⟳ · Экспорт (o'chiq) · Импорт/Экспорт (to'q sariq) · Фильтр · Поиск
     const ochiqB = m => { const x = h('span', 'm5-btn dis', m); x.style.cssText = 'color:rgba(0,0,0,.26);background:rgba(0,0,0,.12);border:none'; return x; };
-    const bIE = btn(A, 'Импорт/Экспорт', 'or', () => A.xabar('Импорт/Экспорт: simulyatsiyada fayl yuklanmaydi', 'w'));
+    const bIE = ieBtn(A, 'Система баллов');
     A.sarlavha('Система баллов', { orqaga: () => A.och('dop'), tugmalar: [ochiqB('Удалить(Отменить)'), bC, syncB(A), ochiqB('Экспорт'), bIE, fltB(A), qB(A)] });
     const box = h('div', 'm5-part'); box.style.cssText = 'top:6px;bottom:6px';
     const RANG = ['', '#22A45D', '#E5484D'];
@@ -616,7 +655,7 @@
     return { 'баллы': D.kassa.ball.length };
   });
   AdminSim.motivFio = FIO;
-  AdminSim.m5 = { jadval, fld, ck, modal, btn, syncB, fltB, exB, qB, PEN, SAV, GEAR, LUP, SYNC, DN, KAL };
+  AdminSim.m5 = { jadval, fld, ck, modal, btn, ieBtn, syncB, fltB, exB, qB, PEN, SAV, GEAR, LUP, SYNC, DN, KAL };
 
   // ---------- qobiqqa ilgaklar (admin.js ga tegmasdan) ----------
   // 1) «Мотивация» guruhi: sahifa emas — bosilganda faqat ichki menyu ochiladi («Управления» kabi; Otajon aka «11. Мотивация» 00:00)

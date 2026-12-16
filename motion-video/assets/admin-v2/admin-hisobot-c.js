@@ -172,7 +172,7 @@
   }
   function dopF(A, nom, c, yopildi) {
     const t = A.h('div'); const Q = dpQ(A, nom); const F = maydonlar(A, c, t, true, Q);
-    const md = A.modal('Фильтр', t, { w: 574, tugmalar: [['Показать таблицу', '', () => { if (Q) Object.assign(Q, dpYig(c, F)); yopildi && yopildi(); dopJ(A, nom, c); }], ['Экспортировать в EXCEL', '', () => { A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'); return false; }]] });
+    const md = A.modal('Фильтр', t, { w: 574, tugmalar: [['Показать таблицу', '', () => { if (Q) Object.assign(Q, dpYig(c, F)); yopildi && yopildi(); dopJ(A, nom, c); }], ['Экспортировать в EXCEL', '', () => { if (Q) Object.assign(Q, dpYig(c, F)); yopildi && yopildi(); dopJ(A, nom, c); A.excel.nom = nom; A.excel(); A.app.querySelectorAll('.hb-fov').forEach(x => x.remove()); }]] });
     md.el.classList.add('hb-md', 'hb-dmd'); md.el.querySelector('.mh span').innerHTML = `Фильтр <span style="margin-left:4px;color:#1F2937">|</span><small>${A.esc(nom)}</small>`;
     const x = md.el.querySelector('.mh .x'); const ox = x.onclick; x.onclick = () => { ox(); yopildi && yopildi(); };
     yopDd(md.el);

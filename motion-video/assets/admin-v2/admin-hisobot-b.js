@@ -272,6 +272,9 @@
         const tx = l => { const e = g(l); return e ? (e.querySelector('.tx') || {}).textContent || '' : ''; }; S.obB = tx('Оборачиваемость, больше'); S.dbB = tx('Дни без продаж, больше');
         if (TL()) { const fn = tx('Филиалы').split(', '); S.fil = A.D.filiallar.filter(f => fn.includes(A.filNom(f.id))).map(f => f.id); }   // o'quvchi rejimi: tanlangan filiallar ham hisobga olinadi
         F.yop(); A.och(sah); };
+      // «Экспортировать в EXCEL» — shu jadval ochilib, Excel faylga (16.12)
+      const exB = [...F.el.querySelectorAll('.mf .btn')].find(x => x.textContent.trim() === 'Экспортировать в EXCEL');
+      if (exB) exB.onclick = () => { btn.onclick(); A.excel.nom = +bi === 2 ? 'Оборачиваемость сводный' : 'Оборачиваемость'; A.excel(); };
       A.hbDopBtn = btn; }); }); };
   const ob0 = AdminSim.build;
   AdminSim.build = (...a) => { const A = ob0(...a); const och0 = A.och; A.och = (...b) => { const r = och0(...b); try { ulaDop(A); } catch (e) { console.warn(e); } return r; }; ulaDop(A); return A; };
