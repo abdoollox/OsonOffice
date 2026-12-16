@@ -292,7 +292,7 @@
       { n: 'Кем изменен', k: x => A.esc(x.kim), w: 70 }, { n: 'Дата изменения', k: x => A.sanaVaqt(x.yaratildi), w: 110 }] });
     bd.appendChild(tb);
     A.sarlavha('Погашения долга торговых точек', { orqaga: () => A.och('tt-eshe'), tugmalar: [A.tugma('Добавить', '', () => pogForma(A)), A.qidiruv(v => { q = v; tb.qayta(ruy()); }), A.yangilaTugma(),
-      A.filtrTugma(() => filtrOyna(A, 'tt-pog')), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))] });
+      A.filtrTugma(() => filtrOyna(A, 'tt-pog')), A.tugma('Экспорт EXCEL', 'gh', () => A.excel())] });
     A.t118.pog = { tb, yangi: f => pogForma(A, f) };
   }
   function pogForma(A, fid) {
@@ -355,7 +355,7 @@
       const md = A.modal('Фильтр', t, { w: 480, keng: true, tugmalar: [['Сбросить', 'rd', () => { A._f118['tt-vz'] = {}; A.yangila(); }], ['Применить', '', () => { A._f118['tt-vz'] = { dan: F.dan.iso || dan, po: F.po.iso || po }; A.yangila(); }]] });
       md.el.classList.add('hb-md', 'f118'); A.t118.filtr = { el: md.el, F, btn: U.fBtn(md.el), qol: () => U.fBtn(md.el)('Применить').click() }; return md;
     };
-    A.sarlavha('Взаиморасчеты c торговыми точками', { orqaga: () => A.och('tt-eshe'), tugmalar: [A.yangilaTugma(), A.filtrTugma(filtr), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))] });
+    A.sarlavha('Взаиморасчеты c торговыми точками', { orqaga: () => A.och('tt-eshe'), tugmalar: [A.yangilaTugma(), A.filtrTugma(filtr), A.tugma('Экспорт EXCEL', 'gh', () => A.excel())] });
     A.t118.vz = { tb, rows, filtr, akt: id => aktSverki(A, id) };
   }
   // «Акт сверки c: <ТТ>» (etalon tt-akt-sverki.png): Сальдо на начало / Сальдо на конец; Поиск · Дата c (Сегодня) | По · Обновить · Экспорт EXCEL · Добавить;
@@ -377,7 +377,7 @@
     const sd = U.sanaF(A, 'Дата c', dan, { bugun: true }), sp = U.sanaF(A, 'По', po); sd.style.flex = sp.style.flex = '1'; sd.style.marginBottom = sp.style.marginBottom = '0';
     let md = null;
     const yb = A.tugma('Обновить', 'lt', () => { md.yop(); aktSverki(A, fid, { dan: sd.iso || dan, po: sp.iso || po }); });
-    const eb = A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'));
+    const eb = A.tugma('Экспорт EXCEL', 'gh', () => A.excel());
     const db = A.tugma('Добавить', '', () => pogForma(A, fid));
     bar.append(qi, sd, sp, yb, eb, db); t.appendChild(bar);
     const ust = [{ n: 'Дата', k: x => A.sana(x.sana), w: 96 }, { n: 'Содержание', k: x => A.esc(x.mazmun), w: 160, o: 'n' }, { n: 'Дебет', k: x => dot(x.db, 0), o: 'n', w: 120, jm: r => dot(yig(r, 'db'), 0) },

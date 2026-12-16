@@ -287,7 +287,7 @@
   const qidB = (A, ph, v, fn) => { const s = A.h('label', 'hb-q', `<input placeholder="${ph}">${LUP}`); const i = s.querySelector('input'); i.value = v || ''; i.oninput = () => fn(i.value.trim().toLowerCase()); return s; };
   const syB = (A, fn, tq) => { const b = A.h('span', 'hb-sy' + (tq ? ' tq' : ''), SYNC); b.onclick = () => { fn ? fn() : A.yangila(); A.xabar('Обновлено'); }; return b; };
   const ftB = (A, fn) => { const b = A.h('span', 'hb-ft', 'Фильтр<span class="dt"></span>'); b.onclick = fn; return b; };
-  const exB = A => { const b = A.h('span', 'hb-ex', 'Экспорт EXCEL'); b.onclick = () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'); return b; };
+  const exB = A => { const b = A.h('span', 'hb-ex', 'Экспорт EXCEL'); b.onclick = () => A.excel(); return b; };
 
   // jadval: { ust:[{n, nh, k, w, o, cls, jm, key}], rows, jami:bool, stk:{nh, k(r)}, sel(r), onRow(r,i,tr), ichki(tr,r,i), key }
   function jadval(A, o) {

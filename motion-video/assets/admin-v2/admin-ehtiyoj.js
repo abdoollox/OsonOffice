@@ -104,7 +104,7 @@
   AdminSim.sahifa('otchet-ehtiyoj', (A, bd) => {
     const { D, h } = A; const Mm = AdminM3.tayyorla(D);
     const S = soz(D, Mm);
-    const exB = A.tugma('Экспорт EXCEL', 'ehx', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'));
+    const exB = A.tugma('Экспорт EXCEL', 'ehx', () => A.excel());
     const opB = A.tugma('Отправить в OsonPrice', 'ehx', () => A.xabar('Отправить в OsonPrice: simulyatsiyada yuborilmaydi', 'w'));
     // asl: «Фильтр» — faqat matn, qizil nuqta tugmaning o'zida; yonida alohida voronka belgisi yo'q (etalon ehtiyoj-jadval.png)
     const fT = A.filtrTugma(filtr); fT.querySelectorAll('svg,.fsep').forEach(e => e.remove());

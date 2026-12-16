@@ -117,7 +117,7 @@
   function btn(A, matn, cls, fn) { const b = A.h('span', 'm5-btn ' + (cls || ''), matn); if (fn) b.onclick = fn; return b; }
   const syncB = (A, fn) => btn(A, SYNC, 'ic', () => { fn ? fn() : A.yangila(); A.xabar('Обновлено'); });
   const fltB = (A, fn) => { const b = A.h('span', 'm5-flt', 'Фильтр<i></i>'); if (fn) b.onclick = fn; return b; };
-  const exB = (A, dis) => { const b = A.h('span', 'm5-ex', 'Экспорт EXCEL'); if (dis) b.style.color = '#BDBDBD'; b.onclick = () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'); return b; };
+  const exB = (A, dis) => { const b = A.h('span', 'm5-ex', 'Экспорт EXCEL'); if (dis) b.style.color = '#BDBDBD'; b.onclick = () => A.excel(); return b; };
   const qB = A => A.h('span', 'm5-q', '<span>Поиск (F2)</span>' + LUP);
   // jadval: ust [{n, k, w, o, sa, wr}], rows; o: { jami(rows)->[...] , ik(r)->html, gear, sel(r), onRow, ichki }
   function jadval(A, o) {

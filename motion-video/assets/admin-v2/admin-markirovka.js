@@ -163,7 +163,7 @@
     const M = malumot(A);
     const sy = h('span', 'mkd-hd-ic', SYNC); sy.onclick = () => { ochir(); A.xabar('Обновлено'); };
     const ft = h('span', 'mkd-ft', `<span>Фильтр</span><span class="fv">${VOR}<i></i></span>`); ft.onclick = () => A.xabar('Фильтр: simulyatsiyada barcha EDO kirimlari ko\'rsatilmoqda', 'w');
-    const ex = h('span', 'mkd-ex', `<span>Экспорт EXCEL</span><b>${XLS}</b>`); ex.onclick = () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w');
+    const ex = h('span', 'mkd-ex', `<span>Экспорт EXCEL</span><b>${XLS}</b>`); ex.onclick = () => A.excel();
     A.sarlavha(NOM, { orqaga: () => A.och('otchet'), tugmalar: [sy, ft, ex] });
     const tabs = h('div', 'mkd-tabs', '<span>Детализация товаров</span><span>История маркировок</span>');
     bd.appendChild(tabs);

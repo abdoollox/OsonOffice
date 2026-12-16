@@ -172,7 +172,7 @@
     // ro'yxat jami qatorida «Наценка» — o'rtacha foiz (asl «4.1» 28:43: 16,94%)
     const jmN = () => { const jm = tb.querySelector('tr.jm'); if (!jm) return; const i = ust.findIndex(u => u.n === 'Наценка') + 1; let x = 0, c = 0; royxat().forEach(k => { const s = summa(k); x += s.xarid; c += s.chakana; }); if (jm.children[i]) jm.children[i].textContent = dot(x ? (c / x - 1) * 100 : 0) + '%'; };
     const q0 = tb.qayta; tb.qayta = r => { q0(r); jmN(); }; jmN();
-    A.sarlavha('Поступление', { qm: true, tugmalar: [A.tugma('Создать', '', () => yangiKirim(A), true), A.yangilaTugma(), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w')), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(royxat()); })] });
+    A.sarlavha('Поступление', { qm: true, tugmalar: [A.tugma('Создать', '', () => yangiKirim(A), true), A.yangilaTugma(), A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(royxat()); })] });
   });
 
   // hujjat jadvali ustunlari (asl «4.2» 02:24 «Настройки таблицы» tartibi). o.akt — faollashtirilgan: qizil kataklar yo'q, «Реф. цена»/«Дата реф. цен» yo'q (asl 27:51)
@@ -327,7 +327,7 @@
     A.toliq(true);
     const akt = k.holat === 'Активированный';
     const S = summa(k);
-    const exl = () => A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'));
+    const exl = () => A.tugma('Экспорт EXCEL', 'gh', () => A.excel());
     // asl 18:26 / 27:51: «Экспорт EXCEL» yonida kichik hujjat belgisi; faollashtirilganda «Активировать» qatori yo'q, sarlavhada «?» yo'q
     A.sarlavha('Поступление', { orqaga: () => A.och('postuplenie'), qm: !akt, tugmalar: akt
       ? [A.tugma('Создать перемещение', '', () => A.och('ishod', null) || A.xabar("Ko'chirish «Исходящее перемещение → Создать» orqali", 'w')),
@@ -504,7 +504,7 @@
     const yan = h('span', 'kr-ic', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>'); yan.onclick = () => A.yangila();
     const pb = A.tugma('Подбор товаров', 'gr kr-bb', () => A.och('podbor', k.id)); pb.appendChild(h('span', 'kr-bi', CHEVB));
     const qd = A.qidiruv(() => {}); qd.classList.add('kr-q');
-    A.sarlavha('Поступление / Редактирование', { orqaga: () => A.och('kirim', k.id), tugmalar: [og, qd, yan, pb, A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w')), h('span', 'kr-xi', DOCI)] });
+    A.sarlavha('Поступление / Редактирование', { orqaga: () => A.och('kirim', k.id), tugmalar: [og, qd, yan, pb, A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), h('span', 'kr-xi', DOCI)] });
     k._ozg = k._ozg || [];
     const MAY = { 'Покупная цена': 'x', 'Наценка': 'u', 'Розничная цена': 'c', 'Цена за шт.': 's', 'Срок годн.': 'm' };
     const qiy = (q, f) => f === 'x' ? dot(q.xaridCheg) : f === 'u' ? dot((q.chakana / q.xaridCheg - 1) * 100) : f === 'c' ? dot(q.chakana) : f === 's' ? dot(q.chakana / q.qadoqdagi) : A.sana(q.muddat);

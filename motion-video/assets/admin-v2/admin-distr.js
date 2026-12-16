@@ -181,7 +181,7 @@
   AdminSim.sahifa('distrDoc', (A, bd, id) => {
     const { D, h } = A; const x = M(A).distrlar.find(z => z.id === id); if (!x) return A.och('distr');
     uslub(A); A.toliq(true); const tahrir = x.holat === 'Редактируется'; const S = summa(A, x);
-    A.sarlavha('Дистрибуция', { orqaga: () => A.och('distr'), tugmalar: [A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))]
+    A.sarlavha('Дистрибуция', { orqaga: () => A.och('distr'), tugmalar: [A.tugma('Экспорт EXCEL', 'gh', () => A.excel())]
       .concat(tahrir ? [A.tugma('Удалить', 'rd', () => AdminSim.ochirOyna(A, () => { M(A).distrlar = M(A).distrlar.filter(z => z !== x); A.saqla(); A.och('distr'); }))]
         : [A.tugma('Показать по филиалам', '', () => A.och('distr-fil'))]) });   // faollashtirilgan (etalon otajon/o3-dis-hujjat-aktiv, 12.2 [13:49]): «Удалить» o'rnida ko'k «Показать по филиалам»
     const ust0 = h('div', 'kr-top'); bd.appendChild(ust0);
@@ -466,7 +466,7 @@
   AdminSim.sahifa('otchet-ehtiyoj', (A, bd) => {
     const { D, h } = A; const Mm = M(A);
     const S = Mm.ehtSoz || (Mm.ehtSoz = { filial: 'f2', analiz: [], dan: AdminData.kunQosh(D.bugun, -30), gacha: D.bugun, minmax: false, yaxlit: 'Вверх', kunlar: 10, otkazKun: 10, abc: [80, 95, 99, 99.99], nolYashir: true });
-    A.sarlavha('Потребность', { orqaga: () => A.och('otchet'), tugmalar: [A.filtrTugma(filtr), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))] });
+    A.sarlavha('Потребность', { orqaga: () => A.och('otchet'), tugmalar: [A.filtrTugma(filtr), A.tugma('Экспорт EXCEL', 'gh', () => A.excel())] });
     const r = AdminM3.ehtiyoj(D, { filial: S.filial, analizFil: S.analiz, dan: S.dan, gacha: S.gacha, kunlar: S.kunlar, otkazKun: S.otkazKun, minmax: S.minmax, yaxlit: S.yaxlit, abc: S.abc, nolYashir: S.nolYashir }).sort((a, b) => a.nalichie - b.nalichie);
     bd.appendChild(A.jadval({ qatorlar: r, ustunlar: [{ n: 'Oson ID', k: z => 120000 + parseInt(z.tovar.slice(1)) * 37, o: 'n', w: 70 }, { n: 'Наименование', k: z => A.esc(A.tovar(z.tovar).nom), w: 260 },
       { n: 'Производитель', k: z => A.esc(A.tovar(z.tovar).ich), w: 130 }, { n: 'Продажа от ' + A.sana(S.dan), k: z => A.fmtq(z.sotuv), o: 'n', w: 100 }, { n: 'Текущий остаток', k: z => A.fmtq(z.qoldiq), o: 'n', w: 80 },

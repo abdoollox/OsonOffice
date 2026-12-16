@@ -69,7 +69,7 @@
     pastCh();
     // asl «Списание» ro'yxati (etalon spisanie-royxat, 1.1.7): «Создать» — «+»siz, «Обновить» — och ko'k, belgisiz
     const yng = tur === 'spis' ? A.tugma('Обновить', 'lt', () => { sinx(A); A.yangila(); A.xabar('Обновлено'); }) : A.yangilaTugma(() => { sinx(A); A.yangila(); });
-    A.sarlavha(K.nom, { qm: true, tugmalar: [A.tugma('Создать', '', () => yangi(A, tur), tur !== 'spis'), yng, A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w')), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
+    A.sarlavha(K.nom, { qm: true, tugmalar: [A.tugma('Создать', '', () => yangi(A, tur), tur !== 'spis'), yng, A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
     A.m3Jadval = tb;
   }
   AdminSim.sahifa('spisanie', (A, bd, holat) => royxat(A, bd, 'spis', holat));
@@ -196,7 +196,7 @@
     A.toliq(true);
     const tahrir = x.holat === 'Редактируется'; const S = summa(A, x);
     A.sarlavha(K.nom, { orqaga: () => A.och(K.menyu), tugmalar: (tahrir ? [A.tugma('Удалить', 'rd', () => AdminSim.ochirOyna(A, () => { M(A)[K.ruy] = M(A)[K.ruy].filter(z => z !== x); A.saqla(); A.och(K.menyu); }))] : [])
-      .concat([A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))]) });
+      .concat([A.tugma('Экспорт EXCEL', 'gh', () => A.excel())]) });
     const ust0 = h('div', 'kr-top'); bd.appendChild(ust0);
     const tg = h('div', 'kr-lt');
     const bAkt = A.tugma('Активировать', '', aktiv), bRed = A.tugma('Редактировать', 'kr-wb', () => tahrir ? tahrirOyna() : A.xabar('Документ активирован', 'w'));
@@ -379,7 +379,7 @@
     const yan = h('span', 'kr-ic', '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 0 1-14 5.3M4 12a8 8 0 0 1 14-5.3"/><path d="M18 3v4h-4M6 21v-4h4"/></svg>', 'background:#4A8FEA');
     yan.onclick = () => { A.yangila(); A.xabar('Обновлено'); };
     A.toliq(true);
-    A.sarlavha('Текущие остатки', { orqaga: () => A.och('otchet'), tugmalar: [dey, qd, yan, fT, A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))] });
+    A.sarlavha('Текущие остатки', { orqaga: () => A.och('otchet'), tugmalar: [dey, qd, yan, fT, A.tugma('Экспорт EXCEL', 'gh', () => A.excel())] });
     if (S.q) qd.querySelector('input').value = S.q;
     const tb = A.jadval({ jami: ['Сумма покупная', 'Сумма розничная'], ustunlar: ust, qatorlar: ruy() });
     bd.appendChild(tb);

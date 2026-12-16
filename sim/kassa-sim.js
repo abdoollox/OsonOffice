@@ -1150,6 +1150,39 @@
       }
     }
     // ---------- hisobotlar ----------
+    // «Отчеты» → «Движение товара» [T7 34:52–35:45, kadr 2098 s]: Дата с / по, «⟳ Обновить», havola «Детализация» → Admin, o'ngda «Экспорт»;
+    // Поиск; yuqorida tovarlar (kassa nusxasidan), pastda tanlangan tovar bo'yicha hujjatlar (sotuv/qaytarish cheklari). «Обновить» bosilmaguncha jadval bo'sh (kadrdagidek)
+    function dvijOyna() {
+      const m = oyna('Движение товара', 2400, 1180, {});
+      const yil = (() => { const d = new Date(D().bugun); d.setFullYear(d.getFullYear() - 1); return d.toISOString().slice(0, 10); })();
+      const d1 = inp(yil, { tur: 'date', t: 'dv-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'dv-d2', w: 190 });
+      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить';
+      const lnk = h('a', '', 'Для подробной информации воспользуйтесь отчетом "Детализация" на админ портале.', 'color:#0000EE;text-decoration:underline;cursor:pointer'); lnk.dataset.t = 'dv-detal';
+      lnk.onclick = e => { e.stopPropagation(); m.yop(); adminOch('otchet-detal'); };
+      const bE = tugma('▦ Экспорт', eksport(m, 'Движение товара')); bE.dataset.t = 'b-Экспорт'; bE.style.marginLeft = 'auto';
+      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, bOb, lnk, bE); m.bd.appendChild(bar);
+      const qq = inp('', { t: 'dv-q' }); qq.placeholder = 'Введите текст для поиска...'; qq.style.flex = '1';
+      const bar2 = h('div', 'bar'); bar2.append(h('span', '', 'Поиск'), qq); m.bd.appendChild(bar2);
+      const tw = h('div', 'tw', '', 'flex:1.4'); m.bd.appendChild(tw); const tw2 = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw2);
+      const USTP = [['', () => ''], ['Дата и время', () => ''], ['№ документа', () => ''], ['Количество', () => ''], ['Кол-во', () => ''], ['Тип документ', () => ''], ['Кассир', () => '']];
+      const USTT = [['', () => ''], ['Наименование', r => esc(r.t.nom)], ['Приход дата', r => sanaRu(r.s.sana)], ['Приход...', r => fq(r.prix, r.t.qadoq), 'n'], ['Остат...', r => fq(r.s.dona, r.t.qadoq), 'n'],
+        ['Цена', r => `<b>${nf(r.s.narx)}</b>`, 'n'], ['Срок г...', r => sanaRu(r.s.muddat)], ['Серия', r => esc(r.s.seriya || '')], ['Мест...', r => esc(r.t.joy || '')], ['Производитель', r => esc(r.t.ich)],
+        ['Поставщик', r => esc(r.post)], ['ИКПУ/МХИК', r => esc(r.t.ikpu || '')], ['Штрих-код', r => esc(r.t.shtrix || '')], ['Доп. штрих-код', () => ''], ['НДС', () => '12', 'n'], ['Вариа...', () => '']];
+      let L = null;
+      const docs = tid => K().cheklar.filter(c => c.filial === F() && c.holat === 'Закрыто' && c.sana >= d1.value && c.sana <= d2.value && c.qatorlar.some(q => q.tovar === tid))
+        .map(c => ({ c, q: c.qatorlar.find(q => q.tovar === tid) }));
+      const past = tid => { tw2.innerHTML = ''; const R2 = tid ? docs(tid) : [];
+        tw2.appendChild(jadval([['', () => ''], ['Дата и время', x => sanaRu(x.c.sana) + ' ' + x.c.vaqt], ['№ документа', x => x.c.n, 'n'], ['Количество', x => (x.c.tip === 'Возврат' ? '-' : '') + (x.q.dona / TV(x.q.tovar).qadoq).toFixed(6).replace('.', ','), 'n'],
+          ['Кол-во', x => fq(x.q.dona, TV(x.q.tovar).qadoq)], ['Тип документ', x => x.c.tip], ['Кассир', x => esc(x.c.kassir)]], R2, { cls: x => x.c.tip === 'Возврат' ? 'voz' : '' })); };
+      function chiz() { tw.innerHTML = ''; const q = qq.value.trim().toLowerCase(); const R = (L || []).filter(r => !q || r.t.nom.toLowerCase().includes(q) || (r.t.shtrix || '').includes(q));
+        tw.appendChild(jadval(USTT, R, { bos: r => past(r.t.id) })); past(null); }
+      function ch() {
+        const sn = snap().t; const sot = {}; K().cheklar.filter(c => c.filial === F() && c.holat === 'Закрыто').forEach(c => c.qatorlar.forEach(q => { sot[q.tovar] = (sot[q.tovar] || 0) + (c.tip === 'Возврат' ? -q.dona : q.dona); }));
+        L = Object.keys(sn).map(id => ({ t: TV(id), s: sn[id], prix: sn[id].dona + Math.max(0, sot[id] || 0), post: '' })).filter(r => r.t && (!r.s.sana || r.s.sana <= d2.value)).sort((a, b) => a.t.nom.localeCompare(b.t.nom));
+        chiz(); }
+      qq.oninput = () => L && chiz();
+      tw.appendChild(jadval(USTT, [])); tw2.appendChild(jadval(USTP, []));
+    }
     function ballOyna() {
       const m = oyna('Система баллов', 1700, 860, { tugmalar: [['Закрыть', () => m.yop()]] });
       const tabs = h('div', 'tabs2', '<span class="on" data-t="tab-aktiv">Активный</span><span data-t="tab-moi">Мои балы</span>'); m.bd.appendChild(tabs);
@@ -1229,7 +1262,7 @@
       'Денежные операции': el => dd(...tagida(el), [['Клиенты', null, { sub: [['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['Взаиморасчеты', () => adminOch('klient-vz')]] }],
         ['Поставщики', null, { sub: [['Оплата поставщикам', postOplOyna], ['Взаиморасчеты', () => adminOch('vzaimo')]] }], ['Приход/Расход', pulOqimOyna]]),
       'Поиск по филиалам': () => filialQidir(ui.sel ? TV(ui.sel).nom : ''),
-      'Отчеты': el => dd(...tagida(el), [['Мотивация', yoq('Мотивация')], ['Система баллов', ballOyna], ['Движение товара', yoq('Движение товара')], ['Детализация', () => adminOch('otchet-detal')],
+      'Отчеты': el => dd(...tagida(el), [['Мотивация', yoq('Мотивация')], ['Система баллов', ballOyna], ['Движение товара', dvijOyna], ['Детализация', () => adminOch('otchet-detal')],
         ['Продажа по кассирам', kassirSotuv], ['История маркировки', markTarix], ['Рецепты DMED', yoq('Рецепты DMED')]]),   // R16 16-04-58: hech bir band o'chiq emas; «Детализация» — Admin hisobotiga [T7 05:11, 35:45]
       'Отказ': el => dd(...tagida(el), [['Добавить', () => otkazOyna(ui.sel)], ['Список', otkazRoyxat], ['Автоотказ', avtoOtkazOyna, { ck: !!K().autoOtkaz }]]),
       // [T7 38:23]: «Входящие» / «Исходящие» — Admin'dagi tegishli bo'limni ochadi; kutilayotgan ko'chirish bo'lsa menyu ko'k miltillaydi (R16 kadrlarida ham ko'k)

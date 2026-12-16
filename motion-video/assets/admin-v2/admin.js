@@ -135,6 +135,13 @@
     }
 
     // --- sarlavha: A.sarlavha('Поставщики', { orqaga, tugmalar:[el...], qm })
+    // «Экспорт EXCEL» (o'quvchi rejimi, sim-excel.js ulangan bo'lsa): sahifadagi ko'rinib turgan birinchi jadval .xlsx bo'lib yuklanadi (ustunlar — ekrandagidek);
+    // video rejimida (SimExcel yo'q) — avvalgidek ogohlantirish
+    A.excel = nom => { const X = window.SimExcel; if (!X) return A.xabar((nom || 'Экспорт EXCEL') + ': simulyatsiyada fayl yuklanmaydi', 'w');
+      const tbs = [...app.querySelectorAll('.ov table'), ...bd.querySelectorAll('table')].filter(t => t.offsetParent); const tb = tbs[0]; if (!tb) return A.xabar('Отсутствуют данные', 'w');
+      const tx = c => c.textContent.replace(/\s+/g, ' ').trim(); const tr = [...tb.querySelectorAll('tr')]; const bosh = tr.find(r => r.querySelector('th'));
+      const ust = bosh ? [...bosh.children].map(tx) : []; const qat = tr.filter(r => r !== bosh && r.querySelector('td') && !/Отсутствуют данные/.test(r.textContent)).map(r => [...r.children].map(tx));
+      const sar = (hd.querySelector('.tt') || {}).textContent || 'Экспорт'; X.yukla(sar.trim() + '.xlsx', ust, qat); };
     A.sarlavha = (tt, o = {}) => {
       hd.innerHTML = '';
       if (o.orqaga) { const b = h('span', 'bk', svg('<path d="M15 6l-6 6 6 6"/>', 12, '#fff', 3)); b.onclick = o.orqaga; hd.appendChild(b); }

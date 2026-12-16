@@ -118,7 +118,7 @@
       { n: 'Дата изменения', k: v => A.sanaVaqt(v.ozgardi || v.yaratildi), w: 110 }, { n: 'Кем изменен', k: () => 'apteka', w: 70 }] });
     bd.appendChild(tb);
     A.sarlavha('Инвентаризация (v2)', { qm: true, tugmalar: [A.tugma('Создать', '', () => yangi(A), true), A.yangilaTugma(() => { M(A).hujjatlar.forEach(v => sinx(A, v, true)); A.saqla(); A.yangila(); }),
-      A.tugma('Экспорт в Excel', 'gh', () => A.xabar('Экспорт в Excel: simulyatsiyada fayl yuklanmaydi', 'w')), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
+      A.tugma('Экспорт в Excel', 'gh', () => A.excel()), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
     A.inv2 = Object.assign(A.inv2 || {}, { tb, yangi: () => yangi(A) });
   });
 
@@ -214,7 +214,7 @@
     const qora = v.holat === 'Черновик', akt = v.holat === 'Активированные';
     const S = summa(A, v);
     const tug = qora ? [A.tugma('Удалить', 'rd', () => AdminSim.ochirOyna(A, () => { M(A).hujjatlar = M(A).hujjatlar.filter(x => x !== v); A.saqla(); A.och('invent2'); }))]
-      : [A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w')), A.tugma('Печать', 'lt', () => A.xabar('Печать: simulyatsiyada chop etilmaydi', 'w'))];
+      : [A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.tugma('Печать', 'lt', () => A.xabar('Печать: simulyatsiyada chop etilmaydi', 'w'))];
     A.sarlavha('Инвентаризация (v2)', { orqaga: () => A.och('invent2'), tugmalar: tug });
     const ust0 = h('div', 'kr-top'); bd.appendChild(ust0);
     const tg = h('div', 'kr-lt');

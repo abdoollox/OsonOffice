@@ -472,7 +472,7 @@
     const { D, h } = A; const Mm = M(A);
     const ist = tur === 'istisno', ruy = ist ? Mm.istisnolar : Mm.vitrina;
     const nom = ist ? 'Ассортиментное исключение' : 'Выкладка';
-    A.sarlavha(nom, { orqaga: () => A.och('dop'), tugmalar: [A.tugma(ist ? 'Создать' : 'Добавить', '', yangi, true)].concat(ist ? [] : [A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'))]).concat([A.qidiruv(() => {})]) });
+    A.sarlavha(nom, { orqaga: () => A.och('dop'), tugmalar: [A.tugma(ist ? 'Создать' : 'Добавить', '', yangi, true)].concat(ist ? [] : [A.tugma('Экспорт EXCEL', 'gh', () => A.excel())]).concat([A.qidiruv(() => {})]) });
     bd.appendChild(A.jadval({ qatorlar: ruy, ustunlar: [{ n: 'Наименование', k: r => A.esc(A.tovar(r.tovar).nom), w: 320 }, { n: 'Производитель', k: r => A.esc(A.tovar(r.tovar).ich), w: 180 }, { n: 'Филиал', k: r => A.filial(r.filial).nom, w: 160 }]
       .concat(ist ? [{ n: 'Кем создан', k: () => 'apteka', w: 90 }, { n: 'Дата создания', k: r => A.sanaVaqt(r.vaqt), w: 120 }, { n: '', k: () => '<span data-d style="color:#E31B23;cursor:pointer">▮</span>', w: 24 }] : [{ n: 'Кол-во', k: r => r.soni, o: 'n', w: 80 }]),
       ichki: (tr, r) => { const d = tr.querySelector('[data-d]'); if (d) d.onclick = () => A.modal('Уведомление об удалении', '<div>Вы не можете вернуть свое действие</div>', { w: 340, keng: true, tugmalar: [['Отменить', 'wh'], ['Подтвердить', '', () => { Mm.istisnolar = Mm.istisnolar.filter(x => x !== r); A.saqla(); A.yangila(); }]] }); } }));

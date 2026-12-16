@@ -73,7 +73,7 @@
     const { D, h } = A; A.vz = A.vz || { sana: D.bugun, tab: 'Должники' };
     const sana = h('label', 'vz-sana', `<input type="date" value="${A.vz.sana}">`);
     sana.querySelector('input').onchange = e => { A.vz.sana = e.target.value; A.yangila(); };
-    const ex = A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'));
+    const ex = A.tugma('Экспорт EXCEL', 'gh', () => A.excel());
     ex.insertAdjacentHTML('beforeend', '<span class="xl"><svg viewBox="0 0 24 24" width="18" height="18"><path d="M5 2h9l5 5v15H5z" fill="#4B5563"/><path d="M12 9v7M9 13l3 3 3-3" stroke="#fff" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span>');
     A.sarlavha('Взаиморасчеты', { tugmalar: [sana, A.yangilaTugma(() => A.yangila()), ex, A.qidiruv(() => {})] });
     A.vzSana = sana.querySelector('input');
@@ -110,7 +110,7 @@
     const ap = h('div', null, null, 'position:absolute;left:10px;right:10px;top:14px;height:40px;display:flex;align-items:center;justify-content:flex-end;gap:10px');
     const qd = A.qidiruv(() => {}); qd.style.width = '240px';
     ap.appendChild(qd); ap.insertAdjacentHTML('beforeend', sm('Дата с', A.sana(dan), true) + sm('По', A.sana(gacha)));
-    const ob = A.tugma('Обновить', 'lt', () => { A.yangila(); A.xabar('Обновлено'); }), ex = A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'));
+    const ob = A.tugma('Обновить', 'lt', () => { A.yangila(); A.xabar('Обновлено'); }), ex = A.tugma('Экспорт EXCEL', 'gh', () => A.excel());
     ex.style.border = '1px solid #9AA0A8';
     ap.append(ob, ex, h('span', null, '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#111" stroke-width="1.8"><circle cx="7" cy="7" r="3"/><path d="M2 18a5 5 0 0 1 10 0zM14 4h8v16h-8zM18 4v16"/></svg>', 'width:34px;height:34px;border:1px solid #9AA0A8;border-radius:4px;display:grid;place-items:center'));
     bd.appendChild(ap);

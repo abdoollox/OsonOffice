@@ -138,7 +138,7 @@
       if (!qt.length) bosJami(jd, ust, ['Кол-во по программе']);
     }
     pastCh();
-    A.sarlavha('Инвентаризация', { qm: true, tugmalar: [A.tugma('Создать', '', () => yangi(A), true), A.yangilaTugma(() => { sinxHamma(A); A.yangila(); }), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w')), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
+    A.sarlavha('Инвентаризация', { qm: true, tugmalar: [A.tugma('Создать', '', () => yangi(A), true), A.yangilaTugma(() => { sinxHamma(A); A.yangila(); }), A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
   });
   const pozSoni = v => v.holat === 'В ожидании' ? 0 : v.qatorlar.length;
 

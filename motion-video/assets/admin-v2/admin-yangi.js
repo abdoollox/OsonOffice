@@ -55,7 +55,7 @@
   const jinsKor = j => ({ 'Мужской': 'Мужчина', 'Женский': 'Женщина' })[j] || j || '';
   AdminSim.mijozlar = mijozlar;
   AdminSim.submenyu('klient', [['klient', 'Клиенты'], ['klient-pl', 'Платежи'], ['klient-vz', 'Взаиморасчеты']]);
-  const eksport = A => A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w'));
+  const eksport = A => A.tugma('Экспорт EXCEL', 'gh', () => A.excel());
   AdminSim.sahifa('klient', (A, bd) => {
     const { D } = A; const L = mijozlar(D);
     let q = A._klQ || '';
@@ -207,7 +207,7 @@
       { n: 'Описание', k: x => A.esc(x.izoh), w: 200 }, { n: 'Пользователь', k: x => A.esc(x.kim), w: 100 }, { n: 'Дата и время', k: x => A.sanaVaqt(x.vaqt), w: 130 },
       { n: 'Филиал', k: x => A.filNom(x.filial), w: 180 }] });
     bd.appendChild(tb);
-    A.sarlavha('Оплата поставщикам', { tugmalar: [A.tugma('Создать', '', () => forma(A, null, () => tb.qayta(ruy())), true), A.yangilaTugma(), A.tugma('Экспорт EXCEL', 'gh', () => A.xabar('Экспорт EXCEL: simulyatsiyada fayl yuklanmaydi', 'w')), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
+    A.sarlavha('Оплата поставщикам', { tugmalar: [A.tugma('Создать', '', () => forma(A, null, () => tb.qayta(ruy())), true), A.yangilaTugma(), A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
     A.oplata = { tb, yangi: () => forma(A, null, () => tb.qayta(ruy())) };
   });
 
