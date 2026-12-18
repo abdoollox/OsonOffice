@@ -256,7 +256,7 @@
   function kursId() { if (/^\d+$/.test(kurs || '')) return kurs; const d = +dars; return d >= 70649 && d <= 70738 ? '3784' : '3369'; }
   function darsgaQayt() {
     if (!exApp) return false;
-    const p = /^\d+$/.test(dars || '') ? exApp.route.navigate('/courses/:page([0-9]+)/:courseId([0-9]+)/study/:lessonId([0-9]+)', { page: '1', courseId: kursId(), lessonId: String(dars) }) : exApp.route.back();
+    const p = /^\d+$/.test(dars || '') ? exApp.route.navigate('/courses/:page([0-9]+)/:courseId([0-9]+)/study/:lessonId([0-9]+)', { page: '1', courseId: kursId(), lessonId: String(dars), tab: 'practice' }) : exApp.route.back();
     Promise.resolve(p).catch(() => {}); return true;
   }
   function topKorsat(html, qayt) {
