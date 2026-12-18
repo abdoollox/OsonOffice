@@ -29,7 +29,8 @@ main { max-width: 640px; margin: 0 auto; padding: var(--s4) var(--s4) calc(var(-
 .bosh { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s4); }
 .bosh h1 { font-size: 22px; font-weight: 700; }
 .rol { font: 600 13px var(--f-head); padding: 2px var(--s2); border-radius: var(--r-s); background: var(--c-primary-soft); color: var(--c-primary); }
-.jonli { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--c-faint); font-variant-numeric: tabular-nums; }
+.o-ng { margin-left: auto; display: flex; align-items: center; gap: var(--s2); }
+.jonli { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--c-faint); font-variant-numeric: tabular-nums; }
 .jonli i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-done); }
 .jonli.eski i { background: var(--c-bad); }
 
@@ -169,3 +170,7 @@ details.quti[open] > summary { border-bottom: 1px solid var(--c-line); }
 a.qator { text-decoration: none; color: inherit; }
 .tugma.keng { width: 100%; flex: none; margin-top: var(--s4); padding: 0 var(--s3); text-align: center; }
 .hero .ball { background: var(--c-card); }
+/* to'liq ekran: Telegram tugmalari (yopish, menyu) ustiga chiqmaslik uchun xavfsiz chegaradan pastda boshlanadi */
+.tola-tugma { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--c-line); border-radius: var(--r); background: var(--c-card); cursor: pointer; color: var(--c-muted); }
+.tola-tugma .ik { width: 18px; height: 18px; }
+html.tola main { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + var(--s3)); }

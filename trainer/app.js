@@ -2,7 +2,7 @@
 //   admin — hammasi + odamlar; HR — hamma buyurtma va ariza, tugmalar (Joylash, Rad etish, nomzodni rad etish); rahbar — o'z buyurtmalari;
 //   nomzod — o'z arizasi holati va ochiq vakansiyalar. Tugma bosilsa amal VPS navbatiga tushadi, bot (Abdulloh kompyuteri) bir necha soniyada bajaradi.
 // Brauzerda ko'rish: ?namuna=admin|hr|rahbar|nomzod (namuna.js).
-import { IK } from './ikonlar.js?v=20261218a';
+import { IK } from './ikonlar.js?v=20261218b';
 
 const API = 'https://updater-api.osonacademy.uz/trainer-api';
 const tg = window.Telegram?.WebApp;
@@ -18,6 +18,24 @@ function mavzu() {
   try { tg?.setHeaderColor(bg); tg?.setBackgroundColor(bg); } catch {}
 }
 tg?.ready(); tg?.expand(); mavzu(); tg?.onEvent?.('themeChanged', mavzu);
+
+// To'liq ekran (Abdulloh, 18.12: «xohishga qarab»): sarlavhadagi tugma; tanlov Telegram bulutida eslab qolinadi (CloudStorage — har qurilmada bir xil)
+// va panel keyingi safar o'sha holatda ochiladi. Telegram 8.0+ kerak; eskisida tugma ko'rinmaydi.
+const TOLA = !!tg?.isVersionAtLeast?.('8.0') && typeof tg.requestFullscreen === 'function';
+const tolaBelgila = () => document.documentElement.classList.toggle('tola', !!tg?.isFullscreen);
+function tolaAlmashtir() {
+  if (!TOLA) return;
+  const yoq = !tg.isFullscreen;
+  yoq ? tg.requestFullscreen() : tg.exitFullscreen();
+  try { tg.CloudStorage?.setItem('tolaekran', yoq ? '1' : '0'); } catch {}
+}
+if (TOLA) {
+  tg.onEvent('fullscreenChanged', () => { tolaBelgila(); chiz(); });
+  tg.onEvent('fullscreenFailed', (e) => { if (e?.error !== 'ALREADY_FULLSCREEN') xabarcha("Bu qurilmada to'liq ekran ishlamaydi", true); });
+  tolaBelgila();
+  try { tg.CloudStorage?.getItem('tolaekran', (x, v) => { if (!x && v === '1' && !tg.isFullscreen) tg.requestFullscreen(); }); } catch {}
+}
+const tolaTugma = () => (TOLA ? `<button class="tola-tugma" data-tola aria-label="${tg.isFullscreen ? "To'liq ekrandan chiqish" : "To'liq ekran"}" title="${tg.isFullscreen ? "To'liq ekrandan chiqish" : "To'liq ekran"}">${ik(tg.isFullscreen ? 'minimize-2' : 'maximize-2')}</button>` : '');
 
 const S = { d: null, tab: 'jarayon', ekran: null, xato: null };
 const ROL = { admin: 'Admin', hr: 'HR', rahbar: "Bo'lim rahbari", nomzod: 'Nomzod' };
@@ -113,7 +131,7 @@ const aQator = (a) => `<button class="qator ariza ${a.holat === 'rad' ? 'xato' :
 // ── ekranlar ──
 function bosh() {
   const d = S.d;
-  const head = `<header class="bosh"><h1>Oson Trainer</h1><span class="rol">${esc(ROL[d.rol] || d.rol)}</span>${d.rol !== 'nomzod' ? jonli() : ''}</header>`;
+  const head = `<header class="bosh"><h1>Oson Trainer</h1><span class="rol">${esc(ROL[d.rol] || d.rol)}</span><span class="o-ng">${d.rol !== 'nomzod' ? jonli() : ''}${tolaTugma()}</span></header>`;
   if (d.rol === 'nomzod') return head + nomzodBosh();
   if (d.rol === 'rahbar') return head + `<h2 class="bolim">Mening buyurtmalarim</h2>` +
     (d.buyurtmalar.length ? d.buyurtmalar.map(bQator).join('') : `<p class="bosh-yoq">Hali buyurtma yo'q. Xodim kerak bo'lsa — botga yozing.</p>`);
@@ -224,6 +242,7 @@ ilova.addEventListener('click', async (e) => {
   if (t.dataset.b) return ochish({ b: t.dataset.b });
   if (t.dataset.a) return ochish({ a: t.dataset.a });
   if ('orqa' in t.dataset) return orqaga();
+  if ('tola' in t.dataset) return tolaAlmashtir();
   if (t.dataset.joyla) {
     const b = buyurtma(t.dataset.joyla);
     if (await tasdiq(`«${b.lavozim}» e'loni ${S.d.kanal || 'kanal'}ga joylansinmi?`)) amal('joyla', b.id);
