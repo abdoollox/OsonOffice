@@ -21,15 +21,15 @@ const ar = [
   { id: 'A-001', vakansiya: 'B-001', ism: 'Aziz Karimov', telefon: '+998901112233', tg: { id: 9, username: 'aziz_k' }, joy: 'Toshkent, Chilonzor',
     tajriba: "2 yil dorixonada kassir, 1 yil kompyuter servisida Windows o'rnatganman", javoblar: [j('Qaysi kassa dasturida ishlagansiz?', 'Oson Kassa va 1C'), j('Printer ulashda qanday muammoga duch kelgansiz?', "Drayver topilmadi — saytdan yuklab o'rnatdim"), j('Qachondan ishga chiqa olasiz?', 'Dushanbadan')],
     rezyume: { nomi: 'Aziz_Karimov_CV.pdf' }, vaqt: '2026-12-18 18:02', holat: 'suhbat',
-    suhbat: { vaqt: kun(1, '15:00'), joy: 'Ofis, 3-qavat, HR xonasi', holat: 'tasdiq', ism: 'HR mutaxassisi' },
+    suhbat: { vaqt: kun(1, '15:00'), joy: 'Ofis, 3-qavat, HR xonasi', holat: 'tasdiq', kim: 3, ism: 'HR mutaxassisi' },
     baho: { ball: 8, sabab: "Windows va Oson Kassa tajribasi bor, dorixona jarayonini biladi.", mos: ['Oson Kassa tajribasi', "Windows o'rnatgan"], xavf: ["Rus tili darajasi noma'lum"] } },
   { id: 'A-002', vakansiya: 'B-001', ism: 'Dilnoza Rahimova', telefon: '+998935554433', tg: { id: 10 }, joy: 'Toshkent, Yunusobod',
     tajriba: 'Universitetni bitiryapman, amaliyotda IT bo\'limida', javoblar: [j('Qaysi kassa dasturida ishlagansiz?', "Ishlamaganman, lekin tez o'rganaman"), j('Qachondan ishga chiqa olasiz?', 'Yanvardan')],
     rezyume: null, vaqt: '2026-12-18 18:20', holat: 'suhbat',
-    suhbat: { vaqt: kun(2, '11:30'), joy: 'Ofis, 3-qavat, HR xonasi', holat: 'boshqa-vaqt', nomzod_izoh: 'Juma kuni 14:00 dan keyin', ism: 'HR mutaxassisi' }, baho: { ball: 5, sabab: 'Tajriba kam, lekin IT amaliyoti bor.', mos: ['IT amaliyoti'], xavf: ['Kassa tajribasi yo\'q'] } },
+    suhbat: { vaqt: kun(2, '11:30'), joy: 'Ofis, 3-qavat, HR xonasi', holat: 'boshqa-vaqt', nomzod_izoh: 'Juma kuni 14:00 dan keyin', kim: 2, ism: "Bo'lim rahbari" }, baho: { ball: 5, sabab: 'Tajriba kam, lekin IT amaliyoti bor.', mos: ['IT amaliyoti'], xavf: ['Kassa tajribasi yo\'q'] } },
   { id: 'A-004', vakansiya: 'B-001', ism: 'Jasur Toshmatov', telefon: '+998901234567', tg: { id: 12 }, joy: 'Toshkent, Sergeli', tajriba: '1 yil IT yordam',
     javoblar: [j('Qaysi kassa dasturida ishlagansiz?', 'Oson Kassa')], rezyume: null, vaqt: '2026-12-18 19:05', holat: 'suhbat',
-    suhbat: { vaqt: kun(0, '17:00'), joy: 'Onlayn: Google Meet', holat: 'taklif', ism: 'HR mutaxassisi' },
+    suhbat: { vaqt: kun(0, '17:00'), joy: 'Onlayn: Google Meet', holat: 'taklif', kim: 3, ism: 'HR mutaxassisi' },
     baho: { ball: 7, sabab: 'IT yordam tajribasi bor.', mos: ['Oson Kassa'], xavf: [] } },
   { id: 'A-003', vakansiya: 'B-001', ism: 'Sardor Olimov', telefon: '+998977778899', tg: { id: 11 }, joy: 'Samarqand', tajriba: "yo'q",
     javoblar: [j('Qaysi kassa dasturida ishlagansiz?', 'bilmayman')], rezyume: null, vaqt: '2026-12-18 18:31', holat: 'rad',
@@ -38,9 +38,9 @@ const ar = [
 const odamlar = { 2: { rol: 'rahbar', ism: "Bo'lim rahbari" }, 3: { rol: 'hr', ism: 'HR mutaxassisi' }, 1: { rol: 'admin', ism: 'Abdulloh' } };
 const vaqt = '2026-12-18 18:40:00';
 export const NAMUNA = {
-  admin: { rol: 'admin', ism: 'Abdulloh', vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar, odamlar },
-  hr: { rol: 'hr', ism: 'HR mutaxassisi', vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar },
-  rahbar: { rol: 'rahbar', ism: "Bo'lim rahbari", vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar },
+  admin: { rol: 'admin', id: 1, ism: 'Abdulloh', vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar, odamlar },
+  hr: { rol: 'hr', id: 3, ism: 'HR mutaxassisi', vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar },
+  rahbar: { rol: 'rahbar', id: 2, ism: "Bo'lim rahbari", vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar },
   nomzod: { rol: 'nomzod', ism: 'Aziz', vaqt, kanal: '@osonapteka_jobs', arizalar: [{ ...ar[0], baho: undefined }],
     ochiq: [{ id: 'B-001', lavozim: 'Texnik yordam mutaxassisi', ish_joyi: 'Toshkent, ofis', havola: 'https://t.me/osonapteka_jobs/2' }] },
 };

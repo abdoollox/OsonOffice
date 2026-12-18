@@ -231,7 +231,7 @@ html.tola main { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg
   border: 0; border-left: 3px solid var(--c-wait-strong); border-radius: var(--r-s); background: var(--c-wait-soft); cursor: pointer; }
 .hodisa.tayyor { border-left-color: var(--c-done); background: var(--c-done-soft); }
 .hodisa.xato { border-left-color: var(--c-bad); background: var(--c-bad-soft); }
-.h-vaqt { grid-row: span 3; font: 700 16px var(--f-head); font-variant-numeric: tabular-nums; display: grid; }
+.h-vaqt { grid-row: span 4; font: 700 16px var(--f-head); font-variant-numeric: tabular-nums; display: grid; }
 .h-vaqt small { font: 600 12px var(--f-head); color: var(--c-faint); }
 .h-nom { font-weight: 600; overflow-wrap: anywhere; }
 .h-ost { font-size: 13px; color: var(--c-muted); overflow-wrap: anywhere; }
@@ -257,3 +257,6 @@ html.tola main { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg
   .oyna { border-radius: 16px; margin-bottom: 10vh; }
   .parda { align-items: center; }
 }
+.h-kim { display: inline-flex; align-items: center; gap: 3px; }
+.h-kim .ik { width: 12px; height: 12px; }
+.kal-bugun[aria-pressed="true"] { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }

@@ -4,7 +4,7 @@
 // Kalendar (18.12): suhbatlar haftalik ko'rinishda (HR va rahbar); arizadan «Suhbatga taklif» — sana, soat, joy → nomzodga botda taklif.
 // To'g'ridan-to'g'ri ochish: bot xabaridagi «Panelda ochish» — ?ochish=a_A-001 | b_B-001 | kalendar (shaxsiy chat) yoki startapp (guruh).
 // Brauzerda ko'rish: ?namuna=admin|hr|rahbar|nomzod (namuna.js).
-import { IK } from './ikonlar.js?v=20261218d';
+import { IK } from './ikonlar.js?v=20261218e';
 
 const API = 'https://updater-api.osonacademy.uz/trainer-api';
 const tg = window.Telegram?.WebApp;
@@ -43,10 +43,13 @@ const tolaTugma = () => (TOLA ? `<button class="tola-tugma" data-tola aria-label
 const S = { d: null, tab: 'jarayon', ekran: null, xato: null };
 const ROL = { admin: 'Admin', hr: 'HR', rahbar: "Bo'lim rahbari", nomzod: 'Nomzod' };
 const HR = () => ['admin', 'hr'].includes(S.d?.rol);
+// suhbatni o'tkazadigan odam vaqtini o'zi belgilaydi (Abdulloh, 18.12): HR yoki vakansiya rahbari (rahbar faqat o'z vakansiyalarini ko'radi)
+const SUHBATCHI = () => HR() || S.d?.rol === 'rahbar';
+const meniki = (a) => String(a.suhbat?.kim) === String(S.d?.id);
 
 // ── ma'lumot ──
 async function yukla() {
-  if (NAMUNA) { S.d = structuredClone((await import('./namuna.js?v=20261218d')).NAMUNA[NAMUNA] || {}); chiz(); return boshlashOch(); }
+  if (NAMUNA) { S.d = structuredClone((await import('./namuna.js?v=20261218e')).NAMUNA[NAMUNA] || {}); chiz(); return boshlashOch(); }
   if (!INIT) { S.xato = "Bu panel Telegram'da, Oson Trainer botidagi «Panel» tugmasi orqali ochiladi."; return chiz(); }
   try {
     const r = await fetch(`${API}/men`, { cache: 'no-store', headers: { 'X-Init-Data': INIT } });
@@ -117,7 +120,7 @@ const sanaUz = (k) => `${+k.slice(8, 10)}-${OYLAR[+k.slice(5, 7) - 1]}, ${KUNLAR
 // suhbat holati: matn va rang (kut — ko'k, tayyor — yashil, xato — qizil)
 const SUHBAT = { taklif: ['Javob kutilmoqda', 'kut'], tasdiq: ['Keladi', 'tayyor'], 'boshqa-vaqt': ["Boshqa vaqt so'radi", 'xato'], bekor: ['Bekor qilindi', 'xato'] };
 const faol = (a) => (a.suhbat && a.suhbat.holat !== 'bekor' ? a.suhbat : null);
-const suhbatlar = () => (S.d.arizalar || []).filter(faol).sort((p, q) => p.suhbat.vaqt.localeCompare(q.suhbat.vaqt));
+const suhbatlar = () => (S.d.arizalar || []).filter(faol).filter((a) => !S.meniki || meniki(a)).sort((p, q) => p.suhbat.vaqt.localeCompare(q.suhbat.vaqt));
 function jonli() {
   const v = S.d?.vaqt ? new Date(S.d.vaqt.replace(' ', 'T') + '+05:00') : null;
   const daq = v ? Math.round((Date.now() - v) / 60000) : null;
@@ -196,7 +199,8 @@ function bosh() {
 const kelgusi = () => suhbatlar().filter((a) => a.suhbat.vaqt.slice(0, 10) >= bugunT());
 const hodisa = (a, qisqa) => { const s = a.suhbat, [m, k] = SUHBAT[s.holat];
   return `<button class="hodisa ${k}" data-a="${esc(a.id)}"><b class="h-vaqt">${qisqa ? '' : `<small>${esc(sana(s.vaqt).slice(0, 5))}</small>`}${esc(s.vaqt.slice(11, 16))}</b>
-    <span class="h-nom">${esc(a.ism)}</span><span class="h-ost">${esc(buyurtma(a.vakansiya)?.lavozim || a.vakansiya)}</span><span class="h-holat">${esc(m)}</span></button>`; };
+    <span class="h-nom">${esc(a.ism)}</span><span class="h-ost">${esc(buyurtma(a.vakansiya)?.lavozim || a.vakansiya)}</span>
+    ${s.ism ? `<span class="h-ost h-kim">${ik('user')}${meniki(a) ? 'siz' : esc(s.ism)}</span>` : ''}<span class="h-holat">${esc(m)}</span></button>`; };
 // haftalik kalendar: telefonda — kunlar ro'yxati (bo'sh kun ixcham), kompyuterda — 7 ustun
 function kalendar() {
   const bugun = bugunT();
@@ -208,7 +212,8 @@ function kalendar() {
   const shu = sb.filter((a) => kunlar.includes(a.suhbat.vaqt.slice(0, 10)));
   return `<div class="kal-bosh"><button class="kal-t" data-hafta="-1" aria-label="Oldingi hafta">${ik('chevron-left')}</button>
       <h2>${esc(oraliq)}</h2><button class="kal-t" data-hafta="1" aria-label="Keyingi hafta">${ik('chevron-right')}</button>
-      ${S.hafta ? `<button class="kal-bugun" data-hafta="0">Bugun</button>` : ''}<span class="kal-son">${shu.length ? `${shu.length} ta suhbat` : 'suhbat yo\'q'}</span></div>
+      ${S.hafta ? `<button class="kal-bugun" data-hafta="0">Bugun</button>` : ''}
+      ${(S.d.arizalar || []).some((a) => faol(a) && !meniki(a)) || S.meniki ? `<button class="kal-bugun" data-meniki aria-pressed="${!!S.meniki}">${S.meniki ? 'Hammasi' : 'Faqat meniki'}</button>` : ''}<span class="kal-son">${shu.length ? `${shu.length} ta suhbat` : 'suhbat yo\'q'}</span></div>
     <div class="kal">${kunlar.map((k) => {
       const bu = sb.filter((a) => a.suhbat.vaqt.startsWith(k));
       return `<section class="kun${k === bugun ? ' bugun' : ''}${k < bugun ? ' otgan' : ''}${bu.length ? '' : ' bosh'}" aria-label="${esc(sanaUz(k))}">
@@ -266,9 +271,9 @@ function suhbatBlok(a) {
   const [m, k] = SUHBAT[s.holat];
   return `<section class="hero ${k}"><p class="hero-yorliq">${ik('calendar')}Suhbat · ${esc(m)}</p>
     <p class="hero-matn">${esc(sanaUz(s.vaqt.slice(0, 10)))}, ${esc(s.vaqt.slice(11, 16))}</p>
-    <p class="hero-izoh">${esc(s.joy)}${s.ism ? ` · belgiladi: ${esc(s.ism)}` : ''}</p>
+    <p class="hero-izoh">${esc(s.joy)}${s.ism ? ` · o'tkazadi: <b>${meniki(a) ? 'siz' : esc(s.ism)}</b>` : ''}</p>
     ${s.nomzod_izoh ? `<p class="hero-izoh"><b>Nomzodga qulay vaqt:</b> «${esc(s.nomzod_izoh)}»</p>` : ''}
-    ${HR() ? `<div class="tugmalar"><button class="tugma${s.holat === 'boshqa-vaqt' ? '' : ' oddiy'}" data-suhbat="${esc(a.id)}">${ik('calendar')}Vaqtni o'zgartirish</button>
+    ${SUHBATCHI() ? `<div class="tugmalar"><button class="tugma${s.holat === 'boshqa-vaqt' ? '' : ' oddiy'}" data-suhbat="${esc(a.id)}">${ik('calendar')}Vaqtni o'zgartirish</button>
       <button class="tugma ikkinchi" data-sbekor="${esc(a.id)}">${ik('calendar-x')}Bekor qilish</button></div>` : ''}</section>`;
 }
 // suhbatga taklif oynasi: sana, soat, joy (oxirgi ishlatilgan joy eslab qolinadi); tanlangan kundagi boshqa suhbatlar ko'rinadi
@@ -278,7 +283,8 @@ function suhbatSora(a) {
     const joy0 = s?.joy || localStorage.getItem('trainer-suhbat-joy') || S.d.suhbat_joyi || suhbatlar().at(-1)?.suhbat?.joy || '';
     const p = Object.assign(document.createElement('div'), { className: 'parda' });
     p.innerHTML = `<form class="oyna" role="dialog" aria-modal="true" aria-labelledby="oyna-s"><h2 id="oyna-s">${s ? "Suhbat vaqtini o'zgartirish" : 'Suhbatga taklif'}</h2>
-      <p>${esc(a.ism)} — nomzodga botda taklif boradi, u «Kelaman» yoki «Boshqa vaqt kerak» deb javob beradi. 1 soat oldin eslatma ketadi.</p>
+      <p>Suhbatni <b>siz</b> o'tkazasiz${s?.ism && !meniki(a) ? ` (oldin — ${esc(s.ism)})` : ''} — o'zingizga qulay vaqtni tanlang. ${esc(a.ism)}ga botda taklif boradi,
+      u «Kelaman» yoki «Boshqa vaqt kerak» deb javob beradi. 1 soat oldin ikkalangizga eslatma ketadi.</p>
       <div class="maydonlar"><label>Sana<input type="date" name="sana" min="${bugun}" value="${esc(s?.vaqt.slice(0, 10) || kunQosh(bugun, 1))}" required></label>
         <label>Soat<input type="time" name="soat" step="900" value="${esc(s?.vaqt.slice(11, 16) || '10:00')}" required></label></div>
       <label class="maydon">Joy — manzil yoki onlayn havola<input name="joy" maxlength="200" value="${esc(joy0)}" placeholder="Masalan: Ofis, 3-qavat" required></label>
@@ -286,8 +292,8 @@ function suhbatSora(a) {
       <div class="tugmalar"><button type="button" class="tugma oddiy" data-y>Bekor qilish</button><button class="tugma">${ik('send')}Taklif yuborish</button></div></form>`;
     const f = p.querySelector('form');
     const band = () => {
-      const k = f.sana.value, x = suhbatlar().filter((y) => y.id !== a.id && y.suhbat.vaqt.startsWith(k));
-      p.querySelector('.band').innerHTML = k ? (x.length ? `Shu kuni: ${x.map((y) => `<b>${esc(y.suhbat.vaqt.slice(11, 16))}</b> ${esc(y.ism)}`).join(', ')}` : "Shu kuni boshqa suhbat yo'q.") : '';
+      const k = f.sana.value, x = (S.d.arizalar || []).filter((y) => faol(y) && meniki(y) && y.id !== a.id && y.suhbat.vaqt.startsWith(k));
+      p.querySelector('.band').innerHTML = k ? (x.length ? `Shu kuni sizda: ${x.map((y) => `<b>${esc(y.suhbat.vaqt.slice(11, 16))}</b> ${esc(y.ism)}`).join(', ')}` : "Shu kuni sizda boshqa suhbat yo'q.") : '';
     };
     const yop = (v) => { p.remove(); ok(v); };
     f.sana.addEventListener('input', band); band();
@@ -315,7 +321,7 @@ function arizaEkran(id) {
       ${a.baho ? `<div style="display:flex;gap:var(--s3);align-items:center;margin-top:var(--s2)">${ball(a)}<p class="hero-matn" style="margin:0">${esc(a.baho.sabab)}</p></div>
         ${(a.baho.mos || []).map((x) => `<p class="plus">${esc(x)}</p>`).join('')}${(a.baho.xavf || []).map((x) => `<p class="minus">${esc(x)}</p>`).join('')}
         <p class="hero-izoh">Baho — yordam. Qaror HR'da.</p>` : `<p class="hero-matn">Baho yo'q</p>`}
-      ${HR() && a.holat !== 'rad' ? `<div class="tugmalar">${faol(a) ? '' : `<button class="tugma" data-suhbat="${esc(a.id)}">${ik('calendar')}Suhbatga taklif</button>`}<button class="tugma ikkinchi" data-rada="${esc(a.id)}">${ik('user-x')}Rad etish</button></div>` : ''}
+      ${SUHBATCHI() && a.holat !== 'rad' ? `<div class="tugmalar">${faol(a) ? '' : `<button class="tugma" data-suhbat="${esc(a.id)}">${ik('calendar')}Suhbatga taklif</button>`}${HR() ? `<button class="tugma ikkinchi" data-rada="${esc(a.id)}">${ik('user-x')}Rad etish</button>` : ''}</div>` : ''}
     </section>${suhbatBlok(a)}
     <div class="aloqa" style="margin-bottom:var(--s4)"><a class="tugma oddiy" href="tel:${esc(a.telefon)}">${ik('phone')}${esc(a.telefon)}</a>
       ${a.tg?.username ? `<a class="tugma oddiy" href="https://t.me/${esc(a.tg.username)}">${ik('send')}@${esc(a.tg.username)}</a>` : ''}</div></div>
@@ -339,6 +345,7 @@ tg?.BackButton?.onClick(orqaga);
 ilova.addEventListener('click', async (e) => {
   const t = e.target.closest('button,a'); if (!t) return;
   if (t.dataset.tab) { S.tab = t.dataset.tab; return chiz(); }
+  if ('meniki' in t.dataset) { S.meniki = !S.meniki; return chiz(); }
   if (t.dataset.hafta) { S.hafta = t.dataset.hafta === '0' ? 0 : (S.hafta || 0) + +t.dataset.hafta; return chiz(); }
   if (t.dataset.suhbat) {
     const a = S.d.arizalar.find((x) => x.id === t.dataset.suhbat);
