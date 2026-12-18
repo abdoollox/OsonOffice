@@ -11,7 +11,8 @@
   var v = new URLSearchParams(location.search).get('v') || '';
   if (!/^\d+\.\d+-(xodim|mijoz)$/.test(v)) { document.getElementById('m').textContent = 'Vazifa ko\'rsatilmagan. Darsdagi havolani qayta bosing.'; return; }
   var d = new URLSearchParams(location.search).get('d') || '';
-  var u = 'https://oson.exode.biz/oson-kassa-sim?vazifa=' + encodeURIComponent(v) + (/^\d+$/.test(d) ? '&dars=' + d : '');
+  var k = new URLSearchParams(location.search).get('k') || '';
+  var u = 'https://oson.exode.biz/oson-kassa-sim?vazifa=' + encodeURIComponent(v) + (/^\d+$/.test(d) ? '&dars=' + d : '') + (/^\d+$/.test(k) ? '&kurs=' + k : '');
   try { window.top.location.replace(u); } catch (e) { location.replace(u); }
 })();
 </script></body></html>

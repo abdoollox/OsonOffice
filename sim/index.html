@@ -251,9 +251,12 @@
     sc.onload = () => { try { const a = new ExodeMiniAppSDK.ExodeMiniApp({ appId: 'oson-kassa-sim', targetOrigin: 'https://oson.exode.biz', edgeToEdge: false }); a.init().then(() => { exApp = a; }, () => {}); } catch (e) {} };
     document.head.appendChild(sc);
   }
+  // Qaysi kurs: havoladagi «k» (ochish → &kurs=), bo'lmasa dars id bo'yicha (70649–70738 — arxiv kurs 3784), aks holda 3369
+  const kurs = (() => { try { const k = prm.get('kurs'); if (k) sessionStorage.setItem('oson-sim-kurs', k); return k || (window.SIM_INIT ? sessionStorage.getItem('oson-sim-kurs') : null); } catch (e) { return prm.get('kurs'); } })();
+  function kursId() { if (/^\d+$/.test(kurs || '')) return kurs; const d = +dars; return d >= 70649 && d <= 70738 ? '3784' : '3369'; }
   function darsgaQayt() {
     if (!exApp) return false;
-    const p = /^\d+$/.test(dars || '') ? exApp.route.navigate('/courses/:page([0-9]+)/:courseId([0-9]+)/study/:lessonId([0-9]+)', { page: '1', courseId: '3369', lessonId: String(dars) }) : exApp.route.back();
+    const p = /^\d+$/.test(dars || '') ? exApp.route.navigate('/courses/:page([0-9]+)/:courseId([0-9]+)/study/:lessonId([0-9]+)', { page: '1', courseId: kursId(), lessonId: String(dars) }) : exApp.route.back();
     Promise.resolve(p).catch(() => {}); return true;
   }
   function topKorsat(html, qayt) {
