@@ -275,6 +275,8 @@
       const j = await r.json();
       if (!r.ok) throw new Error((j && j.xato) || r.status);
       urinishOl(id, true);
+      // tasdiqlangan vazifa keyingi ochilishda boshlang'ich holatdan boshlanadi (yopilgan chek va h.k. qolib ketmasin)
+      if (j.ok) { SIM.D.sim.tasdiqlandi = true; SIM.saqla(); }
       const ur = `<div class="ur">${j.urinish}-urinish</div>`;
       if (j.ok) topKorsat(`<div class="nat ha" data-t="top-natija">Tasdiqlandi</div>` + (j.kod
         ? `<div class="mut">Kodni Exode'dagi amaliy topshiriq javobiga yozing:</div><div class="kd" data-t="top-kod">${j.kod}</div><div class="ft"><button id="topNus">Nusxa olish</button></div>`
@@ -301,7 +303,7 @@
   // Exode qayta yuklangan oynani parametrsiz tiklaydi — shu sessiyadagi oxirgi vazifa olinadi (faqat Exode ichida)
   try { if (vazifa) sessionStorage.setItem('oson-sim-vazifa', vazifa); else if (window.SIM_INIT) vazifa = sessionStorage.getItem('oson-sim-vazifa'); } catch (e) {}
   const saqlangan = prm.has('yangi') ? null : AdminData.ol();
-  if (saqlangan && (saqlangan.sim.vazifa || null) === (vazifa || null)) qur(saqlangan);
+  if (saqlangan && (saqlangan.sim.vazifa || null) === (vazifa || null) && !saqlangan.sim.tasdiqlandi) qur(saqlangan);
   else yangiHolat(vazifa);
   let boshlangan = null; try { boshlangan = sessionStorage.getItem('oson-sim-boshlandi'); } catch (e) {}
   if (vazifa && window.SIM_VAZIFALAR && SIM_VAZIFALAR[vazifa] && boshlangan !== vazifa) { document.body.classList.add('start'); panelChiz(); pan.classList.add('on'); }
