@@ -2,7 +2,7 @@
 //   admin — hammasi + odamlar; HR — hamma buyurtma va ariza, tugmalar (Joylash, Rad etish, nomzodni rad etish); rahbar — o'z buyurtmalari;
 //   nomzod — o'z arizasi holati va ochiq vakansiyalar. Tugma bosilsa amal VPS navbatiga tushadi, bot (Abdulloh kompyuteri) bir necha soniyada bajaradi.
 // Brauzerda ko'rish: ?namuna=admin|hr|rahbar|nomzod (namuna.js).
-import { IK } from './ikonlar.js?v=20261218b';
+import { IK } from './ikonlar.js?v=20261218c';
 
 const API = 'https://updater-api.osonacademy.uz/trainer-api';
 const tg = window.Telegram?.WebApp;
@@ -134,7 +134,7 @@ function bosh() {
   const head = `<header class="bosh"><h1>Oson Trainer</h1><span class="rol">${esc(ROL[d.rol] || d.rol)}</span><span class="o-ng">${d.rol !== 'nomzod' ? jonli() : ''}${tolaTugma()}</span></header>`;
   if (d.rol === 'nomzod') return head + nomzodBosh();
   if (d.rol === 'rahbar') return head + `<h2 class="bolim">Mening buyurtmalarim</h2>` +
-    (d.buyurtmalar.length ? d.buyurtmalar.map(bQator).join('') : `<p class="bosh-yoq">Hali buyurtma yo'q. Xodim kerak bo'lsa — botga yozing.</p>`);
+    (d.buyurtmalar.length ? `<div class="royxat">${d.buyurtmalar.map(bQator).join('')}</div>` : `<p class="bosh-yoq">Hali buyurtma yo'q. Xodim kerak bo'lsa — botga yozing.</p>`);
   const bm = d.buyurtmalar || [], ar = d.arizalar || [];
   const kut = bm.filter((b) => b.holat === 'hr-da');
   const tablar = [['jarayon', 'Jarayon'], ['buyurtmalar', 'Buyurtmalar', bm.length], ['arizalar', 'Arizalar', ar.length], ...(d.rol === 'admin' ? [['odamlar', 'Odamlar']] : [])];
@@ -147,16 +147,16 @@ function bosh() {
       <div class="vq"><b>${ar.length}</b><span>ariza</span></div>
       <div class="vq"><b>${ar.filter((a) => a.baho?.ball >= 8).length}</b><span>8+ ball</span></div>
       <div class="vq"><b>${ar.filter((a) => a.holat === 'rad').length}</b><span>rad etilgan</span></div></div>` +
-      (kut.length ? `<h2 class="bolim">Qaroringizni kutyapti</h2>${kut.map(bQator).join('')}` : '') +
-      `<h2 class="bolim">Ko'rilmagan arizalar (bahosi bo'yicha)</h2>` +
-      (yangi.length ? yangi.sort((a, b) => (b.baho?.ball || 0) - (a.baho?.ball || 0)).slice(0, 8).map(aQator).join('') : `<p class="bosh-yoq">Yangi ariza yo'q.</p>`);
+      `<div class="ikki"><section><h2 class="bolim">Qaroringizni kutyapti</h2>${kut.length ? kut.map(bQator).join('') : `<p class="bosh-yoq">Qaror kutayotgan buyurtma yo'q.</p>`}</section>` +
+      `<section><h2 class="bolim">Ko'rilmagan arizalar (bahosi bo'yicha)</h2>` +
+      (yangi.length ? yangi.sort((a, b) => (b.baho?.ball || 0) - (a.baho?.ball || 0)).slice(0, 8).map(aQator).join('') : `<p class="bosh-yoq">Yangi ariza yo'q.</p>`) + `</section></div>`;
   } else if (S.tab === 'buyurtmalar') {
-    ich = bm.length ? [...bm].reverse().map(bQator).join('') : `<p class="bosh-yoq">Hali buyurtma yo'q.</p>`;
+    ich = bm.length ? `<div class="royxat">${[...bm].reverse().map(bQator).join('')}</div>` : `<p class="bosh-yoq">Hali buyurtma yo'q.</p>`;
   } else if (S.tab === 'arizalar') {
-    ich = ar.length ? [...ar].sort((a, b) => (b.baho?.ball || 0) - (a.baho?.ball || 0)).map(aQator).join('') : `<p class="bosh-yoq">Hali ariza yo'q.</p>`;
+    ich = ar.length ? `<div class="royxat">${[...ar].sort((a, b) => (b.baho?.ball || 0) - (a.baho?.ball || 0)).map(aQator).join('')}</div>` : `<p class="bosh-yoq">Hali ariza yo'q.</p>`;
   } else if (S.tab === 'odamlar') {
     const o = Object.entries(d.odamlar || {});
-    ich = `<ul class="quti ro">${o.map(([id, x]) => `<li><b>${esc(x.ism)}</b> <span class="rol">${esc(ROL[x.rol] || x.rol)}</span><p class="q-ost">Telegram ID: ${esc(id)}</p></li>`).join('')}</ul>
+    ich = `<ul class="quti ro royxat-odam">${o.map(([id, x]) => `<li><b>${esc(x.ism)}</b> <span class="rol">${esc(ROL[x.rol] || x.rol)}</span><p class="q-ost">Telegram ID: ${esc(id)}</p></li>`).join('')}</ul>
       <p class="q-ost">Qo'shish va chiqarish — botda: /ruxsat &lt;id&gt; &lt;hr|rahbar&gt; &lt;ism&gt;, /ochir &lt;id&gt;.</p>`;
   }
   return head + `<nav class="tablar" aria-label="Bo'limlar">${tablar.map(([k, n, s]) => `<button data-tab="${k}" aria-pressed="${S.tab === k}">${n}${s != null ? `<b>${s}</b>` : ''}</button>`).join('')}</nav>` + ich;
@@ -176,9 +176,9 @@ function nomzodBosh() {
       </ol></section>`;
   }).join('');
   const ochiq = (d.ochiq || []).map((b) => `<a class="qator" href="${esc(b.havola || '#')}"><span class="chiziq"></span><span><span class="q-nom">${esc(b.lavozim)}</span><p class="q-ost">${esc(b.ish_joyi || '')}</p></span>${ik('chevron-right')}</a>`).join('');
-  return `<h2 class="bolim">Arizalarim</h2>${yollar || `<p class="bosh-yoq">Siz hali ariza topshirmagansiz. Vakansiyalar — pastda.</p>`}
-    <h2 class="bolim">Ochiq vakansiyalar</h2>${ochiq || `<p class="bosh-yoq">Hozir ochiq vakansiya yo'q.</p>`}
-    ${d.kanal ? `<a class="tugma keng" href="https://t.me/${esc(d.kanal.replace('@', ''))}">${ik('megaphone')}Kanalga obuna bo'lish</a><p class="q-ost" style="text-align:center;margin-top:var(--s2)">Barcha vakansiyalar — ${esc(d.kanal)}</p>` : ''}`;
+  return `<div class="ikki"><section><h2 class="bolim">Arizalarim</h2>${yollar || `<p class="bosh-yoq">Siz hali ariza topshirmagansiz. Ochiq vakansiyalar — yonida.</p>`}</section>
+    <section><h2 class="bolim">Ochiq vakansiyalar</h2>${ochiq || `<p class="bosh-yoq">Hozir ochiq vakansiya yo'q.</p>`}
+    ${d.kanal ? `<a class="tugma keng" href="https://t.me/${esc(d.kanal.replace('@', ''))}">${ik('megaphone')}Kanalga obuna bo'lish</a><p class="q-ost" style="text-align:center;margin-top:var(--s2)">Barcha vakansiyalar — ${esc(d.kanal)}</p>` : ''}</section></div>`;
 }
 
 function buyurtmaEkran(id) {
@@ -190,18 +190,18 @@ function buyurtmaEkran(id) {
   const tugmalar = HR() && b.holat === 'hr-da'
     ? `<div class="tugmalar"><button class="tugma" data-joyla="${esc(b.id)}">${ik('send')}Joylash</button><button class="tugma ikkinchi" data-radb="${esc(b.id)}">${ik('x')}Aktual emas</button></div>` : '';
   return `<div class="tepa"><button class="orqa" data-orqa aria-label="Orqaga">${ik('arrow-left')}</button><div><span class="chip">${esc(b.id)}</span><h1>${esc(b.lavozim)}</h1></div></div>
-    <section class="hero ${h.k === 'kut' ? 'kut' : h.k === 'xato' ? 'xato' : b.holat === 'elon-qilindi' ? 'tayyor' : ''}">
+    <div class="sahifa"><div class="chap"><section class="hero ${h.k === 'kut' ? 'kut' : h.k === 'xato' ? 'xato' : b.holat === 'elon-qilindi' ? 'tayyor' : ''}">
       <p class="hero-yorliq">${ik(b.holat === 'hr-da' ? 'clock' : b.holat === 'rad' ? 'x' : 'megaphone')}${b.holat === 'hr-da' ? 'HR qarori' : b.holat === 'rad' ? 'Rad etildi' : "E'lon qilindi"}</p>
       <p class="hero-matn">${esc(h.m)}</p>
       ${b.holat === 'hr-da' && HR() ? `<p class="hero-izoh">«Joylash» — e'lon ${esc(S.d.kanal || 'kanal')}ga «Ariza topshirish» tugmasi bilan chiqadi, rahbarga xabar boradi.</p>` : ''}
       ${b.elon?.havola ? `<p class="hero-izoh"><a href="${esc(b.elon.havola)}">Kanaldagi e'lonni ochish</a></p>` : ''}
       ${yol(b)}${tugmalar}</section>
     ${b.holat === 'elon-qilindi' || ar.length ? `<h2 class="bolim">Arizalar (bahosi bo'yicha)</h2>${ar.length ? ar.map(aQator).join('') : `<p class="bosh-yoq">Hali ariza yo'q.</p>`}` : ''}
-    <h2 class="bolim">Buyurtma</h2>
+    </div><div class="ong"><h2 class="bolim">Buyurtma</h2>
     <ul class="quti ro">${qator("Bo'lim · rahbar", `${b.bolim || '—'} · ${b.rahbar?.ism || '—'}`)}${qator('Nega kerak', b.sabab)}${qator('Vazifalar', b.vazifalar)}
       ${qator('Majburiy talablar', b.talablar_majburiy)}${qator('Afzal', b.talablar_afzal)}${qator('Ish vaqti · joyi', `${b.ish_vaqti || '—'} · ${b.ish_joyi || '—'}`)}
       ${qator('Maosh', b.maosh)}${qator("Kerak bo'lgan muddat", b.muddat)}${qator('Nomzodga savollar', b.saralash_savollari)}</ul>
-    ${b.vakansiya ? `<details class="quti"><summary>${ik('file-text')}E'lon matni${ik('chevron-right')}</summary><p class="matn">${esc(b.vakansiya)}</p></details>` : ''}`;
+    ${b.vakansiya ? `<details class="quti"><summary>${ik('file-text')}E'lon matni${ik('chevron-right')}</summary><p class="matn">${esc(b.vakansiya)}</p></details>` : ''}</div></div>`;
 }
 
 function arizaEkran(id) {
@@ -210,7 +210,7 @@ function arizaEkran(id) {
   const b = buyurtma(a.vakansiya);
   const k = a.baho ? ballK(a.baho.ball) : '';
   return `<div class="tepa"><button class="orqa" data-orqa aria-label="Orqaga">${ik('arrow-left')}</button><div><span class="chip">${esc(a.id)} · ${esc(b?.lavozim || a.vakansiya)}</span><h1>${esc(a.ism)}</h1></div></div>
-    <section class="hero ${a.holat === 'rad' ? 'xato' : k === 'y' ? 'tayyor' : 'kut'}">
+    <div class="sahifa"><div class="chap"><section class="hero ${a.holat === 'rad' ? 'xato' : k === 'y' ? 'tayyor' : 'kut'}">
       <p class="hero-yorliq">${ik(a.holat === 'rad' ? 'user-x' : 'star')}${a.holat === 'rad' ? 'Rad etildi — nomzodga xabar ketgan' : 'Agent bahosi'}</p>
       ${a.baho ? `<div style="display:flex;gap:var(--s3);align-items:center;margin-top:var(--s2)">${ball(a)}<p class="hero-matn" style="margin:0">${esc(a.baho.sabab)}</p></div>
         ${(a.baho.mos || []).map((x) => `<p class="plus">${esc(x)}</p>`).join('')}${(a.baho.xavf || []).map((x) => `<p class="minus">${esc(x)}</p>`).join('')}
@@ -218,11 +218,11 @@ function arizaEkran(id) {
       ${HR() && a.holat !== 'rad' ? `<div class="tugmalar"><button class="tugma ikkinchi" data-rada="${esc(a.id)}">${ik('user-x')}Rad etish</button></div>` : ''}
     </section>
     <div class="aloqa" style="margin-bottom:var(--s4)"><a class="tugma oddiy" href="tel:${esc(a.telefon)}">${ik('phone')}${esc(a.telefon)}</a>
-      ${a.tg?.username ? `<a class="tugma oddiy" href="https://t.me/${esc(a.tg.username)}">${ik('send')}@${esc(a.tg.username)}</a>` : ''}</div>
-    <ul class="quti ro"><li><dl style="margin:0"><dt>Yashash joyi</dt><dd>${esc(a.joy)}</dd></dl></li><li><dl style="margin:0"><dt>Tajriba</dt><dd>${esc(a.tajriba)}</dd></dl></li>
+      ${a.tg?.username ? `<a class="tugma oddiy" href="https://t.me/${esc(a.tg.username)}">${ik('send')}@${esc(a.tg.username)}</a>` : ''}</div></div>
+    <div class="ong"><ul class="quti ro"><li><dl style="margin:0"><dt>Yashash joyi</dt><dd>${esc(a.joy)}</dd></dl></li><li><dl style="margin:0"><dt>Tajriba</dt><dd>${esc(a.tajriba)}</dd></dl></li>
       ${(a.javoblar || []).map((j) => `<li><dl class="javob" style="margin:0"><dt>${esc(j.savol)}</dt><dd>${esc(j.javob)}</dd></dl></li>`).join('')}
       <li><dl style="margin:0"><dt>Rezyume</dt><dd>${a.rezyume ? `${ik('paperclip')} ${esc(a.rezyume.nomi)} <span class="q-ost">— fayl botdagi ariza xabarida</span>` : "yo'q"}</dd></dl></li>
-      <li><dl style="margin:0"><dt>Topshirildi</dt><dd>${esc(a.vaqt)}</dd></dl></li></ul>`;
+      <li><dl style="margin:0"><dt>Topshirildi</dt><dd>${esc(a.vaqt)}</dd></dl></li></ul></div></div>`;
 }
 
 function chiz() {

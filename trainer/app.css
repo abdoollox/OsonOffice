@@ -174,3 +174,34 @@ a.qator { text-decoration: none; color: inherit; }
 .tola-tugma { width: 36px; height: 36px; display: grid; place-items: center; border: 1px solid var(--c-line); border-radius: var(--r); background: var(--c-card); cursor: pointer; color: var(--c-muted); }
 .tola-tugma .ik { width: 18px; height: 18px; }
 html.tola main { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + var(--s3)); }
+
+/* ── Moslashuvchan joylashuv (Abdulloh, 18.12: «desktop uchun ham, mobile uchun ham mos») ──
+   Telefon (< 900 px) — bitta ustun, yuqoridagidek. Kompyuter (to'liq ekran yoki keng oyna) — keng konteyner, ikki ustun, kartalar to'ri. */
+.ikki { display: grid; gap: var(--s5); }
+.ikki > section { min-width: 0; }
+.royxat { display: grid; gap: var(--s2); }
+.royxat > .qator { margin-bottom: 0; }
+.sahifa { display: grid; gap: 0; }
+.chap, .ong { min-width: 0; }
+@media (hover: hover) { .qator:hover { border-color: var(--c-border); } .tablar button:hover:not([aria-pressed="true"]) { border-color: var(--c-primary); } }
+@media (min-width: 900px) {
+  main { max-width: 1240px; padding-left: var(--s6); padding-right: var(--s6); }
+  .bosh { margin-bottom: var(--s5); }
+  .bosh h1 { font-size: 26px; }
+  .tepa h1 { font-size: 30px; }
+  .voronka { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s3); }
+  .vq { padding: var(--s4); }
+  .vq b { font-size: 32px; }
+  .vq span { font-size: 14px; }
+  .ikki { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s6); align-items: start; }
+  .royxat { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); gap: var(--s3); align-items: start; }
+  .royxat-odam { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+  .royxat-odam > li, .royxat-odam > li:first-child { border-top: 0; border-right: 1px solid var(--c-line); border-bottom: 1px solid var(--c-line); }
+  .sahifa { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--s6); align-items: start; }
+  .sahifa .ong { position: sticky; top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + var(--s4)); }
+  .sahifa .ong > .bolim:first-child { margin-top: 0; }
+  .b-nom { font-size: 12px; }
+  .b-ik { width: 30px; height: 30px; }
+  .belgilar li::before { top: 14px; }
+}
+@media (min-width: 1400px) { .royxat { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
