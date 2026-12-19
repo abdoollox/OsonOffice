@@ -16,38 +16,45 @@
   .kr .rw.sel.ball > div.nm { background:#fff; }
   .kr .rw .gr100 { background:#7ED47A; } .kr .rw .pk50 { background:#F8ADC0; }
   .kr .rw .dm { cursor:pointer; font-size:13px; }
-  .kr .srch input { border:none; outline:none; font:inherit; font-size:20px; width:330px; color:#1E1E1E; background:transparent; }
-  .kr .mn span.clk { cursor:pointer; } .kr .mn span.clk:hover { color:#1F6DCB; }
+  .kr .srch input { border:none; outline:none; font:inherit; font-size:21px; width:330px; color:#1E1E1E; background:transparent; } .kr .srch input::placeholder { color:#969696; }
+  .kr .mn span.clk { cursor:pointer; z-index:0; } .kr .mn span.clk:hover::before, .kr .mn span.clk.op::before { content:""; position:absolute; left:-10px; right:-10px; top:-6px; height:32px; background:#E3E3E3; z-index:-1; }   /* haqiqiy: ustida/ochiq — #E3E3E3 quti, matn rangi o'zgarmaydi */
   .kr .lp .b { cursor:pointer; } .kr .lp .b:hover, .kr .lp .sk:hover { background:#CFCFCF; } .kr .lp .sk { cursor:pointer; }
   .kr .tic { cursor:pointer; } .kr .tic.on { outline:2px solid #1F6DCB; outline-offset:-2px; background:#C9E2FA; }
   .kr .tab b { cursor:pointer; }
   .ks-sh { position:absolute; inset:0; background:rgba(40,40,40,.18); }
-  .kw { position:absolute; background:#fff; border:1px solid #5C5C5C; box-shadow:0 8px 30px rgba(0,0,0,.35); font-size:17px; display:flex; flex-direction:column; color:#1E1E1E; }
-  .kw .ttl { height:30px; background:#3C3D42; color:#fff; font-weight:700; display:flex; align-items:center; gap:8px; padding:0 0 0 10px; flex:none; }
-  .kw .ttl .x { margin-left:auto; cursor:pointer; font-weight:400; width:40px; text-align:center; } .kw .ttl .x:hover { background:#E81123; }
-  .kw .bd { flex:1; padding:12px 14px; overflow:auto; display:flex; flex-direction:column; gap:10px; min-height:0; }
-  .kw .ft { flex:none; padding:8px 12px; border-top:1px solid #D4D4D4; display:flex; gap:10px; justify-content:flex-end; background:#F4F4F4; }
+  /* oynalar — haqiqiy kassa 2.0.2.16 (DevExpress «Default» mavzusi, 19.12.2026 o'lchangan): fon #F2F2F2, sarlavha #474747 + Oson belgisi + oq qalin matn, ✕ ingichka;
+     tugma oq, #B4B4B4 chegara, ikonka chapda, matn markazda; o'chiq — kulrang; yorliq tanlangani #F2F2F2, qolgani #DEDEDE; o'qish uchun maydon #F2F2F2 + #D2D2D2 chegara */
+  .kw { position:absolute; background:#F2F2F2; border:1px solid #8C8C8C; box-shadow:0 4px 18px rgba(0,0,0,.3); font-size:16px; display:flex; flex-direction:column; color:#1E1E1E; }
+  .kw .ttl { height:30px; background:#474747; color:#fff; font-weight:700; font-size:17px; display:flex; align-items:center; gap:6px; padding:0 0 0 7px; flex:none; }
+  .kw .ttl img.lg16 { width:16px; height:16px; } .kw .ttl .mx { margin-left:auto; width:42px; text-align:center; font-weight:400; font-size:15px; } .kw .ttl .mx + .x { margin-left:0; }
+  .kw .ttl .x { margin-left:auto; cursor:pointer; font-weight:400; font-size:14px; width:42px; height:30px; display:grid; place-items:center; } .kw .ttl .x:hover { background:#E81123; }
+  .kw .bd { flex:1; padding:6px 8px; overflow:auto; display:flex; flex-direction:column; gap:6px; min-height:0; }
+  .kw .ft { flex:none; padding:6px 8px; display:flex; gap:8px; justify-content:flex-end; background:#F2F2F2; }
   .kw .rr { display:flex; align-items:center; gap:10px; }
   .kw .rr > label { width:220px; flex:none; color:#333; }
-  .kw input, .kw select, .kw textarea { font:inherit; font-size:17px; height:32px; border:1px solid #A8A8A8; padding:0 6px; background:#fff; color:#1E1E1E; box-sizing:border-box; }
-  .kw input:focus, .kw select:focus, .kw textarea:focus { outline:none; border-color:#1F6DCB; }
-  .kw input[type=checkbox] { width:18px; height:18px; }
+  .kw input, .kw select, .kw textarea { font:inherit; font-size:16px; height:26px; border:1px solid #B4B4B4; padding:0 5px; background:#fff; color:#1E1E1E; box-sizing:border-box; }
+  .kw input:focus, .kw select:focus, .kw textarea:focus { outline:none; border-color:#1F6DCB; } .kw input[readonly] { background:#F2F2F2; border-color:#D2D2D2; } .kw input:disabled, .kw select:disabled { background:#F2F2F2; border-color:#D2D2D2; color:#A0A0A0; }
+  .kw input[type=checkbox] { width:16px; height:16px; margin:0; accent-color:#1F6DCB; }
+  .kw select { appearance:none; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 0h8L4 4z' fill='%23666'/%3E%3C/svg%3E") right 8px center no-repeat; padding-right:22px; }
+  .kw input[type=date]::-webkit-calendar-picker-indicator { background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='4'%3E%3Cpath d='M0 0h8L4 4z' fill='%23666'/%3E%3C/svg%3E") center no-repeat; width:10px; height:10px; padding:0; margin-left:4px; }
   .kw textarea { height:64px; padding:4px 6px; resize:none; }
-  .kw .btn { height:32px; background:#F4F4F4; border:1px solid #ACACAC; padding:0 14px; cursor:pointer; display:inline-flex; align-items:center; gap:6px; white-space:nowrap; user-select:none; }
-  .kw .btn:hover { background:#E3ECF8; border-color:#7FA6DA; } .kw .btn.pr { background:#DCE8F7; border-color:#7FA6DA; } .kw .btn.off { color:#A0A0A0; }
-  .kw .tw { border:1px solid #C9C9C9; overflow:auto; background:#fff; min-height:60px; }
+  .kw .btn { height:26px; background:#fff; border:1px solid #B4B4B4; padding:0 12px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; white-space:nowrap; user-select:none; position:relative; }
+  .kw .btn > img.bi { position:absolute; left:4px; top:4px; width:16px; height:16px; } .kw .btn.bik { padding-left:28px; }
+  .kw .btn:hover { background:#D9EBFC; border-color:#8DB8E8; } .kw .btn.pr { outline:1px dotted #444; outline-offset:-4px; } .kw .btn.off { color:#A0A0A0; } .kw .btn.off > img.bi { filter:grayscale(1); opacity:.55; }
+  .kw .tw { border:1px solid #B4B4B4; overflow:auto; background:#fff; min-height:60px; }
   .kw table.kt { border-collapse:collapse; font-size:16px; width:100%; }
-  .kw table.kt th { position:sticky; top:0; background:#F2F2F2; font-weight:400; text-align:left; padding:4px 6px; border-right:1px solid #D5D5D5; border-bottom:1px solid #C9C9C9; white-space:nowrap; }
+  .kw table.kt th { position:sticky; top:0; background:#F2F2F2; font-weight:400; text-align:left; padding:5px 6px; border-right:1px solid #D2D2D2; border-bottom:1px solid #D2D2D2; white-space:nowrap; color:#3C3C3C; z-index:1; }
   .kw table.kt td { padding:0 6px; height:28px; border-right:1px solid #E4E4E4; border-bottom:1px solid #E4E4E4; white-space:nowrap; max-width:420px; overflow:hidden; text-overflow:ellipsis; }
   .kw table.kt td.n { text-align:right; }
   .kw table.kt tr { cursor:default; } .kw table.kt tbody tr:hover td { background:#EEF4FC; }
   .kw table.kt tr.pk td { background:#F7B3C2; } .kw table.kt tr.otl td { background:#B9E6B0; } .kw table.kt tr.yl td { background:#FFF7B0; }
   .kw table.kt tr.sel td { background:#1F6DCB; color:#fff; }
-  .kw table.kt tr.jm td { font-weight:700; background:#F7F7F7; }
+  .kw table.kt tr.jm td { font-weight:700; background:#fff; border-top:1px solid #D2D2D2; border-right:none; height:34px; position:sticky; bottom:0; }   /* jami — haqiqiysidek jadval tagida */
+  .kw table.kt.jmli { height:100%; } .kw table.kt tr.fill td { height:auto; border:none; padding:0; } .kw table.kt tbody tr.fill:hover td { background:none; }
   .kw table.kt tr.chk td { color:#1E8E3E; }
   .kw.full { border:none; box-shadow:none; }
   .kw .bar { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
-  .kw .bar .btn { height:34px; }
+  .kw .bar .btn { height:24px; min-width:118px; }
   .kw label.cbl { display:inline-flex; align-items:center; gap:6px; cursor:pointer; }
   .kr .tab2 { position:absolute; top:3px; height:28px; padding:0 8px; background:#E9E9E9; border:1px solid #C8C8C8; border-bottom:none; font-weight:400; font-size:17px; display:flex; align-items:center; gap:10px; cursor:pointer; }
   .kw .yel { background:#FFF200; font-weight:400; font-size:30px; text-align:right; padding:4px 12px; }
@@ -55,26 +62,32 @@
   .kw .box > b { font-size:15px; }
   .kw .big { height:42px; font-size:24px; text-align:right; }
   .kw .red { color:#E2231A; } .kw .grn { color:#1E8E3E; } .kw .mut { color:#777; }
-  .kw .tabs2 { display:flex; gap:0; border-bottom:1px solid #C8C8C8; } .kw .tabs2 span { padding:5px 16px; border:1px solid #C8C8C8; border-bottom:none; background:#E9E9E9; cursor:pointer; margin-right:2px; }
-  .kw .tabs2 span.on { background:#fff; font-weight:700; }
+  .kw .tabs2 { display:flex; gap:0; border-bottom:1px solid #B4B4B4; flex:none; } .kw .tabs2 span { padding:4px 10px; border:1px solid #B4B4B4; border-bottom:none; background:#DEDEDE; cursor:pointer; margin:4px -1px -1px 0; color:#3C3C3C; }
+  .kw .tabs2 span.on { background:#F2F2F2; margin-top:1px; padding-top:7px; position:relative; z-index:1; border-bottom:1px solid #F2F2F2; }
   .kw .ik { width:46px; height:46px; border-radius:50%; display:grid; place-items:center; font-size:28px; font-weight:700; color:#fff; flex:none; }
   .kw pre.rcp { font-family:Consolas, 'Courier New', monospace; font-size:16px; background:#FFFEF5; border:1px dashed #BBB; padding:10px 14px; margin:0; white-space:pre; }
-  .kdd { position:absolute; background:#F0F0F0; border:1px solid #9C9C9C; box-shadow:0 6px 18px rgba(0,0,0,.25); font-size:17px; padding:3px 0; min-width:260px; }
-  .kdd div { padding:6px 26px 6px 30px; cursor:pointer; white-space:nowrap; position:relative; } .kdd div:hover { background:#C9E2FA; }
+  /* ochiladigan menyu — haqiqiy kassa 2.0.2.16 (19.12.2026, ekrandan o'lchangan): oq fon, #B4B4B4 chegara, atrofida yumshoq soya, qator 30 px, ikonka 16 px (chapdan 7 px),
+     matn chapdan 36 px, ajratgich 1 px #D2D2D2 (chapdan 32 px), ustida turganda #BFE0FF, ichki menyu ota menyuning o'ng chegarasidan ochiladi */
+  .kdd { position:absolute; background:#fff; border:1px solid #B4B4B4; box-shadow:0 1px 6px rgba(0,0,0,.2); font-size:16px; padding:1px 0; color:#1E1E1E; }
+  .kdd div { height:30px; padding:0 30px 0 36px; cursor:pointer; white-space:nowrap; position:relative; display:flex; align-items:center; } .kdd div:hover { background:#BFE0FF; }
+  .kdd div.sep { height:1px; padding:0; margin:1px 2px 1px 32px; background:#D2D2D2; cursor:default; } .kdd div.sep:hover { background:#D2D2D2; }
   .kdd div.g { font-weight:700; color:#666; cursor:default; padding-left:12px; font-size:15px; } .kdd div.g:hover { background:none; }
-  .kdd div.off { color:#9A9A9A; }
-  .kdd div .ck { position:absolute; left:10px; }
-  .kdd div .ar { position:absolute; right:10px; font-size:11px; color:#333; } .kdd div.on { background:#C9E2FA; }
+  .kdd div.off { color:#9A9A9A; } .kdd div.off img.mi { opacity:.45; }
+  .kdd div img.mi { position:absolute; left:7px; top:7px; width:16px; height:16px; }
+  .kdd div .ck { position:absolute; left:9px; }
+  .kdd div .ar { position:absolute; right:9px; font-size:7px; color:#000; } .kdd div.ar-on { padding-right:44px; } .kdd div.on { background:#BFE0FF; }
+  .kr .tb { background:#474747; }   /* sarlavha — haqiqiy 2.0.2.16: #474747, oq matn */
   .kr .mn span.blink { animation:ksBlink 1s steps(1) infinite; }
-  @keyframes ksBlink { 0% { background:#1F3FD8; color:#fff; } 50% { background:transparent; color:inherit; } }
+  @keyframes ksBlink { 0% { background:#0000FF; color:#fff; } 50% { background:transparent; color:inherit; } }
   .ks-desk { position:absolute; inset:0; z-index:300; background:radial-gradient(ellipse at 60% 40%, #2C6CB5, #123460 75%); }
   .kw.lg { background:#F0F0F0; } .kw.lg .ttl { height:32px; } .kw.lg .ttl .x { cursor:default; } .kw.lg .ttl .x:hover { background:none; }
   .kw.lg .sep { height:1px; background:#C8C8C8; margin:0 10px; flex:none; }
-  .kw .smbar { display:flex; gap:4px; flex:none; padding:4px 2px 0; } .kw .smbar .btn { height:30px; min-width:130px; justify-content:center; }
-  .kw .smbox { border:1px solid #C8C8C8; padding:8px; display:flex; flex-direction:column; gap:8px; flex:1; min-height:0; background:#F0F0F0; }
-  .kw .smf { display:grid; grid-template-columns:1fr 1fr; gap:4px 18px; }
-  .kw .smf .rr > label { width:170px; } .kw .smf .rr > span { flex:1; height:30px; border:1px solid #DADADA; background:#F4F4F4; display:flex; align-items:center; padding:0 6px; }
-  .kw .smf .rr > span.n { justify-content:flex-end; }`;
+  .kw .smbar { display:flex; gap:5px; flex:none; padding:0; margin:-4px -6px 0; } .kw .smbar .btn { height:24px; width:120px; }
+  .kw .smbox { border:1px solid #B4B4B4; border-top:none; padding:4px; display:flex; flex-direction:column; gap:4px; flex:1; min-height:0; background:#F2F2F2; margin-top:-6px; }
+  .kw .cb0 { display:inline-block; width:15px; height:15px; border:1px solid #B4B4B4; background:#fff; vertical-align:middle; } .kw td.c { text-align:center; }
+  .kw .smf { display:grid; grid-template-columns:1fr 1fr; gap:4px 14px; }
+  .kw .smf .rr > label { width:146px; color:#3C3C3C; } .kw .smf .rr > span { flex:1; height:26px; border:1px solid #D2D2D2; background:#F2F2F2; display:flex; align-items:center; padding:0 5px; }
+  .kw .smf .rr > span.n { justify-content:flex-end; } .kw .smf .rr > span i.cmb { margin-left:auto; font-style:normal; font-size:9px; color:#555; }`;
   document.head.appendChild(Object.assign(document.createElement('style'), { textContent: css }));
 
   const W = 2560, H = 1390;
@@ -113,7 +126,9 @@
       const el = o.full ? h('div', 'kw full', '', 'left:0;top:32px;width:' + W + 'px;height:' + (H - 32) + 'px') : h('div', 'kw', '', `left:${o.x ?? Math.round((W - w) / 2)}px;top:${o.y ?? Math.round((H - hgt) / 2)}px;width:${w}px;height:${hgt}px`);
       el.dataset.t = 'w-' + title; app.appendChild(el);
       const z = 50 + stack.length * 2; sh.style.zIndex = z; el.style.zIndex = z + 1;
-      el.innerHTML = `<div class="ttl"><span style="color:#E2231A">●</span><span class="tt">${esc(title)}</span><span class="x" data-t="x">✕</span></div><div class="bd"></div>`;
+      // yangi ochilgan oyna Windows'dagidek oldinda: sinxronizatsiya oynasi (alohida dastur) orqaga o'tadi, «Синхронизация» tugmasi bosilsa yana oldinga chiqadi
+      const syW = app.querySelector('[data-t="w-sync"]'); if (syW) syW.style.zIndex = z - 1;
+      el.innerHTML = `<div class="ttl">${o.belgisiz ? '' : IK(o.ikon || 'logo').replace('<img', '<img class="lg16"')}<span class="tt">${esc(title)}</span>${o.max ? '<span class="mx">□</span>' : ''}<span class="x" data-t="x">✕</span></div><div class="bd"></div>`;
       const bd = el.querySelector('.bd');
       const ob = { el, bd, sh, title, yop: () => { el.remove(); sh.remove(); const i = stack.indexOf(ob); if (i >= 0) stack.splice(i, 1); o.yopilsa && o.yopilsa(); },
         ft: null, sarlavha: t => { el.querySelector('.tt').textContent = t; } };
@@ -122,21 +137,27 @@
       if (o.tugmalar) { const ft = h('div', 'ft'); el.appendChild(ft); ob.ft = ft; o.tugmalar.forEach(t => ft.appendChild(tugma(...t))); }
       stack.push(ob); return ob;
     }
-    function tugma(matn, fn, cls = '') { const b = h('span', 'btn ' + cls, esc(matn)); b.dataset.t = 'b-' + matn; b.onclick = e => { e.stopPropagation(); if (!b.classList.contains('off')) fn && fn(e); }; return b; }
+    const bik = (b, ik) => { b.classList.add('bik'); b.insertAdjacentHTML('afterbegin', IK(ik).replace('<img', '<img class="bi"')); return b; };   // tugmaga haqiqiy ikonka (assets/kassa-real/bi-*.png)
+    const PFX = [['⟳ ', 'bi-obnovit'], ['🖶 ', 'bi-pechat'], ['▦ ', 'bi-eksport'], ['▷ ', 'bi-davom'], ['↶ ', 'bi-vozvrat'], ['▶ ', 'bi-boshla'], ['☰ ', 'bi-oplata'], ['% ', 'bi-foiz']];   // eski belgi → haqiqiy 2.0.2.16 ikonkasi
+    function tugma(matn, fn, cls = '') { const px = PFX.find(([k]) => matn.startsWith(k)); const b = h('span', 'btn ' + cls, esc(px ? matn.slice(px[0].length) : matn)); if (px) bik(b, px[1]); b.dataset.t = 'b-' + matn; b.onclick = e => { e.stopPropagation(); if (!b.classList.contains('off')) fn && fn(e); }; return b; }
     function qator(label, el) { const r = h('div', 'rr'); r.appendChild(h('label', '', esc(label))); r.appendChild(el); return r; }
     function inp(v = '', o = {}) { const i = document.createElement(o.tur === 'area' ? 'textarea' : 'input'); if (o.tur && o.tur !== 'area') i.type = o.tur; i.value = v; if (o.t) i.dataset.t = o.t; if (o.w) i.style.width = o.w + 'px'; if (o.cls) i.className = o.cls; if (o.ro) i.readOnly = true; return i; }
     function sel(opts, v, o = {}) { const s = document.createElement('select'); s.innerHTML = opts.map(x => Array.isArray(x) ? `<option value="${esc(x[0])}">${esc(x[1])}</option>` : `<option>${esc(x)}</option>`).join(''); if (v != null) s.value = v; if (o.t) s.dataset.t = o.t; if (o.w) s.style.width = o.w + 'px'; return s; }
     function jadval(ust, rows, o = {}) {   // ust: [[nom, fn(r,i), cls]]; rows → <table>; o.cls(r) qator sinfi, o.bos(r,i,tr), o.ikki(r)
-      const t = h('table', 'kt'); const th = '<thead><tr>' + ust.map(u => `<th>${esc(u[0])}</th>`).join('') + '</tr></thead>';
-      t.innerHTML = th + '<tbody>' + rows.map((r, i) => `<tr class="${o.cls ? o.cls(r, i) : ''}">` + ust.map(u => `<td class="${u[2] || ''}">${u[1](r, i)}</td>`).join('') + '</tr>').join('') + (o.jami ? `<tr class="jm">${o.jami.map(x => `<td class="n">${x}</td>`).join('')}</tr>` : '') + '</tbody>';
+      const t = h('table', 'kt' + (o.jami ? ' jmli' : '')); const th = '<thead><tr>' + ust.map((u, j) => `<th${o.w && o.w[j] ? ` style="min-width:${o.w[j]}px"` : ''}>${esc(u[0])}</th>`).join('') + '</tr></thead>';   // o.w — ustun kengliklari (haqiqiydan)
+      t.innerHTML = th + '<tbody>' + rows.map((r, i) => `<tr class="${o.cls ? o.cls(r, i) : ''}">` + ust.map(u => `<td class="${u[2] || ''}">${u[1](r, i)}</td>`).join('') + '</tr>').join('') + (o.jami ? `<tr class="fill"><td colspan="${ust.length}"></td></tr><tr class="jm">${o.jami.map(x => `<td class="n">${x}</td>`).join('')}</tr>` : '') + '</tbody>';
       [...t.tBodies[0].rows].forEach((tr, i) => { if (i >= rows.length) return; tr.onclick = e => { e.stopPropagation(); [...t.tBodies[0].rows].forEach(x => x.classList.remove('sel')); tr.classList.add('sel'); o.bos && o.bos(rows[i], i, tr); };
         tr.ondblclick = e => { e.stopPropagation(); o.ikki && o.ikki(rows[i], i); }; });
       return t;
     }
-    function xato(matn, sar = 'Ошибка', rang = '#E2231A', belgi = '✕', bal = 230) {
-      const m = oyna(sar, 760, bal, { tugmalar: [['OK', () => m.yop(), 'pr']] });
-      m.bd.style.flexDirection = 'row'; m.bd.style.alignItems = 'center'; m.bd.style.gap = '18px';
-      m.bd.innerHTML = `<div class="ik" style="background:${rang}">${belgi}</div><div data-t="xabar">${matn}</div>`; m.el.dataset.t = 'w-' + sar; return m;
+    // xabar oynasi — haqiqiy 2.0.2.16 (19.12.2026): sarlavhada belgi yo'q, chapda 32 px doira-ikonka, matn, pastda markazda «OK» (75 px); o'lchami matnga qarab (eng kichigi 392×154)
+    function xato(matn, sar = 'Ошибка', rang = '#E2231A', belgi = '✕', bal) {
+      const sof = String(matn).replace(/<br\s*\/?>/g, '\n').replace(/<[^>]+>/g, ''), qat = sof.split('\n'), uz = Math.max(...qat.map(x => x.length));
+      const w = Math.min(900, Math.max(392, uz * 8.6 + 140)), satr = qat.reduce((a, x) => a + Math.max(1, Math.ceil(x.length * 8.6 / (w - 140))), 0);
+      const m = oyna(sar, Math.round(w), bal || 132 + 22 * satr, { tugmalar: [['OK', () => m.yop(), 'pr']], belgisiz: true });
+      m.ft.style.justifyContent = 'center'; m.ft.firstChild.style.minWidth = '75px'; m.ft.style.padding = '4px 8px 10px';
+      m.bd.style.flexDirection = 'row'; m.bd.style.alignItems = 'center'; m.bd.style.gap = '10px'; m.bd.style.padding = '8px 18px 4px 30px';
+      m.bd.innerHTML = `<div class="ik" style="background:${rang};width:32px;height:32px;font-size:18px">${belgi}</div><div data-t="xabar" style="color:#3C3C3C">${matn}</div>`; m.el.dataset.t = 'w-' + sar; return m;
     }
     const info = matn => xato(matn, 'Информация', '#1F6DCB', 'i');
     function sorov(sar, matn, ha, yoq, o = {}) {
@@ -144,12 +165,23 @@
       m.bd.style.flexDirection = 'row'; m.bd.style.alignItems = 'center'; m.bd.style.gap = '18px';
       m.bd.innerHTML = `<div class="ik" style="background:#1F6DCB">?</div><div>${matn}</div>`; return m;
     }
-    let ddEl = null, ddSub = null;
+    let ddEl = null, ddSub = null, mnOp = null;
+    // yuqori menyu bandlarining ikonkalari — haqiqiy kassa 2.0.2.16 dan kesilgan (motion-video/assets/kassa-real/mi-*.png, 19.12.2026)
+    const MI = { 'Новый чек': 'novyj-chek', 'История чеков': 'istoriya-chekov', 'Отложенные чеки': 'otlozh-cheki', 'Смена': 'smena', 'История кассовых смен': 'smena-tarix',
+      'Клиенты': 'klienty', 'Поставщики': 'postavshiki', 'Приход/Расход': 'prihod-rashod', 'Платежи по кредиту': 'platezhi-kredit', 'Проверка баланса': 'proverka-balansa',
+      'Взаиморасчеты': 'vzaimo-klient', 'Оплата поставщикам': 'oplata-post', 'Мотивация': 'motivatsiya', 'Система баллов': 'ballar', 'Движение товара': 'dvij-tovar',
+      'Детализация': 'detalizatsiya', 'Продажа по кассирам': 'kassir-sotuv', 'История маркировки': 'mark-tarix', 'Добавить': 'otkaz-dobavit', 'Список': 'otkaz-spisok',
+      'Входящие': 'vhod', 'Исходящие': 'ishod', 'Дисплей покупателя': 'displey', 'Реквизиты': 'rekvizit', 'Фискализация': 'fiskal', 'Горячие клавиши': 'klavish',
+      'Штрих сканер': 'skaner', 'Шрифт': 'shrift', 'UDS': 'uds', 'Банк терминал': 'bank', 'Показать': 'pokazat', 'Скрыть': 'skryt', 'Определить': 'opredelit',
+      'Сбросить': 'sbrosit', 'rahmatPOS': 'rahmatpos' };
+    // ikonka faqat yuqori menyularga (kontekst menyularida haqiqiysida boshqacha); ['-'] — ajratgich chiziq
+    const ikn = items => items.map(it => it[0] === '-' ? it : [it[0], it[1], Object.assign({ i: MI[it[0]] }, it[2] || {}, it[2] && it[2].sub ? { sub: ikn(it[2].sub) } : {})]);
     // items: [matn, fn, {g, ck, off, sub}] — sub: ichki menyu bandlari («Клиенты ▶», «Поставщики ▶» [B:kassa-pul P.dd/P.sub, kassa-mijoz M.sub])
     function ddQur(x, y, items, ichki) {
       const el = h('div', 'kdd', '', `left:${x}px;top:${y}px;z-index:${ichki ? 201 : 200}`); app.appendChild(el);
-      items.forEach(([t, fn, o = {}]) => { const d = h('div', (o.g ? 'g' : '') + (o.off ? ' off' : ''), (o.ck != null ? `<span class="ck">${o.ck ? '✓' : ''}</span>` : '') + esc(t) + (o.k ? `<span style="margin-left:auto;padding-left:30px">${o.k}</span>` : '') + (o.sub ? '<span class="ar">▶</span>' : '')); d.dataset.t = 'dd-' + t;
-        if (o.sub) { d.dataset.sub = '1'; const ochSub = () => { if (ddSub && ddSub._ota === d) return; subYop(); d.classList.add('on'); ddSub = ddQur(x + el.offsetWidth, y + d.offsetTop - 3, o.sub, true); ddSub._ota = d; };
+      items.forEach(([t, fn, o = {}]) => { if (t === '-') { el.appendChild(h('div', 'sep')); return; }
+        const d = h('div', (o.g ? 'g' : '') + (o.off ? ' off' : '') + (o.sub ? ' ar-on' : ''), (o.i && o.ck == null ? KassaReal.IK('mi-' + o.i).replace('<img', '<img class="mi"') : '') + (o.ck != null ? `<span class="ck">${o.ck ? '✓' : ''}</span>` : '') + esc(t) + (o.k ? `<span style="margin-left:auto;padding-left:30px">${o.k}</span>` : '') + (o.sub ? '<span class="ar">▶</span>' : '')); d.dataset.t = 'dd-' + t;
+        if (o.sub) { d.dataset.sub = '1'; const ochSub = () => { if (ddSub && ddSub._ota === d) return; subYop(); d.classList.add('on'); ddSub = ddQur(x + el.offsetWidth, y + d.offsetTop + 1, o.sub, true); ddSub._ota = d; };
           d.onmouseenter = ochSub; d.onclick = e => { e.stopPropagation(); ochSub(); }; }
         else { if (!ichki) d.onmouseenter = () => subYop(); if (!o.g) d.onclick = e => { e.stopPropagation(); ddYop(); fn && fn(); }; }
         el.appendChild(d); });
@@ -157,7 +189,7 @@
     }
     function dd(x, y, items) { ddYop(); ddEl = ddQur(x, y, items, false); }
     const subYop = () => { if (ddSub) { if (ddSub._ota) ddSub._ota.classList.remove('on'); ddSub.remove(); ddSub = null; } };
-    const ddYop = () => { subYop(); if (ddEl) { ddEl.remove(); ddEl = null; } };
+    const ddYop = () => { subYop(); if (ddEl) { ddEl.remove(); ddEl = null; } if (mnOp) { mnOp.classList.remove('op'); mnOp = null; } };
     app.addEventListener('mousedown', e => { if (ddEl && !ddEl.contains(e.target) && !(ddSub && ddSub.contains(e.target))) ddYop(); });
     // Admin sahifasini ochish (kassadagi «Взаиморасчеты», «Перемещение → Входящие / Исходящие» Admin bo'limini ochadi [T7 15:27, 38:23])
     const adminOch = id => { if (SIM.korsat) SIM.korsat('admin'); if (SIM.A && SIM.A.och) SIM.A.och(id); };
@@ -207,6 +239,7 @@
       exitSpan = mnSpans.find(e => e.textContent.includes('Выход')), ofSpan = mnSpans.find(e => e.textContent.trim() === 'Офлайн');
     mnSpans.forEach(s => { s.classList.add('clk'); s.dataset.t = 'm-' + s.textContent.trim(); });
     if (ofSpan) { ofSpan.textContent = 'Онлайн'; ofSpan.style.color = '#1E8E3E'; }
+    if (syncSpan) { syncSpan.style.left = 'auto'; syncSpan.style.right = '182px'; }   // «N минут» o'ngga tekislangan — son uzaysa chapga o'sadi (haqiqiysidek), kassir yozuvini bosmaydi
     // mahsulotlar ro'yxati
     [...R.pl.children].forEach(c => { if (c !== R.pin && !c.classList.contains('cnt')) c.style.display = 'none'; });
     const list = h('div', 'ks-list'); R.pl.insertBefore(list, R.pl.firstChild); list.appendChild(R.pin); R.pin.style.cssText = 'position:relative;width:max-content;min-width:100%';
@@ -236,8 +269,8 @@
     const ckBox = h('div', 'ks-ck'); R.ck.appendChild(ckBox);
     // chek ustunlari — haqiqiy kassa 2.0.2.16 standart ko'rinishi (18.12.2026): №, Мар… (markirovkali — ✓), Мар… (skanerlangan kod %), Наименование, Цена розни…, Кол-во,
     // Срок год…, Сумма розни…, НДС, Производитель, Место хранен… («Выбор колонок» da yashirin: Ед. изм. ОФД, ИКПУ(МХИК), Маркировка, Серия, Скидка … — R16 dagi ko'rinish sozlangan edi)
-    const CC = [[43, '№', 'r'], [55, 'Мар...', 'c'], [70, 'Мар...', 'c'], [440, 'Наименование'], [120, 'Цена розни...', 'r'], [130, 'Кол-во'], [110, 'Срок год...'], [130, 'Сумма розни...', 'r'],
-      [56, 'НДС', 'r'], [180, 'Производитель'], [130, 'Место хранен...']];
+    const CC = [[43, '№', 'r'], [55, 'Мар...', 'c'], [55, 'Мар...', 'c'], [412, 'Наименование'], [116, 'Цена розни...', 'r'], [113, 'Кол-во'], [98, 'Срок год...'], [123, 'Сумма розни...', 'r'],
+      [57, 'НДС', 'r'], [165, 'Производитель'], [128, 'Место хранен...']];   // kengliklar — haqiqiy 2.0.2.16 dan o'lchangan (19.12.2026)
     // smena yopiq — chek maydoni (yorliq, chap tugmalar, jadval, ИТОГО) o'rnida bo'sh kulrang yuza [haqiqiy kassa, 18.12.2026]
     const bosh = h('div', 'ks-bosh', '', 'position:absolute;left:0;right:0;background:#DCDCDC;z-index:40;display:none'); app.appendChild(bosh); bosh.dataset.t = 'chek-yoq';
     const boshJoy = () => { const t = R.menu.offsetTop + R.menu.offsetHeight, tb = app.querySelector('.tbar'); bosh.style.top = t + 'px'; bosh.style.height = ((tb ? tb.offsetTop : 900) - t) + 'px'; };
@@ -787,28 +820,34 @@
     // ---------- otkaz ----------
     function otkazQosh(tid, soni, izoh, avto) { K().otkazlar.push({ id: 'o' + Date.now() % 1e7 + K().otkazlar.length, filial: F(), sana: D().bugun, vaqt: vaqt(), tovar: tid, soni, izoh: izoh || '', kim: user(), avto: !!avto, sinx: false }); saqla(); }
     function otkazOyna(tid) {
-      const m = oyna('Отказ', 1100, 640, { tugmalar: [['Сохранить', () => saq(), 'pr'], ['Отмена', () => m.yop()]] });
+      // haqiqiy 2.0.2.16 (19.12.2026): 649×210, sarlavhada belgi yo'q; «Наименование, штрих-код» ustida, ostida ochiladigan ro'yxat (▾); Количество 0 ▾, Примечания; o'ngda faqat «Сохранить»
+      const m = oyna('Отказ', 649, 210, { tugmalar: [['Сохранить', () => saq()]], belgisiz: true });
+      m.ft.firstChild.style.minWidth = '100px'; m.bd.style.gap = '3px'; m.bd.style.position = 'relative'; m.bd.style.overflow = 'visible'; m.el.style.overflow = 'visible';
       let tan = tid || null;
-      const q = inp(tid ? TV(tid).nom : '', { t: 'otkaz-q', w: 620 }); q.placeholder = 'Наименование, штрих-код';
-      m.bd.appendChild(qator('Наименование', q));
-      const tw = h('div', 'tw', '', 'height:260px'); m.bd.appendChild(tw);
-      const kol = inp('1', { t: 'otkaz-kol', w: 140 }), iz = inp('', { t: 'otkaz-izoh', w: 620 });
-      m.bd.append(qator('Количество', kol), qator('Примечания', iz));
+      const q = inp(tid ? TV(tid).nom : '', { t: 'otkaz-q' }); q.style.width = '100%'; q.style.boxSizing = 'border-box';
+      q.style.background = '#fff url("data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 width=%278%27 height=%274%27%3E%3Cpath d=%27M0 0h8L4 4z%27 fill=%27%23777%27/%3E%3C/svg%3E") no-repeat right 8px center';
+      m.bd.append(h('label', '', 'Наименование, штрих-код', 'color:#333'), q);
+      const tw = h('div', 'tw', '', 'position:absolute;left:8px;right:8px;top:58px;height:260px;z-index:5;display:none;background:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)'); m.bd.appendChild(tw);
+      const kol = inp('0', { t: 'otkaz-kol' }), iz = inp('', { t: 'otkaz-izoh' }); kol.style.textAlign = 'right'; kol.style.paddingRight = '22px'; kol.style.background = q.style.background;
+      [['Количество', kol], ['Примечания', iz]].forEach(([l, e]) => { const r = qator(l, e); r.firstChild.style.width = '206px'; e.style.flex = '1'; e.style.width = 'auto'; m.bd.appendChild(r); });
       const ch = () => { const s = q.value.trim().toLowerCase(); const L = D().tovarlar.filter(t => !s || t.nom.toLowerCase().includes(s) || lat(t.nom).includes(lat(s))).slice(0, 40);
         tw.innerHTML = ''; tw.appendChild(jadval([['Наименование', t => esc(t.nom)], ['Производитель', t => esc(t.ich)], ['Остаток', t => fq(qol(t.id), t.qadoq)], ['Штрих-код', t => t.shtrix]], L,
-          { cls: t => t.id === tan ? 'sel' : '', bos: t => { tan = t.id; }, ikki: t => { tan = t.id; kol.focus(); kol.select(); } }));
+          { cls: t => t.id === tan ? 'sel' : '', bos: t => { tan = t.id; q.value = t.nom; tw.style.display = 'none'; }, ikki: t => { tan = t.id; q.value = t.nom; tw.style.display = 'none'; kol.focus(); kol.select(); } }));
         [...tw.querySelectorAll('tbody tr')].forEach((tr, i) => tr.dataset.t = 'otkaz-' + L[i].nom); };
-      q.oninput = () => { tan = null; ch(); };
+      q.oninput = () => { tan = null; ch(); tw.style.display = ''; };   // ro'yxat yozilganda ochiladi
       function saq() { if (!tan) return xato('Выберите товар из справочника.'); const n = num(kol.value); if (n <= 0) return xato('Укажите количество.'); otkazQosh(tan, n, iz.value); m.yop(); toast(`Otkaz yozildi: ${TV(tan).nom} — ${n}.`); }
-      [q, kol, iz].forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { if (i === q) { const f = tw.querySelector('tbody tr'); if (f && !tan) f.click(); kol.focus(); kol.select(); } else saq(); } }));
+      [q, kol, iz].forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') { if (i === q) { const f = tw.querySelector('tbody tr'); if (f && !tan) f.click(); tw.style.display = 'none'; kol.focus(); kol.select(); } else saq(); } }));
       ch(); setTimeout(() => q.focus(), 30);
     }
     function otkazRoyxat() {
-      const m = oyna('Отказы', 1500, 760, { tugmalar: [['Добавить', () => { m.yop(); otkazOyna(); }], ['Закрыть', () => m.yop()]] });
-      const L = K().otkazlar.filter(o => o.filial === F()).slice().reverse();
+      // haqiqiy 2.0.2.16 (19.12.2026): 1000×480; Дата с (bugundan 7 kun oldin) / по, «Обновить»; pastki tugma va jami yo'q
+      const m = oyna('Отказы', 1000, 480);
+      const d1 = inp(AdminData.kunQosh(D().bugun, -7), { tur: 'date', t: 'ot-d1', w: 120 }), d2 = inp(D().bugun, { tur: 'date', t: 'ot-d2', w: 120 }), bOb = tugma('⟳ Обновить', () => ch()); bOb.style.minWidth = '120px';
+      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по', 'margin-left:10px'), d2, bOb); m.bd.appendChild(bar); [d1, d2].forEach(i => i.onchange = () => ch());
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
-      tw.appendChild(jadval([['Дата', o => sanaRu(o.sana) + ' ' + o.vaqt], ['Наименование', o => esc(TV(o.tovar).nom)], ['Количество', o => nf(o.soni), 'n'], ['Примечания', o => esc(o.izoh || (o.avto ? 'Автоотказ' : ''))], ['Добавил', o => esc(o.kim)], ['Статус', o => o.sinx ? 'Отправлено' : 'Не синхронизировано']], L));
-      if (!L.length) m.bd.appendChild(h('div', 'mut', 'Отказов нет.'));
+      const ch = () => { const L = K().otkazlar.filter(o => o.filial === F() && o.sana >= d1.value && o.sana <= d2.value).slice().reverse(); tw.innerHTML = '';
+      tw.appendChild(jadval([['', () => ''], ['Добавлено', o => sanaRu(o.sana) + ' ' + o.vaqt], ['Наименование', o => esc(TV(o.tovar).nom)], ['Кол-во', o => nf(o.soni), 'n'], ['Примечания', o => esc(o.izoh || (o.avto ? 'Автоотказ' : ''))], ['Добавил', o => esc(o.kim)]], L, { w: [24, 155, 354, 75, 157, 175] })); };   // «Статус» ustuni haqiqiysida yo'q (19.12.2026)
+      ch();
     }
 
     // ---------- Cheki ----------
@@ -822,13 +861,13 @@
     // «Новый чек» (F4; «Чеki» menyusi) — smena yopiq bo'lsa xato; ochiq chek bo'sh bo'lmasa — avval yopish/kechiktirish (bitta yorliq — ETALONSIZ)
     function yangiChek() { if (smenaYoq()) return; const j = joriy(); if (j.qatorlar.length || j.vozvrat) return xato('Сначала закройте или отложите текущий чек.'); K().joriy = null; ui.cur = -1; qayta(); }
     function cheklarOyna() {
-      const m = oyna('Чеки', 2300, 1200);
+      const m = oyna('Чеки', 1366, 768, { max: true });   // o'lcham — haqiqiy 2.0.2.16
       const S = { sel: null };
       const bar = h('div', 'bar'); m.bd.appendChild(bar);
-      const d1 = inp(D().bugun, { tur: 'date', t: 'chek-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'chek-d2', w: 190 }), qq = inp('', { t: 'chek-q', w: 260 });
+      const d1 = inp(D().bugun, { tur: 'date', t: 'chek-d1', w: 120 }), d2 = inp(D().bugun, { tur: 'date', t: 'chek-d2', w: 120 }), qq = inp('', { t: 'chek-q', w: 200 });   // kengliklar — haqiqiy 2.0.2.16
       // kim — «Все» yoki bitta kassir; «История чеков просмотр» ruxsati bo'lmasa faqat o'z cheklari («История моих чеков»)
       const hamma = ruxsat('Касса/История чеков/История чеков просмотр');
-      const kim = sel(hamma ? [['', 'Все'], ...loginlar().map(x => [x, x])] : [[user(), user()]], hamma ? (K().chekKim || '') : user(), { t: 'chek-kim', w: 200 });
+      const kim = sel(hamma ? [['', 'Все'], ...loginlar().map(x => [x, x])] : [[user(), user()]], hamma ? (K().chekKim || '') : user(), { t: 'chek-kim', w: 200 }); bar.style.paddingLeft = '20px'; bar.style.flexWrap = 'nowrap';
       const ud = inp('', { tur: 'checkbox', t: 'chek-ud' }); const udL = h('label', 'cbl'); udL.append(ud, document.createTextNode('Удаленные'));
       const bD = tugma('▷ Продолжить', () => S.sel && davomEt(S.sel), 'off'), bV = tugma('↶ Возврат', () => S.sel && vozvratBosh(S.sel), 'off');
       bD.dataset.t = 'b-Продолжить'; bV.dataset.t = 'b-Возврат';
@@ -850,7 +889,7 @@
       }
       function chiz2() {
         const L = royxat(); tw.innerHTML = '';
-        const ust = [['Номер', c => c.n, 'n'], ['Фи...', () => ''], ['DMED', () => ''], ['Смена', c => c.smena || '', 'n'], ['Дата и время', c => sanaRu(c.sana) + ' ' + c.vaqt], ['Статус', c => c.holat], ['Кассир', c => esc(c.kassir)],
+        const ust = [['Номер', c => c.n, 'n'], ['Фи...', () => '<span class="cb0"></span>', 'c'], ['DMED', () => '<span class="cb0"></span>', 'c'], ['Смена', c => c.smena || '', 'n'], ['Дата и время', c => sanaRu(c.sana) + ' ' + c.vaqt], ['Статус', c => c.holat], ['Кассир', c => esc(c.kassir)],
           ['Позиции', c => c.qatorlar.length, 'n'], ['Сумма розничная', c => ishora(c) + nf2(chSum(c)), 'n'], ['Сумма скидки', c => nf2(chCheg(c)), 'n'], ['Сумма НДС', c => ishora(c) + nf2(chSum(c) * 12 / 112), 'n'],
           ['Тип', c => c.tip], ['Примечан.', c => esc(c.izoh || c.zametka || '')]];
         const zz = (f) => L.reduce((a, c) => a + (c.tip === 'Возврат' ? -1 : 1) * f(c), 0);
@@ -867,7 +906,7 @@
         tw2.appendChild(jadval([['', () => ''], ['№', (q, i) => i + 1, 'n'], ['Наименование', q => esc(TV(q.tovar).nom)], ['Производитель', q => esc(TV(q.tovar).ich)], ['Кол-во', q => ishora(c) + fq(q.dona, TV(q.tovar).qadoq)],
           ['Марк...', q => TV(q.tovar).markirovka ? CBX(true).replace('class="cb"', '') : ''], ['Марки...', q => (q.kodlar || []).length ? (q.kodlar || []).length : ''], ['Цена розни...', q => nf2(q.narx), 'n'],
           ['Серия', q => esc((snap().t[q.tovar] || {}).seriya || '')], ['Срок годн...', q => sanaRu((snap().t[q.tovar] || {}).muddat)], ['Сумма рознич...', q => ishora(c) + nf2(sm(q)), 'n'], ['Сумма скид...', q => nf2(q.cheg || 0), 'n']], Q,
-          { jami: Q.length ? ['', '', String(Q.length), '', '', '', '', '', '', '', nf2(Q.reduce((a, q) => a + sm(q), 0)), nf2(Q.reduce((a, q) => a + (q.cheg || 0), 0))] : null }));
+          { jami: ['', '', String(Q.length), '', '', '', '', '', '', '', Q.length ? nf2(Q.reduce((a, q) => a + sm(q), 0)) : '0', Q.length ? nf2(Q.reduce((a, q) => a + (q.cheg || 0), 0)) : '0'] }));   // haqiqiysida bo'sh chekda ham jami qatori (0)
         if (c && c.tolov) tl.innerHTML = `<b>Оплата:</b> ${c.tolov.nal ? 'Наличные ' + nf(Math.abs(c.tolov.nal)) : ''}${c.tolov.karta ? ' · ' + esc(c.tolov.kartaTur) + ' ' + nf(Math.abs(c.tolov.karta)) : ''}${c.tolov.kredit ? ' · Кредит ' + nf(c.tolov.kredit) + ' (до ' + sanaRu(c.tolov.muddat) + ')' : ''}${c.klient ? ' · Клиент: ' + esc(klient(c.klient).fio) : ''}${c.bezChek ? ' · «Без чека»' : ''}${c.nusxa ? ' · копий: ' + c.nusxa : ''}`;
       }
       chiz2();
@@ -879,18 +918,23 @@
     // «Заметка» ustuni kadrda yo'q — kechiktirish izohi qator ustida (title) va qidiruvda; ETALONSIZ: o'ng tomonda «Заметка» qatori.
     const OTL_CC = q => [['№', (x, i) => i + 1, 'n'], ['Ма...', x => TV(x.tovar).markirovka ? '✓' : ''], ['Мар...', x => (x.kodlar || []).length || ''], ['Наименование', x => esc(TV(x.tovar).nom)], ['Цена розни...', x => nf2(x.narx), 'n'],
       ['Кол-во', x => fq(x.dona, TV(x.tovar).qadoq)], ['Срок год...', x => sanaRu((snap().t[x.tovar] || {}).muddat)], ['Сумма розни...', x => nf2(x.narx * x.dona / TV(x.tovar).qadoq), 'n'], ['Скидка (п...', x => x.cheg ? nf2(x.cheg / (x.narx * x.dona / TV(x.tovar).qadoq) * 100) + '%' : '0,00%', 'n'],
-      ['Сумма скидки', x => nf2(x.cheg || 0), 'n'], ['Сумма розни...', x => nf2(qatorSum(x, TV(x.tovar))), 'n'], ['НДС(12)', x => nf2(qatorSum(x, TV(x.tovar)) * 12 / 112), 'n'], ['ИКПУ(МХИК)', x => esc(TV(x.tovar).ikpu || '')], ['Ед. изм.', () => 'уп']];
+      ['Сумма скидки', x => nf2(x.cheg || 0), 'n'], ['Сумма розни...', x => nf2(qatorSum(x, TV(x.tovar))), 'n'], ['НДС', x => nf2(qatorSum(x, TV(x.tovar)) * 12 / 112), 'n'], ['ИКПУ(МХИК)', x => esc(TV(x.tovar).ikpu || '')], ['Ед. изм. ОФД', () => 'уп'],
+      ['Производитель', x => esc(TV(x.tovar).ich)], ['Место ...', x => esc((K().joy || {})[x.tovar] || '')], ['Штрих...', x => esc(TV(x.tovar).shtrix || '')]];   // ustunlar — haqiqiy 2.0.2.16 (19.12.2026)
     function otlCheklarOyna() {
       const m = oyna('Отложенные чеки', W, H - 32, { full: true });
       const S = { sel: null, tekshir: false };
       const bar = h('div', 'bar'); m.bd.appendChild(bar);
       const bT = tugma('▶ Начать проверку(F7)', () => { if (!S.sel) return xato('Выберите чек.'); S.tekshir = true; bT.classList.add('pr'); pq.focus(); }); bT.dataset.t = 'b-Начать проверку';
       const bO = tugma('⟳ Обновить (F5)', () => chiz2()); bO.dataset.t = 'b-Обновить';
-      bar.append(bT, bO);
-      [['Наличные', 'nal'], ['UzCard', 'karta'], ['HUMO', 'HUMO'], ['☰ Оплата', '']].forEach(([t, u]) => { const b = tugma(t, () => tola(u)); b.dataset.t = 'otl-' + (u || 'oplata'); bar.appendChild(b); });
-      [['UDS', yoq('UDS')], ['Страхование', yoq('Страхование')], ['% Скидка на позицию', yoq('Скидка в отложенном чеке')], ['% Скидка на чек', yoq('Скидка в отложенном чеке')]].forEach(([t, f]) => bar.appendChild(tugma(t, f)));
+      // haqiqiy 2.0.2.16 (19.12.2026): [Начать проверку(F7), Отложить (F7)] | [Обновить (F5), Наличные, UzCard, HUMO, Оплата, UDS, Страхование] | [Скидка на позицию, Скидка на чек]
+      const ajr = () => h('i', '', '', 'width:1px;height:24px;background:#B4B4B4;margin:0 3px;flex:none');
+      const bOt = bik(tugma('Отложить (F7)', yoq('Отложить (Отложенные чеки)')), 'bi-otlozh');
+      bar.style.gap = '3px'; bar.append(bT, bOt, ajr(), bO);
+      [['Наличные', 'nal', 'bi-nal'], ['UzCard', 'karta', 'bi-uzcard'], ['HUMO', 'HUMO', 'bi-humo'], ['☰ Оплата', '']].forEach(([t, u, ik]) => { const b = tugma(t, () => tola(u)); if (ik) bik(b, ik); b.dataset.t = 'otl-' + (u || 'oplata'); bar.appendChild(b); });
+      bar.append(tugma('UDS', yoq('UDS')), bik(tugma('Страхование', yoq('Страхование')), 'bi-strah'), ajr());
+      [['% Скидка на позицию', yoq('Скидка в отложенном чеке')], ['% Скидка на чек', yoq('Скидка в отложенном чеке')]].forEach(([t, f]) => bar.appendChild(tugma(t, f)));
       const body = h('div', '', '', 'flex:1;display:flex;gap:10px;min-height:0'); m.bd.appendChild(body);
-      const chap = h('div', 'tw', '', 'width:900px;flex:none'); body.appendChild(chap);
+      const chap = h('div', 'tw', '', 'width:37%;flex:none'); body.appendChild(chap);
       const ong = h('div', '', '', 'flex:1;display:flex;flex-direction:column;gap:8px;min-width:0'); body.appendChild(ong);
       const yuq = h('div', 'tw', '', 'flex:1'); ong.appendChild(yuq);
       const orta = h('div', 'bar'); ong.appendChild(orta);
@@ -906,9 +950,9 @@
         const L = royxat(); chap.innerHTML = '';
         const pok = c => c.qatorlar.reduce((a, q) => a + Math.round((((snap().t[q.tovar] || {}).narx || q.narx) * 0.8) * q.dona / TV(q.tovar).qadoq), 0);   // ETALONSIZ: kirim narxi kassada yo'q — 80 %
         const t = jadval([['Смена', c => c.smena || '', 'n'], ['Дата и время', c => sanaRu(c.sana) + ' ' + c.vaqt], ['Кассир', c => esc(c.kassir)], ['Позиции', c => c.qatorlar.length, 'n'], ['Сумма покупная', c => nf2(pok(c)), 'n'],
-          ['Сумма розничная', c => nf2(c.jami), 'n'], ['Сумма скидки', c => nf2(chCheg(c)), 'n']], L,
-          { cls: c => (c.tekshirildi ? 'chk' : '') + (S.sel === c ? ' sel' : ''), bos: c => { S.sel = c; S.tekshir = false; bT.classList.remove('pr'); tanCh(); }, ikki: c => davomEt(c),
-            jami: [String(L.length), '', '', String(L.reduce((a, c) => a + c.qatorlar.length, 0)), nf2(L.reduce((a, c) => a + pok(c), 0)), nf2(L.reduce((a, c) => a + c.jami, 0)), nf2(L.reduce((a, c) => a + chCheg(c), 0))] });
+          ['Сумма розничная', c => nf2(c.jami), 'n'], ['Сумма скидки', c => nf2(chCheg(c)), 'n'], ['Сумма НДС', c => nf2(c.jami * 12 / 112), 'n'], ['Добавил', c => esc(c.kassir)], ['Статус', c => c.tekshirildi ? 'Проверено' : '']], L,   // «Статус» qiymati ETALONSIZ (haqiqiy bazada kechiktirilgan chek yo'q)
+          { w: [80, 154, 152, 78, 150, 164, 113, 117, 143, 117], cls: c => (c.tekshirildi ? 'chk' : '') + (S.sel === c ? ' sel' : ''), bos: c => { S.sel = c; S.tekshir = false; bT.classList.remove('pr'); tanCh(); }, ikki: c => davomEt(c),
+            jami: [String(L.length), '', '', String(L.reduce((a, c) => a + c.qatorlar.length, 0)), nf2(L.reduce((a, c) => a + pok(c), 0)), nf2(L.reduce((a, c) => a + c.jami, 0)), nf2(L.reduce((a, c) => a + chCheg(c), 0)), nf2(L.reduce((a, c) => a + c.jami * 12 / 112, 0)), '', ''] });
         [...t.tBodies[0].rows].forEach((tr, i) => { if (L[i]) { tr.dataset.t = 'chek-' + L[i].n; tr.title = L[i].zametka ? 'Заметка: ' + L[i].zametka : ''; } });
         chap.appendChild(t); if (!L.includes(S.sel)) S.sel = null; tanCh();
       }
@@ -917,7 +961,7 @@
         const tek = c ? (c.tekshirQ = c.tekshirQ || {}) : {};
         const top = c ? c.qatorlar.map(q => Object.assign({}, q, { dona: Math.min(q.dona, tek[q.tovar] || 0) })).filter(q => q.dona > 0) : [];
         const qol2 = c ? c.qatorlar.map(q => Object.assign({}, q, { dona: q.dona - Math.min(q.dona, tek[q.tovar] || 0) })).filter(q => q.dona > 0) : [];
-        const jm = L => ['', '', '', String(L.length), '', '', '', nf2(L.reduce((a, x) => a + x.narx * x.dona / TV(x.tovar).qadoq, 0)), '', nf2(L.reduce((a, x) => a + (x.cheg || 0), 0)), nf2(L.reduce((a, x) => a + qatorSum(x, TV(x.tovar)), 0)), '', '', ''];
+        const jm = L => ['', '', '', String(L.length), '', '', '', nf2(L.reduce((a, x) => a + x.narx * x.dona / TV(x.tovar).qadoq, 0)), '', nf2(L.reduce((a, x) => a + (x.cheg || 0), 0)), nf2(L.reduce((a, x) => a + qatorSum(x, TV(x.tovar)), 0)), '', '', '', '', '', ''];
         yuq.appendChild(jadval(OTL_CC(), top, { jami: jm(top) })); past.appendChild(jadval(OTL_CC(), qol2, { jami: jm(qol2) }));
         [...past.querySelectorAll('tbody tr')].forEach((tr, i) => { if (qol2[i]) tr.dataset.t = 'otl-t-' + TV(qol2[i].tovar).nom; });
         itg.textContent = 'ИТОГО: ' + (c ? nf2(c.jami) : '');
@@ -989,21 +1033,21 @@
     // «Кассир»: Номер, Первий чек | Количество чеков, Последний чек, Инкассация va o'sha jadval. Oyna ✕ bilan yopiladi («Закрыть окно» tugmasi haqiqiysida yo'q).
     function smenaOyna(s0) {
       const s = s0 || smena() || K().smenalar.filter(x => x.filial === F()).slice(-1)[0];
-      const m = oyna(s ? `Смена № ${s.n} - ${s.yopildi ? 'закрыта' : 'открыта'}` : 'Смена № 0 - закрыта', 1300, 1100);
-      const bd = m.bd; bd.style.gap = '6px';
+      const m = oyna(s ? `Смена № ${s.n} - ${s.yopildi ? 'закрыта' : 'открыта'}` : 'Смена № 0 - закрыта', 763, 601);   // o'lcham — haqiqiy 2.0.2.16
+      const bd = m.bd; bd.style.gap = '6px'; bd.style.padding = '4px 3px 3px';
       const r = s ? smenaHisob(s) : null;
       const tarix = !!s0 && s0 !== smena();
       const bar = h('div', 'smbar'); bd.appendChild(bar);
       const bO = tugma('Открыть', () => { if (smena()) return info('Смена уже открыта.'); smenaOch(m); }, !tarix && !smena() ? 'pr' : 'off');
       const bZ = tugma('Закрыть', () => { if (!smena()) return info('Открытая смена не найдена.'); smenaYop(m); }, !tarix && smena() ? '' : 'off');
-      bO.innerHTML = '<span style="color:#1F6DCB">▦</span>Открыть'; bZ.innerHTML = '<span style="color:#C0392B">◉</span>Закрыть';
-      const bP = tugma('Печать', () => s && smenaChop(s)); bP.innerHTML = '🖶 Печать';
-      const bI = tugma('Инкассация', yoq('Инкассация')); bI.innerHTML = '<span style="color:#2E9E44">▣</span>Инкассация'; bI.style.marginLeft = 'auto';
+      bik(bO, 'bi-smena-och'); bik(bZ, 'bi-smena-yop');
+      const bP = bik(tugma('Печать', () => s && smenaChop(s)), 'bi-pechat');
+      const bI = bik(tugma('Инкассация', yoq('Инкассация')), 'bi-inkass'); bI.style.marginLeft = 'auto';
       bar.append(bO, bZ, bP, bI);
       const tabs = h('div', 'tabs2', '<span class="on" data-t="tab-obsh">Общий</span><span data-t="tab-kas">Кассир</span>'); bd.appendChild(tabs);
       const box = h('div', 'smbox'); bd.appendChild(box);
       const kp = h('div', 'smf'); box.appendChild(kp);
-      const izR = h('div', 'rr', `<label style="width:170px">Примечание</label><span data-t="sm-Примечание" style="flex:1;height:30px;border:1px solid #DADADA;background:#F4F4F4;display:flex;align-items:center;padding:0 6px">${esc(s && s.izoh || '')}</span>`); box.appendChild(izR);
+      const izR = h('div', 'rr', `<label style="width:146px;color:#3C3C3C">Примечание</label><span data-t="sm-Примечание" style="flex:1;height:26px;border:1px solid #D2D2D2;background:#F2F2F2;display:flex;align-items:center;padding:0 6px">${esc(s && s.izoh || '')}</span>`); box.appendChild(izR);
       const tw = h('div', 'tw', '', 'flex:1'); box.appendChild(tw);
       const maydon = ([a, b, n]) => h('div', 'rr', a ? `<label>${a}</label><span data-t="sm-${a}" class="${n ? 'n' : ''}">${b}</span>` : '');
       const jadv = kassir => {
@@ -1015,8 +1059,8 @@
         tw.appendChild(t);
       };
       const obsh = () => { kp.innerHTML = ''; izR.style.display = '';
-        const L = [['Номер', s ? s.n : 0, 1], ['Начало смены', s ? sanaRu(s.sana) + ' ' + s.ochildi : '01.01.0001 0:00'], ['Кассир(начало)', s ? esc(s.ochdi) : ''], ['Остаток на начало', s ? nf2(s.ost) : '0,00', 1], ['', '']];
-        const Rr = [['Остаток на конец', s && s.yopildi ? nf2(s.ostKon != null ? s.ostKon : r.kassa) : '0,00', 1], ['Конец смены', s && s.yopildi ? sanaRu(s.yopSana || s.sana) + ' ' + s.yopildi : ''], ['Кассир(конец)', s && esc(s.yopdi) || ''],
+        const L = [['Номер', s ? s.n : 0, 1], ['Начало смены', (s ? sanaRu(s.sana) + ' ' + s.ochildi : '01.01.0001 0:00') + '<i class="cmb">▾</i>'], ['Кассир(начало)', s ? esc(s.ochdi) : ''], ['Остаток на начало', s ? nf2(s.ost) : '0,00', 1], ['', '']];
+        const Rr = [['Остаток на конец', s && s.yopildi ? nf2(s.ostKon != null ? s.ostKon : r.kassa) : '0,00', 1], ['Конец смены', (s && s.yopildi ? sanaRu(s.yopSana || s.sana) + ' ' + s.yopildi : '') + '<i class="cmb">▾</i>'], ['Кассир(конец)', s && esc(s.yopdi) || ''],
           ['Количество чеков', r ? r.soni : 0, 1], ['Инкассация', '']];
         L.forEach((x, i) => kp.append(maydon(x), maydon(Rr[i]))); jadv(); };
       const kas = () => { kp.innerHTML = ''; izR.style.display = 'none';
@@ -1107,24 +1151,28 @@
     }
     function pulOqimOyna() {
       // [B:kassa-pul «Денежный поток» 1610/1872 s; T7 26:34]: yuqorida Дата с / по, Обновить, o'ngda «+ Приход», «– Расход»; pastda jami (soni, Приход, Расход)
-      const m = oyna('Денежный поток', 1700, 820, { tugmalar: [['Закрыть', () => m.yop()]] });
-      const d1 = inp(D().bugun, { tur: 'date', t: 'dp-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'dp-d2', w: 190 });
+      const m = oyna('Денежный поток', 1300, 650);   // haqiqiy 2.0.2.16 (19.12.2026): 1300×650, pastki «Закрыть» yo'q — ✕ bilan yopiladi
+      const d1 = inp(D().bugun, { tur: 'date', t: 'dp-d1', w: 180 }), d2 = inp(D().bugun, { tur: 'date', t: 'dp-d2', w: 180 });
       const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить';
-      const bP = tugma('+ Приход', () => yangi('prixod'), 'pr'); bP.dataset.t = 'b-Приход'; bP.style.marginLeft = 'auto'; const bR = tugma('– Расход', () => yangi('rasxod'), 'pr'); bR.dataset.t = 'b-Расход';
-      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, bOb, bP, bR); m.bd.appendChild(bar); [d1, d2].forEach(i => i.onchange = () => ch());
+      const bP = bik(tugma('Приход', () => yangi('prixod')), 'bi-prihod'); bP.dataset.t = 'b-Приход'; bP.style.marginLeft = 'auto'; bP.style.minWidth = '100px'; const bR = bik(tugma('Расход', () => yangi('rasxod')), 'bi-rashod'); bR.dataset.t = 'b-Расход'; bR.style.minWidth = '100px';
+      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по', 'margin-left:10px'), d2, bOb, bP, bR); bOb.style.minWidth = '0'; bOb.style.paddingRight = '4px'; m.bd.appendChild(bar); [d1, d2].forEach(i => i.onchange = () => ch());
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       const ch = () => { const L = K().pul.filter(p => p.filial === F() && (p.tur === 'prixod' || p.tur === 'rasxod') && p.sana >= d1.value && p.sana <= d2.value).slice().reverse(); tw.innerHTML = '';
         tw.appendChild(jadval([['', () => ''], ['Номер', p => pulNomer(p), 'n'], ['Дата', p => sanaRu(p.sana) + ' ' + p.vaqt], ['Тип', p => esc(p.tip || '')], ['Приход', p => p.tur === 'prixod' ? nf2(p.summa) : '', 'n'], ['Расход', p => p.tur === 'rasxod' ? nf2(p.summa) : '', 'n'],
           ['Вид оплаты', p => esc(p.vid)], ['Описание', p => esc(p.opis)], ['Смена', p => p.smena, 'n'], ['Пользователь', p => esc(p.kim)]], L,
-          { cls: p => p.tur === 'rasxod' ? 'pk' : '', jami: [String(L.length), '', '', '', nf2(L.filter(p => p.tur === 'prixod').reduce((a, p) => a + p.summa, 0)), nf2(L.filter(p => p.tur === 'rasxod').reduce((a, p) => a + p.summa, 0)), '', '', '', ''] })); };
+          { w: [24, 74, 102, 354, 130, 124, 130, 132, 100, 120], cls: p => p.tur === 'rasxod' ? 'pk' : '', jami: ['', String(L.length), '', '', nf2(L.filter(p => p.tur === 'prixod').reduce((a, p) => a + p.summa, 0)), nf2(L.filter(p => p.tur === 'rasxod').reduce((a, p) => a + p.summa, 0)), '', '', '', ''] })); };   // soni — «Номер» ustuni tagida (haqiqiysidek)
       ch();
       function yangi(tur) {
         if (smenaYoq()) return;
-        const n = oyna(tur === 'prixod' ? 'Приход' : 'Расход', 900, 520, { tugmalar: [['Сохранить', () => saq(), 'pr'], ['Отмена', () => n.yop()]] });
-        const vid = sel(VIDLAR, 'Наличные', { t: 'dp-vid', w: 460 }), tip = sel((adm().pulTurlari || SIM.PUL_TURLARI).map(x => x.nom), null, { t: 'dp-tip', w: 460 }),
-          sm = inp('', { t: 'dp-sum', w: 240 }), op = inp('', { t: 'dp-opis', w: 460 });
-        n.bd.append(qator('Дата', h('span', '', sanaRu(D().bugun))), qator('Вид оплаты', vid), qator('Тип операции', tip), qator('Сумма', sm), qator('Описание', op));
-        function saq() { const s = num(sm.value); if (s <= 0) return xato('Укажите сумму.'); pulQosh({ tur, vid: vid.value, tip: tip.value, summa: s, opis: op.value }); n.yop(); ch(); toast(`${tur === 'prixod' ? 'Kirim' : 'Chiqim'} yozildi: ${nf(s)} (${vid.value}).`); }
+        // haqiqiy 2.0.2.16 (19.12.2026): 420×300; Дата, Вид оплаты, Тип операции, Сумма (0,00), «Описание» ustida, ko'p qatorli; chiziq; o'ngda faqat «Сохранить»
+        const n = oyna(tur === 'prixod' ? 'Приход' : 'Расход', 420, 300, { tugmalar: [['Сохранить', () => saq()]] });
+        n.ft.style.borderTop = '1px solid #B4B4B4'; n.ft.style.margin = '0 8px'; n.ft.style.padding = '6px 0'; n.ft.firstChild.style.minWidth = '110px';
+        const vid = sel(['', ...VIDLAR], '', { t: 'dp-vid' }), tip = sel(['', ...(adm().pulTurlari || SIM.PUL_TURLARI).map(x => x.nom)], '', { t: 'dp-tip' }),
+          sm = inp('', { t: 'dp-sum' }), op = inp('', { tur: 'area', t: 'dp-opis' }); sm.placeholder = '0,00'; sm.style.textAlign = 'right'; op.style.height = '58px';
+        const dt = inp(D().bugun, { tur: 'date', ro: true }); dt.style.background = '#fff'; dt.style.borderColor = '#B4B4B4'; n.bd.style.gap = '4px';
+        [['Дата', dt], ['Вид оплаты', vid], ['Тип операции', tip], ['Сумма', sm]].forEach(([l, e]) => { const r = qator(l, e); r.firstChild.style.width = '110px'; e.style.flex = '1'; e.style.width = 'auto'; n.bd.appendChild(r); });
+        n.bd.append(h('label', '', 'Описание', 'color:#333'), op);
+        function saq() { const s = num(sm.value); if (s <= 0) return xato('Укажите сумму.'); pulQosh({ tur, vid: vid.value || 'Наличные', tip: tip.value, summa: s, opis: op.value }); n.yop(); ch(); toast(`${tur === 'prixod' ? 'Kirim' : 'Chiqim'} yozildi: ${nf(s)} (${vid.value}).`); }
         [sm, op].forEach(i => i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') saq(); }));
       }
     }
@@ -1245,12 +1293,13 @@
       ch();
     }
     function ballOyna() {
-      const m = oyna('Система баллов', 1700, 860, { tugmalar: [['Закрыть', () => m.yop()]] });
+      const m = oyna('Система баллов', 1024, 600);   // haqiqiy 2.0.2.16 (19.12.2026): 1024×600, pastki tugma yo'q; «Активный» ostida «На дату» + «Обновить»
       const tabs = h('div', 'tabs2', '<span class="on" data-t="tab-aktiv">Активный</span><span data-t="tab-moi">Мои балы</span>'); m.bd.appendChild(tabs);
+      const nd = inp(D().bugun, { tur: 'date', t: 'bl-d', w: 140 }), bNd = tugma('⟳ Обновить', () => akt()); bNd.style.minWidth = '0'; const ndBar = h('div', 'bar'); ndBar.append(h('span', '', 'На дату'), nd, bNd); m.bd.appendChild(ndBar);
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       const akt = () => { tw.innerHTML = ''; const L = (K().ball || []).filter(b => !b.filial || b.filial === F());
         tw.appendChild(jadval([['Наименование', b => esc(TV(b.tovar).nom)], ['Производитель', b => esc(TV(b.tovar).ich)], ['Дата с', b => sanaRu(b.dan)], ['по', b => sanaRu(b.gacha)], ['Балл', b => b.tur === 'Процент' ? nf2(b.qiymat) : nf2(b.qiymat), 'n'], ['Тип', b => b.tur],
-          ['Срок годности', b => sanaRu((snap().t[b.tovar] || {}).muddat)]], L, { jami: [String(L.length), '', '', '', '', '', ''] })); };
+          ['Срок годности', b => sanaRu((snap().t[b.tovar] || {}).muddat)]], L, { w: [339, 128, 110, 94, 71, 96, 121], jami: [String(L.length), '', '', '', '', '', ''] })); };
       const moi = () => { tw.innerHTML = ''; const rows = [];
         K().cheklar.filter(c => c.filial === F() && c.kassir === user() && c.holat === 'Закрыто' && c.tip === 'Продажа').forEach(c => c.qatorlar.forEach(q => { const b = ballOf(q.tovar); if (b) rows.push({ c, q, b, ball: b.tur === 'Процент' ? Math.round(qatorSum(q, TV(q.tovar)) * b.qiymat / 100) : b.qiymat * qadoqSoni(q) }); }));
         const jm = rows.reduce((a, x) => a + x.ball, 0);
@@ -1258,15 +1307,15 @@
           ['Цена ро...', x => nf2(x.q.narx), 'n'], ['Колич...', x => qadoqSoni(x.q), 'n'], ['Сумма роз...', x => nf2(qatorSum(x.q, TV(x.q.tovar))), 'n'], ['Скид...', x => nf2(x.q.cheg || 0), 'n']], rows,
           { jami: ['', '', String(rows.length), '', nf2(jm), '', '', nf2(rows.reduce((a, x) => a + qatorSum(x.q, TV(x.q.tovar)), 0)), ''] });
         tw.appendChild(t); tw.dataset.jami = jm; };
-      tabs.children[0].onclick = () => { tabs.children[0].classList.add('on'); tabs.children[1].classList.remove('on'); akt(); };
+      tabs.children[0].onclick = () => { tabs.children[0].classList.add('on'); tabs.children[1].classList.remove('on'); ndBar.style.display = ''; akt(); };
       tabs.children[1].onclick = () => { tabs.children[1].classList.add('on'); tabs.children[0].classList.remove('on'); moi(); };
       akt();
     }
     function kassirSotuv() {
-      const m = oyna('Продажа по кассирам', 2200, 860, { tugmalar: [['Закрыть', () => m.yop()]] });
-      const d1 = inp(D().bugun, { tur: 'date', t: 'pk-d1', w: 190 }), d2 = inp(D().bugun, { tur: 'date', t: 'pk-d2', w: 190 }), ks = sel([['', 'Все'], ...loginlar().map(x => [x, x])], user(), { t: 'pk-kassir', w: 260 });
-      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить'; const bE = tugma('▦ Экспорт', eksport(m, 'Продажа по кассирам')); bE.dataset.t = 'b-Экспорт';
-      const bar = h('div', 'bar'); bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, h('span', '', 'Кассир'), ks, bOb, bE); m.bd.appendChild(bar);
+      const m = oyna('Продажа по кассирам', 1280, 680);   // haqiqiy 2.0.2.16 (19.12.2026): 1280×680, pastki tugma yo'q, «Экспорт» o'ngda
+      const d1 = inp(D().bugun, { tur: 'date', t: 'pk-d1', w: 120 }), d2 = inp(D().bugun, { tur: 'date', t: 'pk-d2', w: 120 }), ks = sel([['', 'Все'], ...loginlar().map(x => [x, x])], '', { t: 'pk-kassir', w: 315 });   // haqiqiysida boshlang'ich qiymat «Все»
+      const bOb = tugma('⟳ Обновить', () => ch()); bOb.dataset.t = 'b-Обновить'; const bE = tugma('▦ Экспорт', eksport(m, 'Продажа по кассирам')); bE.dataset.t = 'b-Экспорт'; bE.style.marginLeft = 'auto'; bE.style.minWidth = '100px';
+      const bar = h('div', 'bar'); bar.style.paddingLeft = '18px'; bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по', 'margin-left:6px'), d2, h('span', '', 'Кассир', 'margin-left:10px'), ks, bOb, bE); m.bd.appendChild(bar);
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       function ch() {
         const L = K().cheklar.filter(c => c.filial === F() && c.holat === 'Закрыто' && c.sana >= d1.value && c.sana <= d2.value && (!ks.value || c.kassir === ks.value));
@@ -1281,15 +1330,29 @@
         tw.innerHTML = ''; const t = jadval([['Дата', x => sanaRu(x.sana)], ['Кассир', x => esc(x.kassir)], ['Тип', x => x.voz ? 'Возврат' : 'Продажа'], ['Чеки', x => x.n, 'n'], ['Позиции', x => x.pos, 'n'], ['Сумма розничная', x => nf2(x.sum), 'n'],
           ['Сумма скидки', x => nf2(x.sk), 'n'], ['Последний чек', x => x.last], ...[['Наличные', 'nal'], ['UzCARD', 'uz'], ['HUMO', 'humo'], ['Единый QR', 'qr'], ['Click', 'click'], ['Payme', 'payme'], ['Uzum', 'uzum'], ['XAZNA', 'xazna'], ['UDS', 'uds'], ['Страховая п...', 'str']]
             .map(([a, k]) => [a, x => nf2(x[k] || 0), 'n'])], rows,
-          { cls: x => x.voz ? 'pk' : '', jami: [String(rows.length), '', '', S('n'), S('pos'), nf2(S('sum')), nf2(S('sk')), '', ...KEYS.map(k => nf2(S(k)))] });
+          { w: [97, 150, 85, 75, 78, 148, 114, 145, 120, 120, 120, 120, 100, 100, 100, 100, 100, 100], cls: x => x.voz ? 'pk' : '', jami: [String(rows.length), '', '', S('n'), S('pos'), nf2(S('sum')), nf2(S('sk')), '', ...KEYS.map(k => nf2(S(k)))] });
         tw.appendChild(t);
       }
       [d1, d2, ks].forEach(i => i.onchange = ch); ch();
     }
+    // «Рецепты DMED» — haqiqiy 2.0.2.16 (19.12.2026): 1153×663; Дата с / по, Обновить; o'ngda «Отправить», «Отправить все»; simulyatsiyada DMED retsepti yo'q — ro'yxat bo'sh
+    function dmedRetseptOyna() {
+      const m = oyna('Рецепты DMED', 1153, 663);
+      const d1 = inp(D().bugun, { tur: 'date', t: 'dm-d1', w: 150 }), d2 = inp(D().bugun, { tur: 'date', t: 'dm-d2', w: 150 });
+      const bOb = tugma('Обновить', () => ch()); bOb.style.minWidth = '120px'; const bO1 = tugma('Отправить', yoq('Отправить в DMED')), bO2 = tugma('Отправить все', yoq('Отправить в DMED'));
+      bO1.style.marginLeft = 'auto'; bO1.style.minWidth = '110px'; bO2.style.minWidth = '135px';
+      const bar = h('div', 'bar'); bar.style.paddingLeft = '14px'; bar.append(h('span', '', 'Дата с'), d1, h('span', '', 'по', 'margin-left:14px'), d2, bOb, bO1, bO2); m.bd.appendChild(bar);
+      const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
+      const ch = () => { tw.innerHTML = ''; const t = jadval([['', () => ''], ['Отправ... в DMED', () => ''], ['Дата и время чека', () => ''], ['Ответ от DMED', () => ''], ['Тип рецепта', () => ''], ['Международ... код упаковки', () => ''],
+        ['Кто выдал', () => ''], ['ID препарата в системе Фарм.комитета', () => ''], ['сколько выдано', () => ''], ['стоимость', () => ''], ['Серия рецепта', () => '']], [], { w: [24, 100, 143, 133, 100, 140, 104, 149, 112, 110, 110] });
+        t.querySelectorAll('th').forEach(x => { x.style.whiteSpace = 'normal'; x.style.verticalAlign = 'middle'; x.style.lineHeight = '19px'; x.style.maxWidth = x.style.minWidth; }); tw.appendChild(t); };
+      ch(); m.el.dataset.t = 'w-Рецепты DMED';
+    }
     function markTarix() {
-      const m = oyna('История маркировки', 2000, 800, { tugmalar: [['Закрыть', () => m.yop()]] });
-      const q = inp('', { t: 'mt-q', w: 640 }); q.placeholder = 'Код маркировки';
-      const r = h('div', 'rr'); r.append(h('label', '', 'Маркировка', 'width:140px'), q, tugma('Поиск', () => ch(), 'pr')); m.bd.appendChild(r);
+      const m = oyna('История маркировки', 1180, 501);   // haqiqiy 2.0.2.16 (19.12.2026): 1180×501, maydon keng, «Поиск» o'ngda, pastki tugma yo'q
+      const q = inp('', { t: 'mt-q' }); q.style.flex = '1';
+      const bPq = tugma('Поиск', () => ch()); bPq.style.minWidth = '118px';
+      const r = h('div', 'bar'); r.append(h('span', '', 'Маркировка', 'margin-right:4px'), q, bPq); m.bd.appendChild(r);
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       function ch() {
         const s = q.value.trim(); const rows = [];
@@ -1298,7 +1361,7 @@
         tw.innerHTML = ''; const t = jadval([['Чек', y => y.c.n, 'n'], ['Статус чека', () => 'Закрыто'], ['Дата и время (чек)', y => sanaRu(y.c.sana) + ' ' + y.c.vaqt], ['Кассир', y => esc(y.c.kassir)], ['Наименование', y => esc(TV(y.x.tovar).nom)],
           ['Производитель', y => esc(TV(y.x.tovar).ich)], ['Маркиров...', y => esc(y.k)], ['Дата и время (от...', y => sanaRu(y.c.sana) + ' ' + y.c.vaqt], ['Цена розничн...', y => nf2(y.x.narx), 'n'], ['Кол-во', () => '1 уп'],
           ['Срок год...', y => sanaRu((snap().t[y.x.tovar] || {}).muddat)], ['Сумма розничная', ps, 'n'], ['Скидка (п...', y => y.x.cheg ? nf2(y.x.cheg / (y.x.narx * y.x.dona / TV(y.x.tovar).qadoq) * 100) + '%' : '0,00%', 'n']], rows,
-          { jami: ['', '', '', '', String(rows.length), '', String(rows.length), '', '', '', 'Итого', '', ''] });
+          { w: [75, 118, 155, 151, 337, 132, 105, 150, 130, 90, 110, 150, 110], jami: ['', '', '', '', String(rows.length), '', String(rows.length), '', '', '', 'Итого', '', ''] });
         [...t.tBodies[0].rows].forEach((tr, i) => { if (rows[i]) tr.dataset.t = 'mt-' + rows[i].c.n; }); tw.appendChild(t);
         if (!rows.length) tw.appendChild(h('div', 'mut', 'Ничего не найдено.', 'padding:10px'));
       }
@@ -1319,25 +1382,26 @@
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw); const it = h('div', '', '', 'display:flex;align-items:center;font-size:26px;flex:none'); m.bd.appendChild(it);
       displey = { m, tw, it, iz: '' }; displey.tm = setInterval(() => { if (!displey) return; const iz = JSON.stringify(qatorSumJ()) + new Date().getSeconds(); if (iz !== displey.iz) { displey.iz = iz; displeyChiz(); } }, 500); displeyChiz(); }
     function rekvOyna() {   // «Реквизиты чека» [T7 39:44, kadr 2405 s]
-      const r = SZ().rekv || {}; const m = oyna('Реквизиты чека', 820, 470, {});
-      const f = {}; const lg = inp(r.logo || '', { t: 'rk-logo', ro: true }); lg.style.flex = '1';
+      const r = SZ().rekv || {}; const m = oyna('Реквизиты чека', 569, 306, { belgisiz: true });   // haqiqiy 2.0.2.16 (19.12.2026): 569×306, sarlavhada belgi yo'q
+      const f = {}; const lg = inp(r.logo || '', { t: 'rk-logo', ro: true }); lg.style.background = '#fff'; lg.style.flex = '1';
       const fl = document.createElement('input'); fl.type = 'file'; fl.accept = 'image/*'; fl.style.display = 'none'; fl.onchange = () => { if (fl.files[0]) lg.value = fl.files[0].name; };
       const bx = tugma('✕', () => { lg.value = ''; }); bx.dataset.t = 'b-rk-x'; const bf = tugma('Файл', () => fl.click());
-      const r0 = h('div', 'rr'); r0.append(h('label', '', 'Логотип'), lg, bx, bf, fl); m.bd.appendChild(r0);
-      [['yur', 'Юридический название'], ['sar', 'Заголовок'], ['inn', 'ИНН'], ['adr', 'Адрес'], ['tel', 'Телефон'], ['oxir', 'Текст в конце чека']].forEach(([k, l]) => { f[k] = inp(r[k] || '', { t: 'rk-' + k }); f[k].style.flex = '1'; m.bd.appendChild(qator(l, f[k])); });
+      bx.style.minWidth = bf.style.minWidth = '0'; bx.style.width = '24px'; bx.style.padding = '0'; bx.style.color = '#555'; bf.style.padding = '0 6px';
+      const r0 = h('div', 'rr'); r0.append(h('label', '', 'Логотип', 'width:184px'), lg, bx, bf, fl); m.bd.appendChild(r0);
+      [['yur', 'Юридический название'], ['sar', 'Заголовок'], ['inn', 'ИНН'], ['adr', 'Адрес'], ['tel', 'Телефон'], ['oxir', 'Текст в конце чека']].forEach(([k, l]) => { f[k] = inp(r[k] || '', { t: 'rk-' + k }); f[k].style.flex = '1'; const q0 = qator(l, f[k]); q0.firstChild.style.width = '184px'; m.bd.appendChild(q0); });
       const ft = h('div', '', '', 'display:flex;justify-content:flex-end;margin-top:auto'); ft.appendChild(tugma('Сохранить', () => { const o = { logo: lg.value }; Object.keys(f).forEach(k => o[k] = f[k].value.trim()); SZ().rekv = o; saqla(); m.yop(); toast('Реквизиты чека сохранены.'); })); m.bd.appendChild(ft);
     }
     // «Фискализация» [T7 40:19–43:09, kadrlar 2450–2506 s]. Integratsiyani texnik bo'lim ulaydi [T7 42:11] — simulyatsiyada ulanish holati Admin/vazifadan (K().virtual)
     function fiskOyna() {
       const s = SZ(); const VAR = [['off', 'Отключить фискализацию'], ['epos', 'ООО "E-POS SYSTEMS" - Виртуальная касса: E-POS'], ['arca', 'ООО "ARCA GROUP" - ОнлайнНКМ: PAX A930'], ['ts', 'Виртуальная касса: TS POS']];
       let tan = s.fisk || (K().virtual[F()] ? 'ts' : 'off'); const mt = Object.assign({ yoq: true, daraja: 'tarix' }, s.markTek || {});
-      const m = oyna('Фискализация', 900, 760, {}); const rad = {}, nb = {};
+      const m = oyna('Фискализация', 651, 710, {}); const rad = {}, nb = {};   // haqiqiy 2.0.2.16 (19.12.2026): 651×710
       VAR.forEach(([k, l], i) => { const r = h('div', i ? 'box' : 'rr', '', i ? 'flex-direction:row;align-items:center' : ''); const ra = document.createElement('input'); ra.type = 'radio'; ra.name = 'fisk'; ra.dataset.t = 'fk-' + k; rad[k] = ra;
         const lb = h('label', '', '', 'width:auto;flex:1;display:flex;gap:8px;align-items:center;cursor:pointer'); lb.append(ra, document.createTextNode(l)); r.appendChild(lb);
-        if (i) { const b = tugma('Настройки', () => xato('Подключение к ' + l.replace(/^.*: /, '') + ' настраивает технический отдел Oson Apteka.', 'Фискализация', '#0F6CBD', 'i')); b.dataset.t = 'b-fk-nastr-' + k; b.style.width = '220px'; b.style.justifyContent = 'center'; nb[k] = b; r.appendChild(b); }
+        if (i) { const b = tugma('Настройки', () => xato('Подключение к ' + l.replace(/^.*: /, '') + ' настраивает технический отдел Oson Apteka.', 'Фискализация', '#0F6CBD', 'i')); b.dataset.t = 'b-fk-nastr-' + k; b.style.width = '120px'; b.style.justifyContent = 'center'; nb[k] = b; r.appendChild(b); }
         ra.onchange = () => { tan = k; holat(); if (k !== 'off' && !(k === 'ts' && K().virtual[F()])) xato('Чтобы включить фискализацию, пожалуйста, настройте выбранную виртуальную кассу.', 'Фискализация', '#0F6CBD', 'i'); };
         m.bd.appendChild(r); });
-      const pr = h('div', 'rr'); pr.appendChild(h('label', '', 'Привязка фискальных видов оплат к видам оплат программы', 'width:auto;flex:1')); const bp = tugma('Настройки', privOyna); bp.dataset.t = 'b-fk-priv'; bp.style.width = '220px'; bp.style.justifyContent = 'center'; pr.appendChild(bp); m.bd.appendChild(pr);
+      const pr = h('div', 'rr'); pr.appendChild(h('label', '', 'Привязка фискальных видов оплат к видам оплат программы', 'width:auto;flex:1')); const bp = tugma('Настройки', privOyna); bp.dataset.t = 'b-fk-priv'; bp.style.width = '120px'; bp.style.justifyContent = 'center'; pr.appendChild(bp); m.bd.appendChild(pr);
       const mb = h('div', 'box', '<b>Маркировка товара</b>', 'margin-top:20px'); const ck = document.createElement('input'); ck.type = 'checkbox'; ck.checked = mt.yoq; ck.dataset.t = 'fk-mark';
       const cl = h('label', '', '', 'display:flex;gap:8px;align-items:center;cursor:pointer'); cl.append(ck, document.createTextNode('Учитывать отсканированные маркировки')); mb.appendChild(cl);
       const ich = h('div', '', '', 'background:#fff;border:1px solid #C8C8C8;padding:18px 14px;display:flex;flex-direction:column;gap:40px'); const dr = {};
@@ -1359,17 +1423,17 @@
       const ft = h('div', '', '', 'display:flex;justify-content:flex-end'); ft.appendChild(tugma('Сохранить', () => { s.priv = p; saqla(); m.yop(); toast('Привязка видов оплат сохранена.'); })); m.bd.appendChild(ft);
     }
     function klavOyna() {   // «Горячие клавиши» [T7 43:19, kadr 2602 s] — faqat ro'yxat
-      const m = oyna('Горячие клавиши', 660, 640, {});
-      const r = (a, b) => `<tr><td>${esc(a)}</td><td>${esc(b)}</td></tr>`;
+      const m = oyna('Горячие клавиши', 471, 481, {});   // haqiqiy 2.0.2.16 (19.12.2026): 471×481; «Отдожить чек» — haqiqiy dasturdagi yozuv (xatosi bilan)
+      const r = (a, b) => `<tr><td style="border:0;padding:3px 0;width:270px">${esc(a)}</td><td style="border:0;padding:3px 0">${esc(b)}</td></tr>`;   // chiziqsiz, haqiqiysidek
       m.bd.appendChild(h('div', 'box', '<b>Оплата</b><table class="kt" style="background:none">' + r('Оплата наличными', 'F9') + r('HUMO Терминал / Оплата картой', 'F10') + r('UzCard Терминал / Оплата картой', 'F11') + '</table>'));
       m.bd.appendChild(h('table', 'kt', [['Новый чек', 'F4'], ['Обновить', 'F5'], ['Карточка товара', 'Ctrl + i'], ['Быстрый продукт', 'F1'], ['Отказ', 'Insert'], ['Аналог / Аналог по группе', 'F8'],
-        ['Добавить все количество в чек', 'Ctrl + Enter'], ['Добавить 1 уп.', 'F3'], ['Отложить чек', 'F7'], ['Pause', 'Выйти']].map(x => r(...x)).join(''), 'background:none'));
+        ['Добавить все количество в чек', 'Ctrl + Enter'], ['Добавить 1 уп.', 'F3'], ['Отдожить чек', 'F7'], ['Pause', 'Выйти']].map(x => r(...x)).join(''), 'background:none'));
     }
     function shriftOyna() {   // «Шрифт» [T7 43:42, kadr 2625 s]: Шрифт (Tahoma), Размер шрифта (12), «Установить по умолчанию», «Закрыть»
-      const s = SZ(); const m = oyna('Шрифт', 700, 400, { tugmalar: [['Установить по умолчанию', () => { sh.value = 'Tahoma'; rz.value = 12; qoll(); }], ['Закрыть', () => m.yop()]] });
+      const s = SZ(); const m = oyna('Шрифт', 496, 311, { tugmalar: [['Установить по умолчанию', () => { sh.value = 'Tahoma'; rz.value = 12; qoll(); }], ['Закрыть', () => m.yop()]] });
       m.ft.firstChild.style.marginRight = 'auto';
       const sh = sel(['Tahoma', 'Segoe UI', 'Arial', 'Calibri', 'Verdana', 'Times New Roman'], (s.shrift || {}).nom || 'Tahoma', { t: 'sh-nom' }); sh.style.flex = '1';
-      const rz = inp((s.shrift || {}).razmer || 12, { tur: 'number', t: 'sh-razmer', w: 160 }); rz.min = 8; rz.max = 24;
+      const rz = inp((s.shrift || {}).razmer || 12, { tur: 'number', t: 'sh-razmer', w: 146 }); rz.style.textAlign = 'right'; rz.min = 8; rz.max = 24;
       const r = h('div', 'rr', '', 'align-items:flex-end'); const c1 = h('div', '', '<div>Шрифт</div>', 'flex:1;display:flex;flex-direction:column;gap:4px'); c1.appendChild(sh);
       const c2 = h('div', '', '<div>Размер шрифта</div>', 'display:flex;flex-direction:column;gap:4px'); c2.appendChild(rz); r.append(c1, c2); m.bd.appendChild(r);
       const qoll = () => { s.shrift = { nom: sh.value, razmer: Math.min(24, Math.max(8, +rz.value || 12)) }; saqla(); shriftQoll(); };
@@ -1377,19 +1441,19 @@
     }
     function shriftQoll() { const sr = SZ().shrift; if (!sr) return; R.app.style.fontFamily = `'${sr.nom}', Tahoma, sans-serif`; R.app.style.fontSize = Math.round(16 * sr.razmer / 12) + 'px'; }
     function udsOyna() {   // «Настройки UDS» [T7 43:57, kadr 2640 s]
-      const s = SZ(); const u = s.uds || {}; const m = oyna('Настройки UDS', 760, 400, {});
+      const s = SZ(); const u = s.uds || {}; const m = oyna('Настройки UDS', 585, 278, { ikon: 'mi-uds' });   // haqiqiy 2.0.2.16 (19.12.2026): 585×278, sarlavhada UDS belgisi
       const bx = h('div', 'box'); const en = document.createElement('input'); en.type = 'checkbox'; en.checked = !!u.yoq; en.dataset.t = 'uds-enable';
       const el = h('label', '', '', 'display:flex;gap:8px;align-items:center;cursor:pointer'); el.append(en, document.createTextNode('Enable')); bx.appendChild(el);
       const lnk = (t, fn) => { const a = h('a', '', esc(t), 'color:#0F6CBD;text-decoration:underline;cursor:pointer'); a.onclick = e => { e.stopPropagation(); fn(); }; return a; };
       const ni = lnk('Настройки интеграции', () => xato('Интеграцию с UDS подключает технический отдел Oson Apteka.', 'UDS', '#0F6CBD', 'i')); ni.style.alignSelf = 'flex-end'; bx.appendChild(ni);
-      const api = inp(u.api || '', { t: 'uds-api' }), cid = inp(u.cid || '', { t: 'uds-cid' }); api.style.flex = cid.style.flex = '1'; bx.append(qator('ApiToken', api), qator('CompanyId', cid)); m.bd.appendChild(bx);
-      const hol = () => { api.disabled = cid.disabled = !en.checked; }; en.onchange = hol; hol();
+      const api = inp(u.api || '', { t: 'uds-api' }), cid = inp(u.cid || '', { t: 'uds-cid' }); api.style.flex = cid.style.flex = '1'; const qa = qator('ApiToken', api), qc = qator('CompanyId', cid); qa.firstChild.style.width = qc.firstChild.style.width = '100px'; bx.append(qa, qc); m.bd.appendChild(bx);
+      const hol = () => { api.disabled = cid.disabled = !en.checked; [qa.firstChild, qc.firstChild, ni].forEach(x => x.style.color = en.checked ? '' : '#A0A0A0'); }; en.onchange = hol; hol();
       m.bd.appendChild(lnk('Настройка программы лояльности', () => xato('Программа лояльности настраивается в личном кабинете UDS.', 'UDS', '#0F6CBD', 'i')));
       const ft = h('div', '', '', 'display:flex;justify-content:flex-end;margin-top:auto'); ft.appendChild(tugma('Сохранить', () => { s.uds = { yoq: en.checked, api: api.value.trim(), cid: cid.value.trim() }; saqla(); m.yop(); toast('Настройки UDS сохранены.'); })); m.bd.appendChild(ft);
     }
-    const nastrMenu = el => dd(...tagida(el), [['Дисплей покупателя', null, { sub: [['Показать', displeyOch], ['Скрыть', () => displey && displey.m.yop()]] }], ['Реквизиты', rekvOyna], ['Фискализация', fiskOyna],
-      ['Горячие клавиши', klavOyna], ['Штрих сканер', null, { sub: [['Определить', () => toast('Штрих сканер: отсканируйте любой штрих-код — сканер будет определён.')], ['Сбросить', () => toast('Настройки штрих сканера сброшены.')]] }],
-      ['Шрифт', shriftOyna], ['UDS', udsOyna], ['Банк терминал', null, { sub: [['rahmatPOS', () => toast('Банк терминал: rahmatPOS.')]] }]]);   // «Банк терминал ▶ rahmatPOS» — haqiqiy kassa 18.12.2026; bosilgandagi oyna ETALONSIZ
+    const nastrMenu = el => dd(...tagida(el), ikn([['Дисплей покупателя', null, { sub: [['Показать', displeyOch], ['Скрыть', () => displey && displey.m.yop()]] }], ['-'], ['Реквизиты', rekvOyna], ['-'], ['Фискализация', fiskOyna], ['-'],
+      ['Горячие клавиши', klavOyna], ['-'], ['Штрих сканер', null, { sub: [['Определить', () => toast('Штрих сканер: отсканируйте любой штрих-код — сканер будет определён.')], ['Сбросить', () => toast('Настройки штрих сканера сброшены.')]] }], ['-'],
+      ['Шрифт', shriftOyna], ['-'], ['UDS', udsOyna], ['Банк терминал', null, { sub: [['rahmatPOS', () => toast('Банк терминал: rahmatPOS.')]] }]]));   // «Банк терминал ▶ rahmatPOS» — haqiqiy kassa 18.12.2026; bosilgandagi oyna ETALONSIZ
 
     // ===== asboblar paneli [T7 46:10–49:41, kadrlar 2765–2985 s] — chapdan: Обновить, Быстрый продукт (F1), Отказ (Insert), Аналог/Замена/Фармгруппа (F8),
     // Карточка товара (Ctrl+I), Добавить все (Ctrl+Enter), Добавить 1 уп. (F3), Ценник, Автообновление, Oson Apteka, Google, Telegram (texnik yordam), referent narx ▾
@@ -1439,25 +1503,25 @@
     };
     // ================= menyu va tugmalar =================
     const mx = el => KassaReal.build ? R.box(el) : { x: 0, y: 0, h: 0 };
-    const tagida = el => { const b = mx(el); return [b.x, 55]; };
+    const tagida = el => { const b = mx(el); return [b.x - 10, 55]; };   // haqiqiysida menyu band qutisining chap chetidan (matndan 10 px chapda) ochiladi
     const MENU = {
-      'Чеки': el => dd(...tagida(el), [['Новый чек', yangiChek, { k: 'F4' }], ['История чеков', () => cheklarOyna()], ['Отложенные чеки', otlCheklarOyna]]),   // haqiqiy kassa 18.12.2026
-      'Смена': el => dd(...tagida(el), [['Смена', () => smenaOyna()], ['История кассовых смен', smenaTarix]]),
+      'Чеки': el => dd(...tagida(el), ikn([['Новый чек', yangiChek, { k: 'F4' }], ['История чеков', () => cheklarOyna()], ['Отложенные чеки', otlCheklarOyna]])),   // haqiqiy kassa 18.12.2026
+      'Смена': el => dd(...tagida(el), ikn([['Смена', () => smenaOyna()], ['История кассовых смен', smenaTarix]])),
       // ikki darajali [T7 04:22, 15:27; B:kassa-pul P.dd/P.sub, kassa-mijoz M.sub]: Клиенты ▶ (Платежи по кредиту, Проверка баланса, Взаиморасчеты),
       // Поставщики ▶ (Оплата поставщикам, Взаиморасчеты), Приход/Расход — to'g'ridan-to'g'ri «Денежный поток». «Взаиморасчеты» Admin sahifasini ochadi.
-      'Денежные операции': el => dd(...tagida(el), [['Клиенты', null, { sub: [['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['Взаиморасчеты', () => adminOch('klient-vz')]] }],
-        ['Поставщики', null, { sub: [['Оплата поставщикам', postOplOyna], ['Взаиморасчеты', () => adminOch('vzaimo')]] }], ['Приход/Расход', pulOqimOyna]]),
+      'Денежные операции': el => dd(...tagida(el), ikn([['Клиенты', null, { sub: [['Платежи по кредиту', kreditTolOyna], ['Проверка баланса', () => klientOyna('balans')], ['-'], ['Взаиморасчеты', () => adminOch('klient-vz')]] }], ['-'],
+        ['Поставщики', null, { sub: [['Оплата поставщикам', postOplOyna], ['-'], ['Взаиморасчеты', () => adminOch('vzaimo')]] }], ['Приход/Расход', pulOqimOyna]])),
       'Поиск по филиалам': () => filialQidir(ui.sel ? TV(ui.sel).nom : ''),
-      'Отчеты': el => dd(...tagida(el), [['Мотивация', motivOyna], ['Система баллов', ballOyna], ['Движение товара', dvijOyna], ['Детализация', () => adminOch('otchet-detal')],
-        ['Продажа по кассирам', kassirSotuv], ['История маркировки', markTarix], ['Рецепты DMED', yoq('Рецепты DMED')]]),   // R16 16-04-58: hech bir band o'chiq emas; «Детализация» — Admin hisobotiga [T7 05:11, 35:45]
-      'Отказ': el => dd(...tagida(el), [['Добавить', () => otkazOyna(ui.sel)], ['Список', otkazRoyxat], ['Автоотказ', avtoOtkazOyna, { ck: !!K().autoOtkaz }]]),
+      'Отчеты': el => dd(...tagida(el), ikn([['Мотивация', motivOyna], ['Система баллов', ballOyna], ['-'], ['Движение товара', dvijOyna], ['Детализация', () => adminOch('otchet-detal')],
+        ['Продажа по кассирам', kassirSotuv], ['-'], ['История маркировки', markTarix], ['-'], ['Рецепты DMED', dmedRetseptOyna]])),   // R16 16-04-58: hech bir band o'chiq emas; «Детализация» — Admin hisobotiga [T7 05:11, 35:45]
+      'Отказ': el => dd(...tagida(el), ikn([['Добавить', () => otkazOyna(ui.sel)], ['Список', otkazRoyxat], ['-'], ['Автоотказ', avtoOtkazOyna, { ck: !!K().autoOtkaz }]])),
       // [T7 38:23]: «Входящие» / «Исходящие» — Admin'dagi tegishli bo'limni ochadi; kutilayotgan ko'chirish bo'lsa menyu ko'k miltillaydi (R16 kadrlarida ham ko'k)
-      'Перемещение': el => dd(...tagida(el), [['Входящие', () => adminOch('vhod')], ['Исходящие', () => adminOch('ishod')]]),
+      'Перемещение': el => dd(...tagida(el), ikn([['Входящие', () => adminOch('vhod')], ['Исходящие', () => adminOch('ishod')]])),
       'Настройки': nastrMenu,
       'Удаленный доступ(бета)': yoq('Удаленный доступ'),
     };
     shriftQoll();
-    Object.entries(MENU).forEach(([t, fn]) => { const el = menu(t); if (el) el.onclick = e => { e.stopPropagation(); if (!user()) return; fn(el); }; });
+    Object.entries(MENU).forEach(([t, fn]) => { const el = menu(t); if (el) el.onclick = e => { e.stopPropagation(); if (!user()) return; fn(el); if (ddEl) { el.classList.add('op'); mnOp = el; } }; });
     if (syncSpan) syncSpan.onclick = e => { e.stopPropagation(); opt.sinxOyna && opt.sinxOyna(); };
     if (userSpan) userSpan.onclick = e => { e.stopPropagation(); toast(`Foydalanuvchi: ${user()} · ${FIL().nom}`); };
     // ETALONSIZ: «Выход» tasdig'i
@@ -1478,6 +1542,7 @@
     skEl.onclick = e => { e.stopPropagation(); const b = R.box(skEl); dd(b.x + b.w, b.y, [['Скидка на позицию', () => chegOyna('pos')], ['Скидка на весь чек', () => chegOyna('chek')]]); };
     const dmed = () => yoq('DMED')();
     R.app.querySelector('.dmed').dataset.t = 'dmed';
+    { const dm = R.app.querySelector('.dmed'); dm.innerHTML = dm.innerHTML.replace('DMED (Ctrl+D , F2)', 'DMED'); dm.title = 'DMED (Ctrl+D , F2)'; }   // 2.0.2.16 tugmasida faqat «DMED» (19.12.2026)
     R.app.querySelector('.dmed').onclick = e => { e.stopPropagation(); dmed(); };
     Object.entries(R.tbIcons).forEach(([n, e]) => { e.dataset.t = 'tb-' + n; e.onclick = ev => { ev.stopPropagation();
       if (n === 'bystry') { otkazOyna(ui.sel); return; }   // «Отказ (INSERT)»
@@ -1488,6 +1553,65 @@
     R.tbIcons.bystry.title = 'Отказ (INSERT)';
     R.tog.dataset.t = 'tb-analogpanel';
     R.tog.onclick = e => { e.stopPropagation(); K().analogPanel = K().analogPanel === false; saqla(); panelKorsat(); toast(K().analogPanel ? '«Аналог» paneli ochildi.' : '«Аналог» paneli yopildi.'); };
+
+    // ===== asboblar paneli — haqiqiy kassa 2.0.2.16 (testabdullox, 19.12.2026, ekrandan piksel bo'yicha): chapda #F2F2F2 ustida ☐ | «Поиск [Esc]» (40–414) | ⚙ «Настройки поиска» | ENG ▾;
+    // 531 px dan #DEDEDE: o'tkazgich, Обновить | Быстрый продукт | Отказ | Аналог | Карточка, Добавить все, 1 уп., Ценник, «Ценник ▾» (Товары со скидкой / после переоценки), Автообновление |
+    // Oson Apteka, Google | Telegram, referent ▾. Ikonkalar shu kassadan kesilgan: motion-video/assets/kassa-real/tb2-*.png
+    {
+      const row = R.search.parentNode, tbar = row.parentNode;
+      row.style.top = '21px'; row.style.height = '30px'; row.style.background = 'linear-gradient(to right, transparent 531px, #DEDEDE 531px)';
+      tbar.appendChild(h('div', '', '', 'position:absolute;left:0;right:0;top:15px;height:1px;background:#B4B4B4'));
+      row.appendChild(h('div', '', '', 'position:absolute;left:36px;top:-1px;width:1px;height:32px;background:#B4B4B4'));
+      const cb0 = row.querySelector(':scope > .cb'); if (cb0) { cb0.style.left = '9px'; cb0.style.top = '7px'; }
+      R.search.style.left = '40px'; R.search.style.top = '-1px'; R.search.style.width = '375px'; R.search.style.height = '32px';
+      const til = [...row.children].find(e => e.textContent === 'РУС'), tilU = [...row.children].find(e => e.textContent === '▾');
+      if (til) { til.textContent = 'ENG'; til.style.left = '470px'; til.style.top = '3px'; til.dataset.t = 'tb-til'; }
+      if (tilU) { tilU.style.left = '514px'; tilU.style.top = '6px'; }
+      // klaviatura tili ko'rsatkichi: qidiruvga kirill harf yozilsa — РУС, lotin — ENG (haqiqiysida Windows tili)
+      qi.addEventListener('keydown', e => { if (til && e.key && e.key.length === 1) { if (/[а-яё]/i.test(e.key)) til.textContent = 'РУС'; else if (/[a-z]/i.test(e.key)) til.textContent = 'ENG'; } });
+      const pill = row.querySelector(':scope > .pill'); if (pill) { pill.style.cssText = 'left:545px;top:4px;width:72px;height:22px;border-radius:11px;background:#D0D0D0;box-shadow:inset 0 0 0 1px #C8C8C8'; pill.firstChild.style.cssText = 'left:9px;top:7px'; }
+      row.querySelectorAll(':scope > .tsep').forEach(e => e.remove());
+      [652, 689, 726, 763, 969, 1038].forEach(x => row.appendChild(h('i', 'tsep', '', `left:${x}px;top:2px;height:26px;background:#BFBFBF`)));
+      const X = { obnovit: 625, spisok: 662, bystry: 699, analoggr: 736, cennik: 774, zakaz: 805, kalendar: 837, etiketka: 869, istoriya: 942, osonapteka: 979, chrome: 1011, telegram: 1048, grafik: 1080 };
+      Object.entries(X).forEach(([n, x]) => { const e = R.tbIcons[n]; if (!e) return; e.innerHTML = KassaReal.IK('tb2-' + n); e.style.left = x + 'px'; e.style.top = '0'; e.style.height = '30px'; });
+      const yangiIk = (n, x, title, fn) => { const e = h('div', 'tic', KassaReal.IK('tb2-' + n), `left:${x}px;top:0;height:30px;cursor:pointer`); e.dataset.t = 'tb-' + n; e.title = title; e.onclick = ev => { ev.stopPropagation(); fn(e); }; row.appendChild(e); return e; };
+      yangiIk('sozlama', 421, 'Настройки поиска', () => qidiruvSozOyna());
+      yangiIk('yorliq', 901, 'Ценник', el => { const b = R.box(el); dd(b.x - 7, b.y + b.h + 1, [['Товары со скидкой (онлайн функция)', () => onlaynTovarOyna('skidka'), { i: 'teg' }], ['Товары после переоценки(онлайн функция)', () => onlaynTovarOyna('pereots'), { i: 'teg' }]]); });
+    }
+    // «Настройки поиска» (⚙) — haqiqiy kassa 2.0.2.16 oynasi (19.12.2026): Стандартный / Умный поиск; «Умный»da Режим поиска, Показать топ, Время отклика (мс) ochiladi;
+    // qidiruvda qatnashadigan ustunlar ro'yxati. Saqlanadi, lekin simulyatsiyada qidiruv natijasiga ta'sir qilmaydi (ETALONSIZ: «Умный поиск» natijasi).
+    function qidiruvSozOyna() {
+      const S = K().qidiruvSoz || { aqlli: false, rejim: 'По началу', top: 20, vaqt: 600, maydon: ['Наименование', 'МНН | АТХ | АТХ - Полный'] };
+      const m = oyna('Настройки поиска', 587, 671);
+      const r1 = inp('', { tur: 'radio', t: 'qs-standart' }), r2 = inp('', { tur: 'radio', t: 'qs-aqlli' }); r1.name = r2.name = 'qs'; r1.checked = !S.aqlli; r2.checked = !!S.aqlli;
+      const L1 = h('label', 'cbl'); L1.append(r1, document.createTextNode('Стандартный поиск')); const L2 = h('label', 'cbl'); L2.append(r2, document.createTextNode('Умный поиск'));
+      m.bd.append(L1, L2);
+      const box = h('div', 'box', '', 'flex:1;min-height:0;background:#F0F0F0'); m.bd.appendChild(box);
+      const rej = sel(['По началу', 'По вхождению'], S.rejim, { t: 'qs-rejim', w: 155 }), top = inp(S.top, { tur: 'number', t: 'qs-top', w: 155 }), vq = inp(S.vaqt, { tur: 'number', t: 'qs-vaqt', w: 155 });
+      box.append(qator('Режим поиска', rej), qator('Показать топ', top), qator('Время отклика (мс)', vq));
+      const F = ['Наименование', 'Производитель', 'Цена', 'Цена(шт.)', 'Кол-во', 'Срок годности', 'МНН | АТХ | АТХ - Полный', 'Страна', 'Место хранения', 'Температурный режим', 'Серия', 'Реф. Цена', 'Штрих-код', 'Выкладка'];
+      box.appendChild(h('div', '', 'Настройка полей, участвующих в поиске', 'font-weight:700;color:#555;background:#E4E4E4;padding:4px 8px'));
+      const tw = h('div', 'tw', '', 'flex:1'); box.appendChild(tw);
+      tw.innerHTML = '<table class="kt"><thead><tr><th style="width:24px"></th><th>Наименование</th><th style="width:130px">Поиск</th></tr></thead><tbody>' + F.map(f => `<tr><td></td><td>${esc(f)}</td><td style="text-align:center"><input type="checkbox" data-f="${esc(f)}"${S.maydon.includes(f) ? ' checked' : ''}></td></tr>`).join('') + '</tbody></table>';
+      const yoqish = () => { const on = r2.checked; [rej, top, vq, ...tw.querySelectorAll('input')].forEach(i => { i.disabled = !on; }); box.style.color = on ? '' : '#A0A0A0'; };
+      r1.onchange = r2.onchange = yoqish; yoqish();
+      const ft = h('div', '', '', 'display:flex;justify-content:space-between;flex:none');
+      ft.append(tugma('Сброс', () => { delete K().qidiruvSoz; saqla(); m.yop(); qidiruvSozOyna(); }), tugma('Сохранить', () => {
+        K().qidiruvSoz = { aqlli: r2.checked, rejim: rej.value, top: +top.value || 20, vaqt: +vq.value || 600, maydon: [...tw.querySelectorAll('input:checked')].map(i => i.dataset.f) }; saqla(); m.yop(); toast('Настройки поиска сохранены.'); }));
+      m.bd.appendChild(ft);
+    }
+    // «Товары со скидкой (онлайн функция)» / «Товары после переоценки(онлайн функция)» — haqiqiy kassa 2.0.2.16 (19.12.2026, test bazada bo'sh — 0).
+    // Ustunlar haqiqiysidek; simulyatsiyada onlayn ma'lumot yo'q — ro'yxat bo'sh (ETALONSIZ: to'ldirilgan ko'rinish).
+    function onlaynTovarOyna(tur) {
+      const m = oyna(tur === 'skidka' ? 'Товары со скидкой (онлайн функция)' : 'Товары после переоценки(онлайн функция)', 1280, 640);
+      const b1 = h('div', 'bar'); const d1 = inp(D().bugun, { tur: 'date', w: 120 }), d2 = inp(D().bugun, { tur: 'date', w: 120 });
+      b1.append(h('span', '', 'Дата с'), d1, h('span', '', 'по'), d2, tugma('⟳ Обновить', () => toast('Нет данных (онлайн функция).')));
+      const b2 = h('div', 'bar'); const q = inp('', { w: 310 }); q.placeholder = 'Введите текст для поиска...';
+      b2.append(h('span', '', 'Поиск'), q, tugma('🖶 Печать', () => xato('Нет данных для печати.')));
+      const ust = tur === 'skidka' ? ['', '☐', 'Oson ID', 'Наименование', 'Производитель', 'Место хранения', 'Цена', 'Цена со скидки', 'Штрих-код | Доп. Ш...'] : ['', '☐', 'Oson ID', 'Наименование', 'Производитель', 'Место хранения', 'Новая цена', 'Штрих-код | Доп. Шт...'];
+      const tw = h('div', 'tw', '', 'flex:1'); tw.innerHTML = '<table class="kt"><thead><tr>' + ust.map(u => `<th>${u}</th>`).join('') + '</tr></thead><tbody></tbody></table>';
+      m.bd.append(b1, b2, tw, h('div', '', '0', 'font-weight:700;padding:4px 0 0 160px;flex:none'));
+    }
 
     // ================= klaviatura =================
     KS.klaviatura = e => {

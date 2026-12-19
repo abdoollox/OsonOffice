@@ -172,7 +172,7 @@
   function syncYop() { syncOchiq = false; SY.win.style.visibility = 'hidden'; SY.win.style.opacity = 0; if (oyna === 'sync') korsat('kassa'); }
   // ---------- oynalar (tablar) ----------
   function korsat(o) {
-    if (o === 'sync') { syncOchiq = true; SY.win.style.visibility = 'visible'; SY.win.style.opacity = 1; jurnalChiz(); }
+    if (o === 'sync') { syncOchiq = true; SY.win.style.zIndex = 400; SY.win.style.visibility = 'visible'; SY.win.style.opacity = 1; jurnalChiz(); }
     oyna = o;
     vpK.classList.toggle('on', o !== 'admin'); vpA.classList.toggle('on', o === 'admin');
     document.querySelectorAll('#bar .tabs button').forEach(b => b.classList.toggle('on', b.dataset.o === o || (o === 'kassa' && false)));
