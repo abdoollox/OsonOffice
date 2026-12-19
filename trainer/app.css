@@ -260,3 +260,43 @@ html.tola main { padding-top: calc(var(--tg-safe-area-inset-top, 0px) + var(--tg
 .h-kim { display: inline-flex; align-items: center; gap: 3px; }
 .h-kim .ik { width: 12px; height: 12px; }
 .kal-bugun[aria-pressed="true"] { background: var(--c-fg); color: var(--c-bg); border-color: var(--c-fg); }
+
+/* ── Platforma: doska, bosqich, izohlar, nomzod qo'shish (19.12) ── */
+.asbob { display: flex; gap: var(--s2); flex-wrap: wrap; align-items: center; margin-bottom: var(--s3); }
+.asbob select, .oyna select { min-height: 40px; padding: 0 var(--s3); border: 1px solid var(--c-border); border-radius: var(--r); background: var(--c-card); color: var(--c-fg); font: 400 15px var(--f-body); max-width: 100%; }
+.asbob .tugma { flex: 0 0 auto; min-height: 40px; padding: 0 var(--s4); font-size: 15px; margin-left: auto; }
+.doska { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(240px, 82%); gap: var(--s3); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: var(--s3); align-items: start; }
+.ustun { scroll-snap-align: start; background: var(--c-card); border: 1px solid var(--c-line); border-radius: var(--r); padding: var(--s2); min-height: 140px; display: grid; gap: var(--s2); align-content: start; transition: border-color var(--t), background-color var(--t); }
+.ustun h3 { display: flex; justify-content: space-between; align-items: center; font: 600 14px var(--f-head); padding: var(--s1) var(--s1) 0; }
+.ustun h3 b { font-variant-numeric: tabular-nums; color: var(--c-faint); font-weight: 600; }
+.ustun.rad h3 { color: var(--c-bad); }
+.ustun.ust { border-color: var(--c-primary); background: var(--c-primary-soft); }
+.ustun-bosh { color: var(--c-faint); font-size: 14px; padding: var(--s1); }
+.dk { width: 100%; display: grid; grid-template-columns: auto 1fr; gap: var(--s2); align-items: start; text-align: left; padding: var(--s2); border: 1px solid var(--c-line); border-radius: var(--r); background: var(--c-bg); cursor: pointer; }
+.dk[draggable="true"] { cursor: grab; }
+.dk.sudr { opacity: .4; }
+.dk .ball { width: 28px; height: 28px; font-size: 14px; }
+.dk-m { display: grid; gap: 2px; min-width: 0; }
+.dk-m b { font-weight: 600; overflow-wrap: anywhere; }
+.dk-o { font-size: 12px; color: var(--c-muted); overflow-wrap: anywhere; }
+.dk .yorliq-suhbat { margin-left: 0; justify-self: start; }
+.yorliq-bosq { display: inline-block; margin-left: var(--s2); padding: 1px 6px; border-radius: var(--r-s); font: 600 12px var(--f-head); background: var(--c-mid-soft); color: var(--c-mid); vertical-align: 2px; }
+.bosq { padding: var(--s3); }
+.bosq-yol { list-style: none; margin: var(--s2) 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px; }
+.bosq-yol li { font: 600 12px var(--f-head); padding: 3px 8px; border-radius: 12px; background: var(--c-bg); color: var(--c-faint); }
+.bosq-yol li.t { background: var(--c-done-soft); color: var(--c-done); }
+.bosq-yol li.h { background: var(--c-wait-strong); color: #fff; }
+.bosq-otkaz { display: flex; gap: var(--s2); margin-top: var(--s3); }
+.bosq-otkaz select { flex: 1; min-height: 44px; padding: 0 var(--s3); border: 1px solid var(--c-border); border-radius: var(--r); background: var(--c-card); color: var(--c-fg); font: 400 15px var(--f-body); }
+.bosq-otkaz .tugma { flex: 0 0 auto; min-height: 44px; padding: 0 var(--s4); }
+.izoh-forma { display: grid; gap: var(--s2); margin-bottom: var(--s3); }
+.izoh-forma textarea, .oyna textarea { width: 100%; padding: var(--s3); border: 1px solid var(--c-border); border-radius: var(--r); background: var(--c-card); color: var(--c-fg); font: 400 15px/1.4 var(--f-body); resize: vertical; }
+.izoh-forma .tugma { justify-self: end; flex: none; min-height: 40px; padding: 0 var(--s4); }
+.izohlar li p { margin-top: 2px; }
+.oyna.keng-oyna { max-height: 92vh; overflow-y: auto; }
+.oyna label select { width: 100%; }
+.oyna input[type="file"] { padding: var(--s2); min-height: 0; }
+@media (min-width: 900px) {
+  .doska { grid-auto-columns: minmax(220px, 1fr); scroll-snap-type: none; }
+  .oyna.keng-oyna { max-width: 720px; }
+}

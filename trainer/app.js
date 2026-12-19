@@ -4,7 +4,7 @@
 // Kalendar (18.12): suhbatlar haftalik ko'rinishda (HR va rahbar); arizadan «Suhbatga taklif» — sana, soat, joy → nomzodga botda taklif.
 // To'g'ridan-to'g'ri ochish: bot xabaridagi «Panelda ochish» — ?ochish=a_A-001 | b_B-001 | kalendar (shaxsiy chat) yoki startapp (guruh).
 // Brauzerda ko'rish: ?namuna=admin|hr|rahbar|nomzod (namuna.js).
-import { IK } from './ikonlar.js?v=20261218e';
+import { IK } from './ikonlar.js?v=20261219a';
 
 const API = 'https://updater-api.osonacademy.uz/trainer-api';
 const tg = window.Telegram?.WebApp;
@@ -49,7 +49,7 @@ const meniki = (a) => String(a.suhbat?.kim) === String(S.d?.id);
 
 // ── ma'lumot ──
 async function yukla() {
-  if (NAMUNA) { S.d = structuredClone((await import('./namuna.js?v=20261218e')).NAMUNA[NAMUNA] || {}); chiz(); return boshlashOch(); }
+  if (NAMUNA) { S.d = structuredClone((await import('./namuna.js?v=20261219a')).NAMUNA[NAMUNA] || {}); chiz(); return boshlashOch(); }
   if (!INIT) { S.xato = "Bu panel Telegram'da, Oson Trainer botidagi «Panel» tugmasi orqali ochiladi."; return chiz(); }
   try {
     const r = await fetch(`${API}/men`, { cache: 'no-store', headers: { 'X-Init-Data': INIT } });
@@ -74,15 +74,15 @@ function xabarcha(matn, xato) {
 }
 const tasdiq = (matn) => new Promise((ok) => (tg?.showConfirm ? tg.showConfirm(matn, ok) : ok(confirm(matn))));
 
-async function amal(tur, id, qosh = {}) {
+async function amal(tur, id, qosh = {}, { kutish = 60, matn = 'Bajarilmoqda…' } = {}) {
   if (NAMUNA) { xabarcha("Namuna rejimi — amal bajarilmaydi"); return; }
   tg?.HapticFeedback?.impactOccurred?.('light');
-  xabarcha('Bajarilmoqda…');
+  xabarcha(matn);
   try {
     const r = await fetch(`${API}/amal`, { method: 'POST', headers: { 'X-Init-Data': INIT, 'content-type': 'application/json' }, body: JSON.stringify({ tur, id, ...qosh }) });
     const j = await r.json();
     if (!r.ok) throw new Error(j.xato || r.status);
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < kutish / 1.5; i++) {
       await new Promise((t) => setTimeout(t, 1500));
       const n = await (await fetch(`${API}/amal?n=${j.n}`, { cache: 'no-store', headers: { 'X-Init-Data': INIT } })).json();
       if (n.holat === 'ok') { xabarcha(n.xabar.split('\n')[0]); tg?.HapticFeedback?.notificationOccurred?.('success'); return yukla(); }
@@ -119,6 +119,11 @@ const hKun = (k) => new Date(k + 'T00:00:00Z').getUTCDay();
 const sanaUz = (k) => `${+k.slice(8, 10)}-${OYLAR[+k.slice(5, 7) - 1]}, ${KUNLAR[hKun(k)]}`;
 // suhbat holati: matn va rang (kut — ko'k, tayyor — yashil, xato — qizil)
 const SUHBAT = { taklif: ['Javob kutilmoqda', 'kut'], tasdiq: ['Keladi', 'tayyor'], 'boshqa-vaqt': ["Boshqa vaqt so'radi", 'xato'], bekor: ['Bekor qilindi', 'xato'] };
+// nomzod yo'li (platforma, 19.12): bosqichlar — doska ustunlari; manba — nomzod qayerdan kelgani
+const BOSQ = [['yangi', 'Yangi'], ['saralandi', 'Saralandi'], ['suhbat', 'Suhbat'], ['test', 'Test'], ['taklif', 'Ish taklifi'], ['stajirovka', 'Stajirovka'],
+  ['qabul', 'Qabul qilindi'], ['zaxira', 'Zaxira'], ['rad', 'Rad etildi']];
+const BOSQ_N = Object.fromEntries(BOSQ);
+const MANBA = { bot: 'Telegram bot', hh: 'hh.uz', telegram: 'Telegram kanal', tavsiya: 'Tavsiya', boshqa: 'Boshqa' };
 const faol = (a) => (a.suhbat && a.suhbat.holat !== 'bekor' ? a.suhbat : null);
 const suhbatlar = () => (S.d.arizalar || []).filter(faol).filter((a) => !S.meniki || meniki(a)).sort((p, q) => p.suhbat.vaqt.localeCompare(q.suhbat.vaqt));
 function jonli() {
@@ -151,7 +156,7 @@ const bQator = (b) => { const h = bHolat(b); return `<button class="qator ${h.k}
   <span class="q-nom">${esc(b.lavozim)}</span> <span class="q-ost">${esc(b.id)} · ${esc(b.bolim || '')}</span>
   <p class="q-holat">${esc(h.m)}</p>${yol(b)}</span>${ik('chevron-right')}</button>`; };
 const aQator = (a) => `<button class="qator ariza ${a.holat === 'rad' ? 'xato' : ''}" data-a="${esc(a.id)}"><span class="chiziq"></span>${ball(a)}<span>
-  <span class="q-nom">${esc(a.ism)}</span>${a.holat === 'rad' ? '<span class="yorliq-rad">rad etildi</span>' : ''}${faol(a) ? `<span class="yorliq-suhbat ${SUHBAT[a.suhbat.holat][1]}">${ik('calendar')}${esc(sana(a.suhbat.vaqt))}</span>` : ''}
+  <span class="q-nom">${esc(a.ism)}</span>${a.holat === 'rad' ? '<span class="yorliq-rad">rad etildi</span>' : a.holat && !['yangi', 'suhbat'].includes(a.holat) ? `<span class="yorliq-bosq">${esc(BOSQ_N[a.holat] || a.holat)}</span>` : ''}${faol(a) ? `<span class="yorliq-suhbat ${SUHBAT[a.suhbat.holat][1]}">${ik('calendar')}${esc(sana(a.suhbat.vaqt))}</span>` : ''}
   <p class="q-ost">${esc(a.id)} · ${esc(a.joy)} · ${esc(sana(a.vaqt))}</p></span>${ik('chevron-right')}</button>`;
 
 // ── ekranlar ──
@@ -160,14 +165,15 @@ function bosh() {
   const head = `<header class="bosh"><h1>Oson Trainer</h1><span class="rol">${esc(ROL[d.rol] || d.rol)}</span><span class="o-ng">${d.rol !== 'nomzod' ? jonli() : ''}${tolaTugma()}</span></header>`;
   if (d.rol === 'nomzod') return head + nomzodBosh();
   if (d.rol === 'rahbar') {
-    const kal = S.tab === 'kalendar';
-    return head + `<nav class="tablar" aria-label="Bo'limlar"><button data-tab="jarayon" aria-pressed="${!kal}">Buyurtmalarim<b>${d.buyurtmalar.length}</b></button>` +
-      `<button data-tab="kalendar" aria-pressed="${kal}">Kalendar${kelgusi().length ? `<b>${kelgusi().length}</b>` : ''}</button></nav>` +
-      (kal ? kalendar() : d.buyurtmalar.length ? `<div class="royxat">${d.buyurtmalar.map(bQator).join('')}</div>` : `<p class="bosh-yoq">Hali buyurtma yo'q. Xodim kerak bo'lsa — botga yozing.</p>`);
+    const t = ['kalendar', 'doska'].includes(S.tab) ? S.tab : 'jarayon';
+    return head + `<nav class="tablar" aria-label="Bo'limlar"><button data-tab="jarayon" aria-pressed="${t === 'jarayon'}">Buyurtmalarim<b>${d.buyurtmalar.length}</b></button>` +
+      `<button data-tab="doska" aria-pressed="${t === 'doska'}">Doska${(d.arizalar || []).length ? `<b>${d.arizalar.length}</b>` : ''}</button>` +
+      `<button data-tab="kalendar" aria-pressed="${t === 'kalendar'}">Kalendar${kelgusi().length ? `<b>${kelgusi().length}</b>` : ''}</button></nav>` +
+      (t === 'kalendar' ? kalendar() : t === 'doska' ? doska() : d.buyurtmalar.length ? `<div class="royxat">${d.buyurtmalar.map(bQator).join('')}</div>` : `<p class="bosh-yoq">Hali buyurtma yo'q. Xodim kerak bo'lsa — botga yozing.</p>`);
   }
   const bm = d.buyurtmalar || [], ar = d.arizalar || [];
   const kut = bm.filter((b) => b.holat === 'hr-da');
-  const tablar = [['jarayon', 'Jarayon'], ['kalendar', 'Kalendar', kelgusi().length || null], ['buyurtmalar', 'Buyurtmalar', bm.length], ['arizalar', 'Arizalar', ar.length], ...(d.rol === 'admin' ? [['odamlar', 'Odamlar']] : [])];
+  const tablar = [['jarayon', 'Jarayon'], ['doska', 'Doska'], ['kalendar', 'Kalendar', kelgusi().length || null], ['buyurtmalar', 'Buyurtmalar', bm.length], ['arizalar', 'Nomzodlar', ar.length], ...(d.rol === 'admin' ? [['odamlar', 'Odamlar']] : [])];
   let ich = '';
   if (S.tab === 'jarayon') {
     const yangi = ar.filter((a) => a.holat === 'yangi');
@@ -186,8 +192,10 @@ function bosh() {
     ich = kalendar();
   } else if (S.tab === 'buyurtmalar') {
     ich = bm.length ? `<div class="royxat">${[...bm].reverse().map(bQator).join('')}</div>` : `<p class="bosh-yoq">Hali buyurtma yo'q.</p>`;
+  } else if (S.tab === 'doska') {
+    ich = doska();
   } else if (S.tab === 'arizalar') {
-    ich = ar.length ? `<div class="royxat">${[...ar].sort((a, b) => (b.baho?.ball || 0) - (a.baho?.ball || 0)).map(aQator).join('')}</div>` : `<p class="bosh-yoq">Hali ariza yo'q.</p>`;
+    ich = (HR() ? `<div class="asbob"><button class="tugma" data-yangi-nomzod>${ik('user-plus')}Nomzod qo'shish</button></div>` : '') + (ar.length ? `<div class="royxat">${[...ar].sort((a, b) => (b.baho?.ball || 0) - (a.baho?.ball || 0)).map(aQator).join('')}</div>` : `<p class="bosh-yoq">Hali ariza yo'q.</p>`);
   } else if (S.tab === 'odamlar') {
     const o = Object.entries(d.odamlar || {});
     ich = `<ul class="quti ro royxat-odam">${o.map(([id, x]) => `<li><b>${esc(x.ism)}</b> <span class="rol">${esc(ROL[x.rol] || x.rol)}</span><p class="q-ost">Telegram ID: ${esc(id)}</p></li>`).join('')}</ul>
@@ -220,6 +228,67 @@ function kalendar() {
         <h3><span>${KUNQ[hKun(k)]}</span>${+k.slice(8)}</h3>${bu.length ? bu.map((a) => hodisa(a, true)).join('') : `<p class="kun-yoq">—</p>`}</section>`;
     }).join('')}</div>
     ${sb.length ? '' : `<p class="q-ost kal-izoh">Suhbat belgilash: arizani oching → «Suhbatga taklif». Nomzodga botda taklif boradi, javobi shu yerda ko'rinadi.</p>`}`;
+}
+
+// ── Doska (kanban): ustun — bosqich; kompyuterda sudrab o'tkaziladi (HR), telefonda — gorizontal aylantirish, o'tkazish — nomzod sahifasida ──
+function doska() {
+  const ar = S.d.arizalar || [], bm = S.d.buyurtmalar || [];
+  const vk = bm.filter((b) => ar.some((a) => a.vakansiya === b.id));
+  const f = ar.filter((a) => (!S.dv || a.vakansiya === S.dv) && (!S.dm || (a.manba || 'bot') === S.dm));
+  const sud = HR() && matchMedia('(hover: hover)').matches;
+  return `<div class="asbob"><select data-filtr="dv" aria-label="Vakansiya"><option value="">Hamma vakansiyalar</option>${vk.map((b) => `<option value="${esc(b.id)}"${S.dv === b.id ? ' selected' : ''}>${esc(b.id)} ${esc(b.lavozim)}</option>`).join('')}</select>
+      <select data-filtr="dm" aria-label="Manba"><option value="">Hamma manbalar</option>${Object.entries(MANBA).map(([k, n]) => `<option value="${k}"${S.dm === k ? ' selected' : ''}>${n}</option>`).join('')}</select>
+      ${HR() ? `<button class="tugma" data-yangi-nomzod>${ik('user-plus')}Nomzod qo'shish</button>` : ''}</div>
+    ${ar.length ? '' : `<p class="bosh-yoq">Hali nomzod yo'q. Kanaldagi e'londan ariza kelsa yoki HR qo'lda qo'shsa, shu yerda bosqichma-bosqich ko'rinadi.</p>`}
+    <div class="doska">${BOSQ.map(([k, n]) => { const x = f.filter((a) => (a.holat || 'yangi') === k).sort((p, q) => (q.baho?.ball || 0) - (p.baho?.ball || 0));
+      return `<section class="ustun${k === 'rad' ? ' rad' : ''}" data-ustun="${k}"><h3>${esc(n)}<b>${x.length}</b></h3>${x.map((a) => dKarta(a, sud)).join('') || '<p class="ustun-bosh">—</p>'}</section>`; }).join('')}</div>
+    ${sud ? `<p class="q-ost kal-izoh">Nomzodni sudrab boshqa ustunga o'tkazing. «Rad etildi»ga o'tkazilsa — nomzodga muloyim xabar ketadi.</p>` : ''}`;
+}
+const dKarta = (a, sud) => { const b = buyurtma(a.vakansiya);
+  return `<button class="dk" data-a="${esc(a.id)}"${sud ? ' draggable="true"' : ''}>${ball(a)}<span class="dk-m"><b>${esc(a.ism)}</b>
+    ${S.dv ? '' : `<span class="dk-o">${esc(b?.lavozim || a.vakansiya)}</span>`}<span class="dk-o">${esc(MANBA[a.manba || 'bot'] || a.manba)} · ${esc(sana(a.vaqt).slice(0, 5))}</span>
+    ${faol(a) ? `<span class="yorliq-suhbat ${SUHBAT[a.suhbat.holat][1]}">${ik('calendar')}${esc(sana(a.suhbat.vaqt))}</span>` : ''}</span></button>`; };
+
+// bosqichga o'tkazish (doska yoki nomzod sahifasi): rad — tasdiq bilan rad-ariza, suhbat (vaqti yo'q bo'lsa) — suhbat oynasi
+async function otkaz(id, k) {
+  const a = S.d.arizalar.find((x) => x.id === id); if (!a || (a.holat || 'yangi') === k) return;
+  if (a.holat === 'rad') return xabarcha("Rad etilgan nomzod — qaytarib bo'lmaydi", true);
+  if (k === 'rad') { if (await tasdiq(`${a.ism} (${a.id}) ga muloyim rad xabari yuboriladi. Qaytarib bo'lmaydi. Davom etamizmi?`)) amal('rad-ariza', a.id); return; }
+  if (k === 'suhbat' && !faol(a)) { const r = await suhbatSora(a); if (r) amal('suhbat', a.id, r); return; }
+  amal('bosqich', a.id, { bosqich: k });
+}
+
+// qo'lda nomzod qo'shish (HH, boshqa kanal, tavsiya): forma + rezyume fayli; AI rezyumeni o'qib bo'sh maydonlarni to'ldiradi va baholaydi
+function nomzodSora() {
+  const bm = (S.d.buyurtmalar || []).filter((b) => b.holat !== 'rad');
+  if (!bm.length) return xabarcha("Avval buyurtma kerak — vakansiya yo'q", true);
+  const p = Object.assign(document.createElement('div'), { className: 'parda' });
+  p.innerHTML = `<form class="oyna keng-oyna" role="dialog" aria-modal="true" aria-labelledby="oyna-n"><h2 id="oyna-n">Nomzod qo'shish</h2>
+    <p>Boshqa manbadan kelgan nomzod. Rezyume yuklasangiz, AI uni o'qib bo'sh maydonlarni to'ldiradi va 10 ballik baho qo'yadi (1–2 daqiqa).</p>
+    <div class="maydonlar"><label>Vakansiya<select name="v" required>${bm.map((b) => `<option value="${esc(b.id)}"${S.dv === b.id ? ' selected' : ''}>${esc(b.id)} ${esc(b.lavozim)}</option>`).join('')}</select></label>
+      <label>Manba<select name="manba">${Object.entries(MANBA).filter(([k]) => k !== 'bot').map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></label></div>
+    <label class="maydon">Rezyume (PDF, Word yoki rasm, 5 MB gacha)<input type="file" name="fayl" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.txt"></label>
+    <div class="maydonlar"><label>Ism familiya<input name="ism" maxlength="80" placeholder="rezyumedan olinadi"></label><label>Telefon<input name="telefon" maxlength="20" inputmode="tel" placeholder="+998 …"></label></div>
+    <label class="maydon">Yashash joyi<input name="joy" maxlength="120"></label>
+    <label class="maydon">Tajriba<textarea name="tajriba" maxlength="1500" rows="3"></textarea></label>
+    <label class="maydon">Izoh (ichki)<input name="izoh" maxlength="300" placeholder="Masalan: HH'da javob bergan, Chilonzorda yashaydi"></label>
+    <p class="band" aria-live="polite"></p>
+    <div class="tugmalar"><button type="button" class="tugma oddiy" data-y>Bekor qilish</button><button class="tugma">${ik('user-plus')}Qo'shish</button></div></form>`;
+  const f = p.querySelector('form'), band = p.querySelector('.band');
+  const yop = () => p.remove();
+  p.addEventListener('click', (e) => { if (e.target === p || e.target.closest('[data-y]')) yop(); });
+  p.addEventListener('keydown', (e) => { if (e.key === 'Escape') yop(); });
+  f.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const fl = f.fayl.files[0];
+    if (!f.ism.value.trim() && !fl) { band.textContent = 'Ism yoki rezyume kerak.'; return; }
+    if (fl && fl.size > 5 << 20) { band.textContent = 'Fayl 5 MB dan oshmasin.'; return; }
+    const fayl = fl ? { nomi: fl.name, data: await new Promise((ok) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(',')[1]); r.readAsDataURL(fl); }) } : null;
+    yop();
+    amal('nomzod', f.v.value, { ism: f.ism.value, telefon: f.telefon.value, joy: f.joy.value, tajriba: f.tajriba.value, izoh: f.izoh.value, manba: f.manba.value, fayl },
+      { kutish: 300, matn: fl ? "Qo'shilmoqda — AI rezyumeni o'qiyapti (1–2 daqiqa)…" : "Qo'shilmoqda — baho qo'yilyapti…" });
+  });
+  document.body.append(p); f.v.focus();
 }
 
 function nomzodBosh() {
@@ -322,13 +391,32 @@ function arizaEkran(id) {
         ${(a.baho.mos || []).map((x) => `<p class="plus">${esc(x)}</p>`).join('')}${(a.baho.xavf || []).map((x) => `<p class="minus">${esc(x)}</p>`).join('')}
         <p class="hero-izoh">Baho — yordam. Qaror HR'da.</p>` : `<p class="hero-matn">Baho yo'q</p>`}
       ${SUHBATCHI() && a.holat !== 'rad' ? `<div class="tugmalar">${faol(a) ? '' : `<button class="tugma" data-suhbat="${esc(a.id)}">${ik('calendar')}Suhbatga taklif</button>`}${HR() ? `<button class="tugma ikkinchi" data-rada="${esc(a.id)}">${ik('user-x')}Rad etish</button>` : ''}</div>` : ''}
-    </section>${suhbatBlok(a)}
+    </section>${suhbatBlok(a)}${bosqBlok(a)}
     <div class="aloqa" style="margin-bottom:var(--s4)"><a class="tugma oddiy" href="tel:${esc(a.telefon)}">${ik('phone')}${esc(a.telefon)}</a>
       ${a.tg?.username ? `<a class="tugma oddiy" href="https://t.me/${esc(a.tg.username)}">${ik('send')}@${esc(a.tg.username)}</a>` : ''}</div></div>
     <div class="ong"><ul class="quti ro"><li><dl style="margin:0"><dt>Yashash joyi</dt><dd>${esc(a.joy)}</dd></dl></li><li><dl style="margin:0"><dt>Tajriba</dt><dd>${esc(a.tajriba)}</dd></dl></li>
       ${(a.javoblar || []).map((j) => `<li><dl class="javob" style="margin:0"><dt>${esc(j.savol)}</dt><dd>${esc(j.javob)}</dd></dl></li>`).join('')}
       <li><dl style="margin:0"><dt>Rezyume</dt><dd>${a.rezyume ? `${ik('paperclip')} ${esc(a.rezyume.nomi)} <span class="q-ost">— fayl botdagi ariza xabarida</span>` : "yo'q"}</dd></dl></li>
-      <li><dl style="margin:0"><dt>Topshirildi</dt><dd>${esc(a.vaqt)}</dd></dl></li></ul></div></div>`;
+      <li><dl style="margin:0"><dt>Topshirildi</dt><dd>${esc(a.vaqt)} · ${esc(MANBA[a.manba || 'bot'] || a.manba)}${a.qoshdi ? ` (qo'shdi: ${esc(a.qoshdi.ism)})` : ''}</dd></dl></li></ul>
+      ${izohBlok(a)}</div></div>`;
+}
+// bosqich: hozirgisi va o'tkazish (HR)
+function bosqBlok(a) {
+  if (a.holat === 'rad') return '';
+  const h = a.holat || 'yangi';
+  return `<section class="quti bosq"><p class="hero-yorliq">${ik('activity')}Bosqich</p><ol class="bosq-yol">${BOSQ.filter(([k]) => !['rad', 'zaxira'].includes(k)).map(([k, n], i, l) => {
+      const j = l.findIndex(([x]) => x === h); return `<li class="${i < j ? 't' : i === j ? 'h' : ''}">${esc(n)}</li>`; }).join('')}${h === 'zaxira' ? '<li class="h">Zaxira</li>' : ''}</ol>
+    ${HR() ? `<div class="bosq-otkaz"><select data-bosq-tanla aria-label="Yangi bosqich">${BOSQ.filter(([k]) => k !== h).map(([k, n]) => `<option value="${k}">${esc(n)}</option>`).join('')}</select>
+      <button class="tugma oddiy" data-otkaz="${esc(a.id)}">O'tkazish</button></div>` : ''}</section>`;
+}
+// izohlar va tarix (HR va vakansiya rahbari yozadi)
+function izohBlok(a) {
+  const q = [...(a.izohlar || []).map((x) => ({ ...x, tur: 'izoh' })), ...(a.tarix || []).map((x) => ({ ...x, tur: 'tarix' }))].sort((p, r) => String(r.vaqt).localeCompare(String(p.vaqt)));
+  return `<h2 class="bolim">Izohlar va tarix</h2>
+    ${SUHBATCHI() ? `<form class="izoh-forma" data-izoh="${esc(a.id)}"><textarea name="m" rows="2" maxlength="1000" placeholder="Ichki izoh — nomzod ko'rmaydi" aria-label="Izoh"></textarea><button class="tugma">Qo'shish</button></form>` : ''}
+    <ul class="quti ro izohlar">${q.map((x) => `<li>${x.tur === 'izoh' ? `<b>${esc(x.ism || '')}</b> <span class="q-ost">${esc(sana(x.vaqt))}</span><p>${esc(x.matn)}</p>`
+      : `<span class="q-ost">${esc(sana(x.vaqt))} · ${esc(BOSQ_N[x.holat] || x.holat)}${x.izoh ? ` — ${esc(x.izoh)}` : ''}</span>`}</li>`).join('') || `<li class="q-ost">Hali izoh yo'q.</li>`}
+      <li class="q-ost">${esc(sana(a.vaqt))} · ariza tushdi</li></ul>`;
 }
 
 function chiz() {
@@ -345,6 +433,8 @@ tg?.BackButton?.onClick(orqaga);
 ilova.addEventListener('click', async (e) => {
   const t = e.target.closest('button,a'); if (!t) return;
   if (t.dataset.tab) { S.tab = t.dataset.tab; return chiz(); }
+  if ('yangiNomzod' in t.dataset) return nomzodSora();
+  if (t.dataset.otkaz) return otkaz(t.dataset.otkaz, ilova.querySelector('[data-bosq-tanla]').value);
   if ('meniki' in t.dataset) { S.meniki = !S.meniki; return chiz(); }
   if (t.dataset.hafta) { S.hafta = t.dataset.hafta === '0' ? 0 : (S.hafta || 0) + +t.dataset.hafta; return chiz(); }
   if (t.dataset.suhbat) {
@@ -376,3 +466,17 @@ ilova.addEventListener('click', async (e) => {
 
 yukla();
 setInterval(() => { if (!document.hidden && !NAMUNA) yukla(); }, 30e3);
+
+// doska filtrlari, izoh formasi, sudrab o'tkazish
+ilova.addEventListener('change', (e) => { const f = e.target.dataset?.filtr; if (f) { S[f] = e.target.value || null; chiz(); } });
+ilova.addEventListener('submit', (e) => {
+  const f = e.target.closest('[data-izoh]'); if (!f) return;
+  e.preventDefault();
+  const m = f.m.value.trim(); if (!m) return;
+  amal('izoh', f.dataset.izoh, { matn: m });
+});
+let sudralgan = null;
+ilova.addEventListener('dragstart', (e) => { const k = e.target.closest?.('.dk'); if (k) { sudralgan = k.dataset.a; e.dataTransfer.effectAllowed = 'move'; k.classList.add('sudr'); } });
+ilova.addEventListener('dragend', () => { sudralgan = null; ilova.querySelectorAll('.sudr,.ustun.ust').forEach((x) => x.classList.remove('sudr', 'ust')); });
+ilova.addEventListener('dragover', (e) => { const u = e.target.closest?.('.ustun'); if (u && sudralgan) { e.preventDefault(); ilova.querySelectorAll('.ustun.ust').forEach((x) => x !== u && x.classList.remove('ust')); u.classList.add('ust'); } });
+ilova.addEventListener('drop', (e) => { const u = e.target.closest?.('.ustun'); if (u && sudralgan) { e.preventDefault(); const id = sudralgan; sudralgan = null; otkaz(id, u.dataset.ustun); } });
