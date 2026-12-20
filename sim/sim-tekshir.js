@@ -649,6 +649,35 @@
     '5.13-xodim': "natija — o'chirilgan chekni topib ma'lumotini aytish (javob matnda); ombor holati o'zgarmaydi",
   };
 
+  // 20.12: raqamli mijoz vazifalari — o'quvchi hisobotdan topgan raqam(lar)ni SIMULYATSIYADA yozadi, server to'g'riligini tekshiradi
+  // (javoblar faqat serverda: kodlar.json dagi «javob:<vazifa>» = "a|b") va to'g'ri bo'lsa kod beradi — Exode'ga raqam emas, kod yoziladi.
+  const RAQAM = {
+    '2.2-mijoz': ['Cheklar soni', "O'rtacha chek (so'm)"],
+    '3.9-mijoz': ['Лозартан «Спрос» i', 'Buyurtma soni (qadoq)'],
+    '3.11-mijoz': ['Амлодипин ehtiyoji (qadoq)'],
+    '4.3-mijoz': ['Tovarlar soni'],
+    '4.4-mijoz': ["Jami chakana savdo (so'm)", "Naqd (so'm)"],
+    '4.5-mijoz': ["Noyabrdagi ustama (so'm)"],
+    '4.6-mijoz': ['A guruhidagi dorilar soni'],
+    '4.7-mijoz': ['Yozuvlar soni', "Jami summa (so'm)"],
+    '4.8-mijoz': ['Buyurtma soni (qadoq)', 'Servis darajasi (%)'],
+    '4.9-mijoz': ['Chek raqami'],
+    '4.11-mijoz': ['Dorilar soni'],
+    '4.12-mijoz': ['farm1 cheklari soni', 'farm2 cheklari soni'],
+    '4.13-mijoz': ['«Индекс эффективности»'],
+    '4.14-mijoz': ["Qo'ldan ketgan savdo (so'm)"],
+    '4.15-mijoz': ["Yo'ldagi Цитрамон (qadoq)"],
+    '4.16-mijoz': ["Foyda (so'm; zarar bo'lsa — minus bilan)"],
+    '5.13-mijoz': ['Chek raqami'],
+  };
+  const raqammi = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(RAQAM, id);
+  // raqam solishtirish: bo'shliq/ajratgichsiz, vergul = nuqta (12,5 = 12.5), «%» va «so'm» e'tiborsiz
+  const sonla = v => { const t = String(v == null ? '' : v).replace(/[\s\u00a0']/g, '').replace(/so.?m|%/gi, '').replace(',', '.'); return /^-?\d+(\.\d+)?$/.test(t) ? +t : NaN; };
+  function raqamTekshir(vazifa, javoblar, togri) {
+    if (!raqammi(vazifa) || !Array.isArray(javoblar) || typeof togri !== 'string' || !togri) return false;
+    const T = togri.split('|');
+    return T.length === javoblar.length && T.every((t, i) => { const a = sonla(javoblar[i]), b = sonla(t); return Number.isFinite(a) && Math.abs(a - b) < 1e-9; });
+  }
   const bormi = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(SHART, id);
   // 16.12: mijoz varianti xodim vazifasi bilan bir xil holat va shart bilan tekshiriladi (3.12, 4.2, 5.2)
   ['3.12', '4.2', '5.2'].forEach(n => { SHART[n + '-mijoz'] = SHART[n + '-xodim']; });
@@ -665,6 +694,6 @@
     } catch (e) { return false; }
   }
 
-  const T = { PILOT, VAZIFALAR, BOLMAYDI, ajrat, tekshir, bormi };
+  const T = { PILOT, VAZIFALAR, BOLMAYDI, RAQAM, ajrat, tekshir, bormi, raqammi, raqamTekshir };
   if (typeof module === 'object' && module.exports) module.exports = T; else root.SIM_TEKSHIR = T;
 })(typeof window !== 'undefined' ? window : globalThis);

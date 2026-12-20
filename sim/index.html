@@ -55,6 +55,8 @@
   #topM .kd { font-family:Consolas, monospace; font-size:28px; letter-spacing:.06em; background:#F1FAF3; border:1px dashed #2FB457; border-radius:8px; padding:10px; margin:8px 0; user-select:all; }
   #topM .mut { color:#666; font-size:13.5px; line-height:1.45; } #topM .ur { color:#999; font-size:12.5px; margin-top:10px; }
   #topM .ft { display:flex; gap:8px; justify-content:center; margin-top:14px; }
+  #topM .rq { text-align:left; margin:10px 0 0; } #topM .rq label { display:block; font-size:13px; color:#444; margin:8px 0 3px; }
+  #topM .rq input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:7px 10px; border:1px solid #C9CFD8; border-radius:6px; }
   #topM button { font:inherit; font-size:14px; border:1px solid #C9CFD8; background:#F4F6F9; border-radius:6px; padding:7px 16px; cursor:pointer; }
 </style>
 </head>
@@ -224,7 +226,7 @@
         <b class="l">Vaziyat</b><div class="k">${v.keys}</div><b class="l">Vazifa</b><div class="k"><b>${v.vazifa}</b></div>
         ${kod.length ? `<b class="l">Qutilardagi DataMatrix kodlari</b><div class="mut">«Skanerlash» — kassa skaneri o'qigandek kodni kassaga yuboradi (yoki kodni nusxalab qidiruv maydoniga qo'yib Enter bosing).</div>` + kod.map((k, i) => `<div class="kod"><span style="flex:1">${k.kod}</span><button data-i="${i}" data-a="s">Skanerlash</button><button data-i="${i}" data-a="c">Nusxa</button></div>`).join('') : ''}
         ${(SIM.FAYLLAR[id] || []).length ? `<b class="l">Fayllar</b><div class="mut">Vazifa uchun fayl — kompyuteringizga yuklab oling, so'ng Admin'da «Импорт» orqali tanlang.</div>` + SIM.FAYLLAR[id].map((f, i) => `<div class="kod"><span style="flex:1">${f.nom}</span><button data-f="${i}" data-t="fayl-${f.nom}">Yuklab olish</button></div>`).join('') : ''}
-        ${window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id) ? `<b class="l">Topshirish</b><div class="mut">Bajarib bo'lgach yuqoridagi «Vazifani topshirish» tugmasini bosing. «Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing.</div>` : `<b class="l">Topshirish (Exode)</b><ul>${v.top.map(t => `<li>${t}</li>`).join('')}</ul>`}
+        ${window.SIM_TEKSHIR && SIM_TEKSHIR.raqammi && SIM_TEKSHIR.raqammi(id) ? `<b class="l">Topshirish</b><div class="mut">Javobni topgach yuqoridagi «Vazifani topshirish» tugmasini bosing va topgan raqam(lar)ingizni yozing. «Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing.</div>` : window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id) ? `<b class="l">Topshirish</b><div class="mut">Bajarib bo'lgach yuqoridagi «Vazifani topshirish» tugmasini bosing. «Tasdiqlandi» chiqsa — berilgan kodni Exode'dagi savolga yozing.</div>` : `<b class="l">Topshirish (Exode)</b><ul>${v.top.map(t => `<li>${t}</li>`).join('')}</ul>`}
         <div class="ft"><button id="pBoshla" class="asos">${document.body.classList.contains('start') ? 'Boshlash' : 'Davom etish'}</button></div>`;
       pan.querySelectorAll('.kod button').forEach(b => b.onclick = () => { const k = kod[+b.dataset.i].kod;
         if (b.dataset.a === 'c') { navigator.clipboard && navigator.clipboard.writeText(k).then(() => toast('Kod nusxalandi.'), () => toast('Nusxalab bo\'lmadi — kodni belgilab Ctrl+C bosing.')); return; }
@@ -233,7 +235,7 @@
       const pb = pan.querySelector('#pBoshla'); if (pb) pb.onclick = () => { pan.classList.remove('on'); document.body.classList.remove('start'); try { sessionStorage.setItem('oson-sim-boshlandi', SIM.D.sim.vazifa); } catch (e) {} };
     }
     pan.querySelector('.x').onclick = () => pan.classList.remove('on');
-    $('#bTop').hidden = !(id && window.SIM_TEKSHIR && SIM_TEKSHIR.bormi(id));
+    $('#bTop').hidden = !(id && window.SIM_TEKSHIR && (SIM_TEKSHIR.bormi(id) || (SIM_TEKSHIR.raqammi && SIM_TEKSHIR.raqammi(id))));
   }
 
   // ---------- «Vazifani topshirish» (tekshiriladigan vazifalar: sim-tekshir.js SHART, bormi) ----------
@@ -265,13 +267,27 @@
     topQ.querySelector('#topYop').onclick = () => { topM.classList.remove('on'); if (qayt) darsgaQayt(); };
   }
   let topBand = false;
-  async function topshir() {
-    const id = SIM.D.sim.vazifa; if (!id || !SIM_TEKSHIR.bormi(id) || topBand) return;
+  // raqamli vazifa (20.12): avval topilgan raqamlar so'raladi, keyin serverga — server tekshiradi va to'g'ri bo'lsa kod beradi
+  function raqamSora(id) {
+    const L = SIM_TEKSHIR.RAQAM[id] || [];
+    topQ.innerHTML = '<div class="nat" style="font-size:20px">Topgan javobingiz</div><div class="mut">Simulyatsiyada topgan raqam(lar)ni yozing.</div><div class="rq">'
+      + L.map((l, i) => '<label for="rq' + i + '">' + l + '</label><input id="rq' + i + '" inputmode="decimal" autocomplete="off" data-t="rq-' + i + '">').join('')
+      + '</div><div class="ft"><button id="rqYub" data-t="rq-yubor">Topshirish</button><button id="rqYoq">Bekor qilish</button></div>';
+    topM.classList.add('on');
+    const ins = [...topQ.querySelectorAll('.rq input')]; ins[0] && ins[0].focus();
+    ins.forEach(x => x.onkeydown = e => { if (e.key === 'Enter') topQ.querySelector('#rqYub').click(); });
+    topQ.querySelector('#rqYoq').onclick = () => topM.classList.remove('on');
+    topQ.querySelector('#rqYub').onclick = () => { const v = ins.map(x => x.value.trim()); if (v.some(x => !x)) return toast("Hamma maydonni to'ldiring."); topshir(v); };
+  }
+  async function topshir(javoblar) {
+    const id = SIM.D.sim.vazifa; const raqamli = !!(SIM_TEKSHIR.raqammi && SIM_TEKSHIR.raqammi(id));
+    if (!id || !(SIM_TEKSHIR.bormi(id) || raqamli) || topBand) return;
+    if (raqamli && !Array.isArray(javoblar)) return raqamSora(id);
     topBand = true; $('#bTop').disabled = true; SIM.saqla();
     topKorsat('<div class="mut">Tekshirilmoqda…</div>');
     try {
       const r = await fetch(API + '/topshir', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ vazifa: id, holat: SIM_TEKSHIR.ajrat(SIM.D, id), urinish: urinishOl(id) + 1, initData: window.SIM_INIT || '', anon }) });
+        body: JSON.stringify({ vazifa: id, ...(raqamli ? { javoblar } : { holat: SIM_TEKSHIR.ajrat(SIM.D, id) }), urinish: urinishOl(id) + 1, initData: window.SIM_INIT || '', anon }) });
       const j = await r.json();
       if (!r.ok) throw new Error((j && j.xato) || r.status);
       urinishOl(id, true);
@@ -289,7 +305,7 @@
       topKorsat(`<div class="nat yoq" data-t="top-natija">Ulanib bo'lmadi</div><div class="mut">Server bilan bog'lanib bo'lmadi. Internetni tekshirib, qayta bosing.</div>`);
     } finally { topBand = false; $('#bTop').disabled = false; }
   }
-  $('#bTop').onclick = topshir;
+  $('#bTop').onclick = () => topshir();
   $('#bVaz').onclick = () => { panelChiz(); pan.classList.toggle('on'); };
   function bosh() {
     topQ.innerHTML = `<div class="nat" style="font-size:20px">Boshidan boshlaysizmi?</div><div class="mut">Qilgan hamma o'zgarishlaringiz o'chadi, vazifa boshlang'ich holatiga qaytadi.</div><div class="ft"><button id="bsHa" data-t="bosh-ha">Ha, boshidan</button><button id="bsYoq">Bekor qilish</button></div>`;
