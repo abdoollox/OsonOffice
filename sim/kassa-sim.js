@@ -353,44 +353,77 @@
     function siljit(k) { const v = korin(); if (!v.length) return; const i = v.findIndex(t => t.id === ui.sel); tanla(v[Math.max(0, Math.min(v.length - 1, i < 0 ? 0 : i + k))].id); }
     function tezAlmash(tid, on) { const L = K().tez[F()] = K().tez[F()] || []; const i = L.indexOf(tid); if (on == null) on = i < 0; if (!on && i >= 0) L.splice(i, 1); else if (on && i < 0) L.push(tid); saqla();
       toast(!on ? `«${TV(tid).nom}» tezkor ro'yxatdan olindi.` : `«${TV(tid).nom}» tezkor ro'yxatga qo'shildi («Быстрый продукт», F1).`); }
-    // «Карточка товара» (Ctrl+I) [T7 13:40; B:kassa-real]: yorliqlar Общий / Приход / Система баллов; «Редактирование»: Место хранения, Доп. штрих-код,
-    // «Быстрый продукт», «Ассортиментное исключение» (avtootkaz istisnosi). Maydonlar joylashuvi — ETALONSIZ (kadr qisman).
+    // «Карточка товара» (Ctrl+I) — haqiqiy 2.0.2.16 (21.12.2026, Парацетамол-GT): oyna 500×609; yorliqlar Общий / Приход / Система баллов;
+    // Общий: Наименование, Производитель, ИКПУ/МХИК (o'qish) + ИКПУ/МХИК (bo'sh, yoziladi), Штрих-код, Серия, АТХ, Срок годности ▾, Цена розничная · НДС, Кол-во (qadoqda, 3 xona);
+    // Приход: Дата ▾ (kirimlar), Поставщик, Кол-во; Система баллов: Дата с ▾ по ▾, Балл, Тип ▾, Срок годности ▾.
+    // «Редактирование» (hamma yorliqda): Место хранения (o'chiq — Admin'da beriladi), Доп. штрих-код, ☐ Быстрый продукт, ☐ Ассортиментное исключение; pastda osonapteka.uz · Сохранить · Закрыть
     function kartochka(tid) {
       if (!tid) return xato('Выберите товар.');
       const t = TV(tid), s = snap().t[tid] || {};
-      const m = oyna('Карточка товара', 1200, 760, { tugmalar: [['Сохранить', () => saq(), 'pr'], ['Отмена', () => m.yop()]] });
-      const tabs = h('div', 'tabs2', '<span class="on" data-t="kt-obsh">Общий</span><span data-t="kt-prixod">Приход</span><span data-t="kt-ball">Система баллов</span>'); m.bd.appendChild(tabs);
-      const tw = h('div', '', '', 'flex:1;display:flex;flex-direction:column;gap:8px;overflow:auto'); m.bd.appendChild(tw);
+      const m = oyna('Карточка товара', 500, 609, { tugmalar: [['Сохранить', () => saq(), 'pr'], ['Закрыть', () => m.yop()]] });
+      m.bd.style.padding = '10px 12px 6px'; m.bd.style.gap = '0';
+      m.ft.style.cssText += ';border-top:1px solid #B4B4B4;margin:0 10px;padding:6px 0 8px;gap:4px'; [...m.ft.children].forEach(b => { b.style.width = '118px'; b.style.height = '24px'; });
+      const lnk = h('span', '', 'osonapteka.uz', 'margin-right:auto;color:#1A6FC4;text-decoration:underline;cursor:pointer'); m.ft.prepend(lnk);
+      const QB = 'border:1px solid #D4D4D4;background:#F4F4F4;height:24px;display:flex;align-items:center;padding:0 5px;overflow:hidden;white-space:nowrap;box-sizing:border-box';
+      const tabs = h('div', 'tabs2', '<span class="on" data-t="kt-obsh">Общий</span><span data-t="kt-prixod">Приход</span><span data-t="kt-ball">Система баллов</span>', 'flex:none'); m.bd.appendChild(tabs);
+      const pan = h('div', '', '', 'flex:none;height:320px;border:1px solid #C8C8C8;padding:8px 10px;display:grid;grid-template-columns:140px 1fr;gap:6px 8px;align-content:start;box-sizing:border-box'); m.bd.appendChild(pan);
+      const lb = x => h('label', '', x, 'color:#3C3C3C;align-self:center');
+      const qq = (a, v, o = {}) => { pan.appendChild(lb(a)); pan.appendChild(h('span', '', v, QB + (o.r ? ';justify-content:flex-end' : '') + (o.oq ? ';background:#fff' : ''))); };
+      const nf2v = x => nf2(x || 0).replace(/\s/g, '');
+      const obsh = () => { pan.innerHTML = '';
+        qq('Наименование', esc(kn(t))); qq('Производитель', esc(t.ich || '')); qq('ИКПУ/МХИК', esc(t.ikpu || ''));
+        pan.appendChild(lb('ИКПУ/МХИК')); pan.appendChild(inp('', { t: 'kt-ikpu2' }));
+        qq('Штрих-код', esc(t.shtrix || '')); qq('Серия', esc(s.seriya || '')); qq('АТХ', esc(t.atx || ''));
+        qq('Срок годности', sanaRu(s.muddat) + '<span style="margin-left:auto;font-size:9px">▾</span>', { oq: 1 });
+        pan.appendChild(lb('Цена розничная')); const nr = h('div', '', '', 'display:grid;grid-template-columns:1fr auto 120px;gap:8px;align-items:center');
+        nr.append(h('span', '', nf2v(s.narx), QB + ';justify-content:flex-end'), lb('НДС'), h('span', '', '12,00', QB + ';justify-content:flex-end')); pan.appendChild(nr);
+        qq('Кол-во', ((s.dona || 0) / (t.qadoq || 1)).toFixed(3).replace('.', ','), { r: 1 }); };
+      const prixod = () => { pan.innerHTML = '';
+        const P = (D().partiyalar || []).filter(p => p.tovar === tid && p.filial === F()).sort((a, b) => (b.kirimSana || '').localeCompare(a.kirimSana || ''));
+        const pn = p => { const k = (D().kirimlar || []).find(x => x.id === p.kirim); const ps = k && (D().postavshiklar || []).find(x => x.id === k.post); return ps ? ps.nom : ''; };
+        pan.appendChild(lb('Дата')); const ds = sel(P.map((p, i) => [i, sanaRu(p.kirimSana)]), 0, { t: 'kt-pr-sana' }); pan.appendChild(ds);
+        const pv = h('span', '', '', QB), kv = h('span', '', '', QB + ';justify-content:flex-end'); pan.append(lb('Поставщик'), pv, lb('Кол-во'), kv);
+        const ko = () => { const p = P[+ds.value]; pv.textContent = p ? pn(p) : ''; kv.textContent = p ? nf2v(p.dona / (t.qadoq || 1)) : ''; }; ds.onchange = ko; ko(); };
+      const ball = () => { pan.innerHTML = ''; const b = ballOf(tid);
+        const dd2 = v => h('span', '', (v || '') + '<span style="margin-left:auto;font-size:9px">▾</span>', QB);
+        pan.appendChild(lb('Дата с')); const dr = h('div', '', '', 'display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center'); dr.append(dd2(b && b.dan ? sanaRu(b.dan) : ''), lb('по'), dd2(b && b.gacha ? sanaRu(b.gacha) : '')); pan.appendChild(dr);
+        qq('Балл', b ? (b.tur === 'Процент' ? String(b.qiymat) : nf(b.qiymat)) : ''); pan.append(lb('Тип'), dd2(b ? esc(b.tur) : '')); pan.append(lb('Срок годности'), dd2('')); };
       const tz = inp('', { tur: 'checkbox', t: 'kt-tez' }); tz.checked = (K().tez[F()] || []).includes(tid);
       const ai = inp('', { tur: 'checkbox', t: 'kt-istisno' }); ai.checked = (K().istisno || []).includes(tid);
-      const joy = inp(K().joy && K().joy[tid] || '', { t: 'kt-joy', w: 300 }), dsh = inp('', { t: 'kt-dsh', w: 300 });
-      const red = h('div', 'box', '<b>Редактирование</b>');
-      [['Место хранения', joy], ['Доп. штрих-код', dsh]].forEach(([a, e]) => red.appendChild(qator(a, e)));
-      [[tz, 'Быстрый продукт'], [ai, 'Ассортиментное исключение']].forEach(([c, a]) => { const l = h('label', 'cbl'); l.append(c, document.createTextNode(a)); red.appendChild(l); });
-      const obsh = () => { tw.innerHTML = ''; tw.appendChild(h('div', 'box', [['Наименование', kn(t)], ['Производитель', t.ich], ['Страна', t.mamlakat || ''], ['Штрих-код', t.shtrix], ['МНН | АТХ', t.atx || ''],
-        ['Цена', nf2(s.narx || 0)], ['В упаковке', t.qadoq + ' шт'], ['Остаток', fq(s.dona || 0, t.qadoq)], ['Срок годности', sanaRu(s.muddat)], ['Серия', s.seriya || '']]
-        .map(([a, b]) => `<div class="rr"><label>${a}</label><span>${esc(b)}</span></div>`).join(''))); tw.appendChild(red); };
-      const prixod = () => { tw.innerHTML = ''; tw.appendChild(h('div', 'mut', 'Приходы товара — по данным последней синхронизации.', 'padding:8px')); };   // ETALONSIZ
-      const ball = () => { tw.innerHTML = ''; const b = ballOf(tid); tw.appendChild(h('div', '', b ? `Балл: <b>${b.tur === 'Процент' ? b.qiymat + ' %' : nf(b.qiymat)}</b> (${esc(b.tur)})` : 'Баллы не назначены.', 'padding:8px')); };   // ETALONSIZ
+      const joy = inp(K().joy && K().joy[tid] || '', { t: 'kt-joy' }); joy.disabled = true; const dsh = inp('', { t: 'kt-dsh' });
+      const red = h('div', '', '', 'flex:none;margin-top:8px;border:1px solid #C8C8C8;box-sizing:border-box'); m.bd.appendChild(red);
+      red.appendChild(h('div', '', '<b>Редактирование</b>', 'background:#E6E6E6;padding:4px 8px;font-size:15px;border-bottom:1px solid #C8C8C8'));
+      const rg = h('div', '', '', 'display:grid;grid-template-columns:140px 1fr;gap:6px 8px;padding:8px 10px;align-items:center'); red.appendChild(rg);
+      rg.append(lb('Место хранения'), joy, lb('Доп. штрих-код'), dsh);
+      [[tz, 'Быстрый продукт'], [ai, 'Ассортиментное исключение']].forEach(([c, a]) => { const l = h('label', 'cbl', '', 'grid-column:span 2;flex-direction:row-reverse;justify-content:flex-end;gap:4px'); l.append(c, document.createTextNode(a)); rg.appendChild(l); });
       [obsh, prixod, ball].forEach((f, i) => { tabs.children[i].onclick = () => { [...tabs.children].forEach((x, k) => x.classList.toggle('on', k === i)); f(); }; });
       obsh();
       function saq() { tezAlmash(tid, tz.checked);
         const I = K().istisno = K().istisno || []; const k = I.indexOf(tid); if (ai.checked && k < 0) I.push(tid); if (!ai.checked && k >= 0) I.splice(k, 1);
-        (K().joy = K().joy || {})[tid] = joy.value; saqla(); m.yop(); listChiz(); }
+        saqla(); m.yop(); listChiz(); }
     }
-    // «Быстрый продукт» (F1) [T7 13:40]: tezkor ro'yxat — ikki marta bosilsa chekka qo'shiladi; «Удалить» — ro'yxatdan olish; «Автозакрытие» — qo'shilgach oyna yopiladi
+    // «Быстрый продукт» (F1) [T7 13:40; haqiqiy 2.0.2.16, 21.12.2026]: oyna 800×480; yuqorida qidiruv («Введите текст для поиска...» + lupa), «Удалить» (zanjir ikonka),
+    // o'ngda ☐ «Автозакрытие»; ustunlar: ·, Наименование, Кол-во, Цена, Срок год..., Мест..., Производитель (gorizontal aylantirish). Ikki marta bosilsa chekka qo'shiladi
     function tezOyna() {
-      const m = oyna('Быстрый продукт', 1400, 760);
-      const bar = h('div', 'bar'); m.bd.appendChild(bar);
-      const az = inp('', { tur: 'checkbox', t: 'tez-avto' }); az.checked = K().tezAvto !== false; az.onchange = () => { K().tezAvto = az.checked; saqla(); };
-      const azl = h('label', 'cbl'); azl.append(az, document.createTextNode('Автозакрытие'));
+      const m = oyna('Быстрый продукт', 800, 480);
+      m.bd.style.padding = '10px 12px 12px'; m.bd.style.gap = '6px';
+      const bar = h('div', 'bar', '', 'gap:4px;padding:0'); m.bd.appendChild(bar);
+      const qq = inp('', { t: 'tez-q', w: 248 }); qq.placeholder = 'Введите текст для поиска...'; qq.style.paddingRight = '18px';
+      qq.style.background = "#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='6' cy='4' r='3' fill='none' stroke='%23555'/%3E%3Cpath d='M4 6 L1 9' stroke='%23555'/%3E%3C/svg%3E\") no-repeat right 5px center";
+      const az = inp('', { tur: 'checkbox', t: 'tez-avto' }); az.checked = K().tezAvto === true; az.onchange = () => { K().tezAvto = az.checked; saqla(); };
+      const azl = h('label', 'cbl', '', 'margin-left:auto;flex-direction:row;gap:4px'); azl.append(az, document.createTextNode('Автозакрытие'));
       let tan = null;
-      const bU = tugma('Удалить', () => { if (!tan) return xato('Выберите товар.'); tezAlmash(tan, false); tan = null; ch(); }); bar.append(bU, azl);
-      const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
+      const bU = tugma('Удалить', () => { if (!tan) return xato('Выберите товар.'); tezAlmash(tan, false); tan = null; ch(); }); bU.style.width = '108px';
+      bU.insertAdjacentHTML('afterbegin', '<svg width="16" height="16" viewBox="0 0 16 16" style="margin-right:6px"><g fill="none" stroke="#333" stroke-width="1.8"><rect x="1.5" y="7" width="7" height="4" rx="2" transform="rotate(-45 5 9)"/><rect x="7.5" y="5" width="7" height="4" rx="2" transform="rotate(-45 11 7)"/></g></svg>'); bar.append(qq, bU, azl);
+      const tw = h('div', 'tw', '', 'flex:1;min-height:0;overflow:auto'); m.bd.appendChild(tw);
+      qq.oninput = () => ch();
       function ch() {
-        const L = (K().tez[F()] || []).map(TV).filter(t => t.id); tw.innerHTML = '';
-        const tb = jadval([['Наименование', t => esc(kn(t))], ['Производитель', t => esc(t.ich)], ['Цена', t => nf(narx(t.id)), 'n'], ['Кол-во', t => fq(qol(t.id), t.qadoq)], ['Срок годн...', t => sanaRu((snap().t[t.id] || {}).muddat)]], L,
+        const q = qq.value.trim().toLowerCase();
+        const L = (K().tez[F()] || []).map(TV).filter(t => t.id && (!q || kn(t).toLowerCase().includes(q))); tw.innerHTML = '';
+        const tb = jadval([['', () => ''], ['Наименование', t => esc(kn(t))], ['Кол-во', t => fq(qol(t.id), t.qadoq)], ['Цена', t => nf(narx(t.id)), 'n'], ['Срок год...', t => sanaRu((snap().t[t.id] || {}).muddat)],
+          ['Мест...', t => esc((K().joy || {})[t.id] || '')], ['Производитель', t => esc(t.ich)]], L,
           { bos: t => { tan = t.id; }, ikki: t => { if (az.checked) m.yop(); qoshOyna(t.id); } });
+        kengl(tb, [26, 266, 75, 130, 99, 67, 200]);
         [...tb.tBodies[0].rows].forEach((tr, i) => { if (L[i]) tr.dataset.t = 'tez-' + L[i].nom; }); tw.appendChild(tb);
       }
       ch();
@@ -693,9 +726,9 @@
       const b1 = guruh('К оплате'); b1.appendChild(h('div', '', `${voz ? '-' : ''}${nf(KO)} сум`, 'background:#FFFF00;height:42px;line-height:42px;font-size:32px;text-align:right;margin:4px 4px 4px 4px;padding-right:2px;color:#000')); b1.lastChild.dataset.t = 'k-oplate'; m.bd.appendChild(b1);
       if (kl && !voz) m.bd.appendChild(h('div', 'box', `<b>Скидка</b><div class="rr"><label>Скидка</label><span data-t="skidka">${nf2(kl.skidka || 0)}</span></div><div class="rr"><label>Сумма скидки</label><span data-t="summa-skidki">${nf(kSkid)}</span></div>`));
       const b2 = guruh('Способ оплаты'); m.bd.appendChild(b2);
-      const kTur = sel(voz ? ['UzCard', 'HUMO'] : ['UzCard', 'HUMO', 'Единый QR'], usul === 'HUMO' ? 'HUMO' : usul === 'QR' ? 'Единый QR' : 'UzCard', { t: 'karta-tur' });
+      const kTur = sel(voz ? ['UzCard', 'HUMO'] : ['UzCard', 'HUMO', 'Единый QR', 'UDS'], usul === 'HUMO' ? 'HUMO' : usul === 'QR' ? 'Единый QR' : usul === 'UDS' ? 'UDS' : 'UzCard', { t: 'karta-tur' });   // chap paneldagi «UDS» — shu oyna, karta turi UDS (haqiqiy 2.0.2.16, 21.12.2026)
       kTur.style.cssText += ';appearance:none;-webkit-appearance:none;border:0;background:transparent;font-size:20px;color:#3C3C3C;padding:0;width:141px;cursor:pointer';
-      const kS = katta(inp(usul === 'karta' || usul === 'HUMO' || usul === 'QR' ? String(KO) : '', { t: 'karta-sum' }));
+      const kS = katta(inp(usul === 'karta' || usul === 'HUMO' || usul === 'QR' || usul === 'UDS' ? String(KO) : '', { t: 'karta-sum' }));
       const nS = katta(inp(usul === 'nal' ? String(KO) : '', { t: 'nal-sum' }));
       const sdL = h('label', '', voz ? 'Излишка' : 'Сдачи'), sdV = h('div', '', '', 'height:42px;line-height:42px;font-size:32px;text-align:right;padding-right:16px;border:1px solid #DADADA;background:#F4F4F4;box-sizing:border-box;' + STR); sdV.dataset.t = 'sdachi';
       const QT = {};   // F12 ro'yxatidagi karta summalari
@@ -739,7 +772,7 @@
         }
         tolandi = true; m.yop(); sotuvYop(tolov, izoh.value, bez, kSkid);
       }
-      setTimeout(() => { const f = usul === 'karta' || usul === 'HUMO' || usul === 'QR' ? kS : nS; f.focus(); f.select(); }, 30);   // F12 da — «Наличный» qatori
+      setTimeout(() => { const f = usul === 'karta' || usul === 'HUMO' || usul === 'QR' || usul === 'UDS' ? kS : nS; f.focus(); f.select(); }, 30);   // F12 da — «Наличный» qatori
     }
     const SIM_kun = n => AdminData.kunQosh(D().bugun, +n || 0);
     // «Подтверждение» (qarz) [B:kassa-mijoz 1240–1255 s, T7 20:36]: uch qator matn, «Отсрочка платежа» — День / Дата (kun mijozning «Рассрочка (День)» idan), Отмена · Продолжить
@@ -1363,7 +1396,7 @@
       const tw = h('div', 'tw', '', 'flex:1'); m.bd.appendChild(tw);
       function ch() {
         const L = K().cheklar.filter(c => c.filial === F() && c.holat === 'Закрыто' && c.sana >= d1.value && c.sana <= d2.value && (!ks.value || c.kassir === ks.value));
-        const VT = { UzCard: 'uz', Uzcard: 'uz', HUMO: 'humo', Humo: 'humo', 'Единый QR': 'qr', Click: 'click', Payme: 'payme', Uzum: 'uzum', Xazna: 'xazna', UDS: 'uds' };
+        const VT = { UzCard: 'uz', Uzcard: 'uz', HUMO: 'humo', Humo: 'humo', 'Единый QR': 'qr', Click: 'click', Payme: 'payme', Uzum: 'uzum', Xazna: 'xazna', UDS: 'uds', 'Страхование': 'str' };
         const KEYS = ['nal', 'uz', 'humo', 'qr', 'click', 'payme', 'uzum', 'xazna', 'uds', 'str'];
         const by = {}; L.forEach(c => { const voz = c.tip === 'Возврат', k = c.sana + '|' + c.kassir + '|' + c.tip;
           const x = by[k] = by[k] || { sana: c.sana, kassir: c.kassir, voz, n: 0, pos: 0, sum: 0, sk: 0, last: '' }; x.n++; x.pos += c.qatorlar.length; x.last = sanaRu(c.sana) + ' ' + c.vaqt;
@@ -1516,23 +1549,26 @@
     // «Аналог/Замена/Фармгруппа товара» [T7 46:54–47:39, kadr 2828 s]: chapda butun spravochnik (qidiruv + Наименование, Производитель), o'ngda qoldiqdagi mos dorilar guruhlab:
     // Аналог (ATX to'liq bir xil + Admin bog'lanishi), Замена (Admin «Замена»), Фармгруппа (ATX ning 4 belgili guruhi bir xil — guruhlash qoidasi taxminiy)
     function anZamOyna(tid) {
-      const m = oyna('Аналог/Замена/Фармгруппа товара', 1500, 820, {}); const t0 = tid ? TV(tid) : null;
-      const qq = inp(t0 ? t0.nom.split(' ')[0] : '', { t: 'az-q' }); qq.placeholder = 'Поиск'; const top = h('div', '', '', 'display:flex;gap:10px;flex:1;min-height:0');
-      const ch = h('div', '', '', 'width:520px;display:flex;flex-direction:column;gap:6px'); ch.appendChild(qq); const lw = h('div', 'tw', '', 'flex:1'); ch.appendChild(lw);
+      // haqiqiy 2.0.2.16 (21.12.2026): oyna 1215×646; qidiruv bo'sh («Введите текст для поиска...», katta shrift, lupa) — tanlangan tovar oldindan qo'yilmaydi, ro'yxatning birinchi qatori tanlangan
+      const m = oyna('Аналог/Замена/Фармгруппа товара', 1215, 646, {}); m.bd.style.padding = '10px 12px 12px'; void tid;
+      const qq = inp('', { t: 'az-q' }); qq.placeholder = 'Введите текст для поиска...'; qq.style.cssText += ";height:32px;font-size:20px;padding-right:20px;box-sizing:border-box;background:#fff url(\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='10'%3E%3Ccircle cx='6' cy='4' r='3' fill='none' stroke='%23555'/%3E%3Cpath d='M4 6 L1 9' stroke='%23555'/%3E%3C/svg%3E\") no-repeat right 6px center";
+      const top = h('div', '', '', 'display:flex;gap:12px;flex:1;min-height:0');
+      const ch = h('div', '', '', 'width:487px;display:flex;flex-direction:column;gap:4px'); ch.appendChild(qq); const lw = h('div', 'tw', '', 'flex:1'); ch.appendChild(lw);
       const rw = h('div', 'tw', '', 'flex:1'); top.append(ch, rw); m.bd.appendChild(top);
-      const sp = () => { const q = qq.value.trim().toLowerCase(); return D().tovarlar.filter(x => !q || x.nom.toLowerCase().includes(q)).sort((a, b) => a.nom.localeCompare(b.nom, 'ru')).slice(0, 200); };
-      const ong = id => { rw.innerHTML = ''; if (!id) return; const t = TV(id); const bor = new Set([id]); const gr = [];
+      const sp = () => { const q = qq.value.trim().toLowerCase(); return D().tovarlar.filter(x => !q || x.nom.toLowerCase().includes(q)).sort((a, b) => a.nom.localeCompare(b.nom, 'ru')).slice(0, 300); };
+      const ong = id => { rw.innerHTML = ''; if (!id) { const tb0 = h('table', 'kt'); tb0.innerHTML = '<thead><tr><th></th><th>Наименование</th><th>Срок ...</th><th>Кол-во</th><th>Цена</th><th>Производитель</th></tr></thead><tbody></tbody>'; rw.appendChild(kengl(tb0, [26, 193, 69, 112, 80, 200])); return; } const t = TV(id); const bor = new Set([id]); const gr = [];
         const qo = (nom, L) => { L = L.filter(x => !bor.has(x.id)); L.forEach(x => bor.add(x.id)); if (L.length) gr.push([nom, L]); };
         qo('Аналог', analoglar(id)); qo('Замена', spravBog('zamena', id));
         qo('Фармгруппа', t.atx && t.atx.length >= 4 ? D().tovarlar.filter(x => x.atx && x.atx.slice(0, 4) === t.atx.slice(0, 4) && qol(x.id) > 0 && !nofaol(x.id)) : []);
-        const tb = h('table', 'kt'); tb.innerHTML = '<thead><tr><th></th><th>Наименование</th><th>Срок г...</th><th>Кол-во</th><th>Цена</th><th>Производитель</th></tr></thead><tbody></tbody>';
+        const tb = h('table', 'kt'); tb.innerHTML = '<thead><tr><th></th><th>Наименование</th><th>Срок ...</th><th>Кол-во</th><th>Цена</th><th>Производитель</th></tr></thead><tbody></tbody>'; kengl(tb, [26, 193, 69, 112, 80, 200]);
         gr.forEach(([nom, L]) => { tb.tBodies[0].insertAdjacentHTML('beforeend', `<tr><td></td><td colspan="5"><b>⌄ ${nom}</b></td></tr>`);
           L.forEach(x => { const s = snap().t[x.id]; const tr = document.createElement('tr'); tr.dataset.t = 'az-' + x.nom;
             tr.innerHTML = `<td></td><td>${esc(kn(x))}</td><td>${sanaRu(s.muddat)}</td><td>${fq(s.dona, x.qadoq)}</td><td class="n"><b>${nf(s.narx)}</b></td><td>${esc(x.ich)}</td>`;
             tr.ondblclick = e => { e.stopPropagation(); qoshOyna(x.id); }; tb.tBodies[0].appendChild(tr); }); });
-        rw.appendChild(tb); if (!gr.length) rw.appendChild(h('div', 'mut', 'Нет данных', 'padding:10px')); };
-      const chap = () => { lw.innerHTML = ''; const L = sp(); lw.appendChild(jadval([['Наименование', x => esc(x.nom)], ['Производитель', x => esc(x.ich)]], L, { bos: x => ong(x.id) }));
-        const i = t0 ? L.findIndex(x => x.id === t0.id) : -1; if (i >= 0) { lw.querySelectorAll('tbody tr')[i].classList.add('sel'); ong(t0.id); } else ong(null); };
+        rw.appendChild(tb); };
+      const chap = () => { lw.innerHTML = ''; const L = sp(); const jt = jadval([['Наименование', x => esc(x.nom)], ['Производитель', x => esc(x.ich)]], L, { bos: x => ong(x.id) }); kengl(jt, [330, 139]);
+        [...jt.tBodies[0].rows].forEach((tr, k) => { if (L[k]) tr.dataset.t = 'azl-' + L[k].nom; }); lw.appendChild(jt);
+        if (L.length) { jt.tBodies[0].rows[0].classList.add('sel'); ong(L[0].id); } else ong(null); };
       qq.oninput = chap; qq.addEventListener('keydown', e => e.stopPropagation()); chap();
     }
     function cennikOyna(tid) {   // «Ценник» [T7 48:30] — printerga narx yorlig'i; oynasi kadrda yo'q (ETALONSIZ): yorliq ko'rinishi + «Печать»
@@ -1590,7 +1626,67 @@
       if (k === 'oplata') return tolovOyna('');
       if (k === 'otl') return otlozhit();
       if (k === 'perem') return peremOyna();
+      if (k === 'pred') return predSpisok();
+      if (k === 'uds') return tolovOyna('UDS');
+      if (k === 'strah') return strahOyna();
       return yoq({ pred: 'Пред. список', uds: 'UDS', strah: 'Страхование' }[k])();
+    }
+    // «Страхование» (chap panel) — haqiqiy 2.0.2.16 (21.12.2026): «Оплата» 883×544; chapda «Страховая компания» (ro'yxat ▾, Номер колл центра, Ответственное лицо, Телефон ответственного лица — o'qish)
+    // va «Страховой полис» (№ страхового полиса, Ф.И.О Клиента, Тел номер клиента, Примечание); o'ngda К оплате (sariq), «Способ оплаты» jadvali: Страховая п... (to'liq summa), Наличный, UzCard, HUMO; Сдачи, Примечание, ☐ Без чека
+    function strahOyna() {
+      const j = joriy(); if (smenaYoq()) return; if (!j.qatorlar.length) return xato('Чек пуст. Добавьте товар.');
+      if (j.vozvrat) return xato('Сначала завершите возврат.');
+      const KO = jami();
+      const m = oyna('Оплата', 883, 544, { tugmalar: [['Без чека', () => yop(true), 'pr'], ['Карта лояльности', () => toast('Карта лояльности: при страховой оплате не применяется.')], ['Оплата', () => yop(), 'pr']] });
+      m.bd.style.cssText += ';padding:5px 4px 4px;flex-direction:row;gap:8px;color:#3C3C3C';
+      m.ft.style.cssText += ';justify-content:flex-start;padding:3px 4px 4px;gap:4px;margin-left:436px';
+      [...m.ft.children].forEach((bt, i) => { bt.style.height = '27px'; bt.style.fontSize = '18px'; bt.style.padding = '0 6px'; if (i === 2) { bt.style.marginLeft = 'auto'; bt.style.width = '120px'; } });
+      const guruh = sar => { const g = h('div', '', '', 'border:1px solid #C8C8C8;flex:none'); g.appendChild(h('div', '', sar, 'background:#DCDCDC;color:#3C3C3C;font-weight:700;font-size:15px;height:24px;line-height:24px;padding-left:10px')); return g; };
+      const QB = 'height:26px;line-height:26px;border:1px solid #DADADA;background:#F4F4F4;padding:0 6px;box-sizing:border-box;font-size:15px';
+      const ch = h('div', '', '', 'width:428px;display:flex;flex-direction:column;gap:4px'), on = h('div', '', '', 'flex:1;display:flex;flex-direction:column;gap:6px;min-width:0'); m.bd.append(ch, on);
+      const KOMP = [['1149', '"DAVLAT TIBBIY SUG`URTASI JAMG`ARMASI"', '1149', '', '712410239']];
+      const g1 = guruh('Страховая компания'), g1b = h('div', '', '', 'display:flex;flex-direction:column;gap:1px;padding:3px 4px 4px;font-size:15px'); g1.appendChild(g1b); ch.appendChild(g1);
+      const ks = sel(KOMP.map(k => [k[0], `(${k[0]}) ${k[1]}`]), '1149', { t: 'strah-komp' }); ks.style.width = '100%';
+      const kk = KOMP[0];
+      g1b.append(h('label', '', 'Страховая компания'), ks, h('label', '', 'Номер колл центра'), h('div', '', kk[2], QB), h('label', '', 'Ответственное лицо'), h('div', '', kk[3], QB), h('label', '', 'Телефон ответственного лица'), h('div', '', kk[4], QB));
+      const g2 = guruh('Страховой полис'), g2b = h('div', '', '', 'display:flex;flex-direction:column;gap:1px;padding:3px 4px 4px;font-size:15px'); g2.appendChild(g2b); ch.appendChild(g2);
+      const pol = inp('', { t: 'strah-polis' }), fio = inp('', { t: 'strah-fio' }), tel = inp('', { t: 'strah-tel' }), pizoh = inp('', { t: 'strah-izoh' });
+      g2b.append(h('label', '', '№ страхового полиса'), pol, h('label', '', 'Ф.И.О Клиента'), fio, h('label', '', 'Тел номер клиента'), tel, h('label', '', 'Примечание'), pizoh);
+      [pol, fio, tel, pizoh].forEach(i => i.addEventListener('keydown', e => e.stopPropagation()));
+      const b1 = guruh('К оплате'); b1.appendChild(h('div', '', `${nf(KO)} сум`, 'background:#FFFF00;height:42px;line-height:42px;font-size:32px;text-align:right;margin:4px;padding-right:2px;color:#000')); on.appendChild(b1);
+      const b2 = guruh('Способ оплаты'); on.appendChild(b2);
+      const tb = h('div', '', '', 'margin:4px;border:1px solid #C8C8C8;background:#fff;height:206px'); b2.appendChild(tb);
+      const Q = {};
+      [['Страховая п...', 'strah'], ['Наличный', 'nal'], ['UzCard', 'UzCard'], ['HUMO', 'HUMO']].forEach(([nom, k], i) => {
+        const r = h('div', '', '', 'display:grid;grid-template-columns:197px 1fr;height:39px;border-bottom:1px solid #C8C8C8');
+        const lb = h('div', '', nom, 'font-size:24px;line-height:39px;padding-left:6px;border-right:1px solid #C8C8C8;color:#1E1E1E' + (i ? '' : ';background:#E6E6E6'));
+        const q = Q[k] = inp(i ? '' : String(KO), { t: 'strah-' + k }); q.style.cssText += ';height:38px;font-size:24px;text-align:right;border:0;padding:0 6px;width:100%;box-sizing:border-box';
+        q.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') yop(); }); q.oninput = hisob; r.append(lb, q); tb.appendChild(r); });
+      const sdr = h('div', '', '', 'display:grid;grid-template-columns:230px 1fr;align-items:center;padding:4px 4px 6px'), sdV = h('div', '', '', 'height:42px;line-height:42px;font-size:24px;text-align:right;padding-right:16px;border:1px solid #DADADA;background:#F4F4F4;box-sizing:border-box');
+      sdr.append(h('label', '', 'Сдачи', 'font-size:20px'), sdV); b2.appendChild(sdr);
+      const izoh = inp('', { t: 'primechanie' }); izoh.style.cssText += ';flex:1;height:30px;font-size:18px'; izoh.addEventListener('keydown', e => e.stopPropagation());
+      const pr = h('div', '', '', 'display:flex;align-items:center;flex:none;font-size:20px'); pr.append(h('label', '', 'Примечание', 'width:125px'), izoh); on.appendChild(pr);
+      const bezCb = inp('', { tur: 'checkbox', t: 'bez-chek' }); const bl = h('label', 'cbl', '', 'gap:2px;flex:none;font-size:20px'); bl.append(bezCb, document.createTextNode('Без чека')); on.appendChild(bl);
+      const S = k => num(Q[k].value);
+      function hisob() { const d = S('strah') + S('nal') + S('UzCard') + S('HUMO') - KO; sdV.textContent = d > 0 ? nf(d) : ''; return d; }
+      function yop(bez) {
+        bez = bez || bezCb.checked;
+        if (!pol.value.trim()) return xato('Введите номер страхового полиса.');   // ETALONSIZ matn
+        const kart = S('strah') + S('UzCard') + S('HUMO'), nal = S('nal'), d = kart + nal - KO;
+        if (kart > KO) return xato('Сумма по карте не может превышать сумму к оплате.');
+        if (d < 0) return xato(`Недостаточно средств. Недостача: ${nf(-d)} сум.`);
+        const tur = S('strah') ? 'Страхование' : S('HUMO') ? 'HUMO' : 'UzCard';
+        m.yop(); sotuvYop({ nal: nal - d, karta: kart, kartaTur: kart ? tur : '', kredit: 0, qabul: nal, sdacha: d, strah: { komp: ks.value, polis: pol.value.trim(), fio: fio.value.trim(), tel: tel.value.trim() } }, izoh.value || pizoh.value, bez, 0);
+      }
+      hisob(); setTimeout(() => pol.focus(), 30);
+    }
+    // «Пред. список (F6)» — haqiqiy 2.0.2.16 (21.12.2026): 364×179 «Предварительный список», sariq ⚠, «Это не является настоящим чеком. / Продолжить печать ?», Да · Нет (markazda)
+    function predSpisok() {
+      const m = oyna('Предварительный список', 364, 179, { belgisiz: true, tugmalar: [['Да', () => { m.yop(); toast('Предварительный список отправлен на принтер.'); }, 'pr'], ['Нет', () => m.yop()]] });
+      m.ft.style.justifyContent = 'center'; m.ft.style.padding = '4px 8px 10px'; [...m.ft.children].forEach(b => { b.style.minWidth = '75px'; });
+      m.bd.style.flexDirection = 'row'; m.bd.style.alignItems = 'flex-start'; m.bd.style.gap = '14px'; m.bd.style.padding = '18px 20px 6px';
+      m.bd.innerHTML = '<svg width="30" height="27" viewBox="0 0 30 27" style="flex:none;margin-top:2px"><path d="M15 1 L29 26 H1 Z" fill="#FFD21F" stroke="#C9A000"/><rect x="13.6" y="8" width="2.8" height="10" fill="#333"/><rect x="13.6" y="20" width="2.8" height="2.8" fill="#333"/></svg>'
+        + '<div style="line-height:1.4">Это не является настоящим чеком.<br><br>Продолжить печать ?</div>';
     }
     const skEl = R.lp.querySelector('.sk'); skEl.dataset.t = 'lp-skidka';
     skEl.onclick = e => { e.stopPropagation(); const b = R.box(skEl); dd(b.x + b.w, b.y, [['Скидка на позицию', () => chegOyna('pos')], ['Скидка на весь чек', () => chegOyna('chek')]]); };
