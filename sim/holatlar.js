@@ -193,9 +193,15 @@
     H.chek({ qatorlar: [['Смекта пак. №10', 2]], holat: 'Отложено', zametka: "Ko'k kurtka", kassir: 'farm1', sana: H.kun(-1), vaqt: '19:05', smena: old });
   });
   q('1.13-mijoz', (D, H) => {
-    H.kassa({ filial: 'Аптека №1', user: 'kassir' }); H.smena({ ost: 150000 });
+    H.kassa({ filial: 'Аптека №1', user: 'kassir' });
     H.filial('Аптека №1', { majMark: true }); H.qoldiq('Магне B6 №50', 'Аптека №1', 6);
-    H.kodlar('Магне B6 №50', 3);
+    // 21.12: javondagi 3 qutidan birining kodi kecha boshqa qutiga «sotilgan» (farm1 shoshib noto'g'ri qutini skanerlagan) —
+    // kassa uni «уже продан» deb rad etadi; o'quvchi qolgan 2 qutini sotadi va shu kod tushgan chek raqamini topadi (javob:1.13-mijoz).
+    const L = H.kodlar('Магне B6 №50', 3);
+    const old = H.smena({ ost: 150000, kim: 'farm1', sana: H.kun(-1), yopiq: true });
+    const c = H.chek({ qatorlar: [['Магне B6 №50', 1]], kassir: 'farm1', sana: H.kun(-1), vaqt: '19:42', smena: old, snapKam: false });
+    c.qatorlar[0].kodlar = [L[1]]; (K => (K.sotilganKodlar = K.sotilganKodlar || []).push(L[1]))(H.K);
+    H.smena({ ost: 150000 });
   });
   q('1.13-xodim', (D, H) => {
     H.kassa({ filial: 'Аптека №2', user: 'kassir' }); H.smena({ ost: 100000 });

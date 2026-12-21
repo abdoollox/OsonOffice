@@ -231,11 +231,11 @@ window.SIM_VAZIFALAR = {
  "1.13-mijoz": {
   "nom": "1.12 Markirovkali mahsulotni sotish",
   "rol": "mijoz",
-  "keys": "«Аптека №1». Shoshgan mijoz «Магне B6 №50» dan 2 qadoq oldi: «Tezroq, taksi kutyapti!» Qutilarda DataMatrix kodi bor. Kodsiz sotish dorixonaga katta jarima olib keladi.",
-  "vazifa": "Ikki qadoqni kodlari bilan soting va sotilgan kodlardan biri qaysi chekka tushganini ko'rsating.",
+  "keys": "«Аптека №1», kechqurun. Mijoz «Магне B6 №50» dan 2 qadoq so'radi: «Tezroq, taksi kutyapti!» Javonda 3 quti bor. Kecha farm1 shoshib bitta qutini sotgan, lekin boshqa qutining kodini skanerlab yuborgan — shuning uchun javondagi qutilardan birining kodi dasturda «sotilgan» bo'lib turibdi. Kodsiz yoki boshqa qutining kodi bilan sotish — katta jarima.",
+  "vazifa": "Mijozga 2 qadoqni o'z kodlari bilan soting — kassa qabul qilmagan qutini bermang. So'ng mudiraga aytish uchun o'sha kod kecha qaysi chekda sotilganini toping va chek raqamini «Vazifani topshirish» oynasiga yozing.",
   "top": [
    "1-rasm: to'lovdan oldingi chek — markirovka ustunida yashil «100%».",
-   "2-rasm: «История маркировки» — kod bo'yicha chek, sana va kassir.",
+   "2-rasm: «История маркировки» — kecha «sotilgan» kod: chek, sana va kassir.",
    "Gap: faqat bitta qutining kodi o'qitilsa nima bo'lardi?"
   ]
  },

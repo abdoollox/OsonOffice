@@ -287,7 +287,7 @@
     topKorsat('<div class="mut">Tekshirilmoqda…</div>');
     try {
       const r = await fetch(API + '/topshir', { method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ vazifa: id, ...(raqamli ? { javoblar } : { holat: SIM_TEKSHIR.ajrat(SIM.D, id) }), urinish: urinishOl(id) + 1, initData: window.SIM_INIT || '', anon }) });
+        body: JSON.stringify({ vazifa: id, ...(raqamli ? { javoblar } : {}), ...(!raqamli || SIM_TEKSHIR.bormi(id) ? { holat: SIM_TEKSHIR.ajrat(SIM.D, id) } : {}), urinish: urinishOl(id) + 1, initData: window.SIM_INIT || '', anon }) });
       const j = await r.json();
       if (!r.ok) throw new Error((j && j.xato) || r.status);
       urinishOl(id, true);

@@ -669,6 +669,8 @@
     '4.15-mijoz': ["Yo'ldagi Цитрамон (qadoq)"],
     '4.16-mijoz': ["Foyda (so'm; zarar bo'lsa — minus bilan)"],
     '5.13-mijoz': ['Chek raqami'],
+    // 21.12: holat + raqam birga — 2 qadoq kod bilan sotilgan VA kecha «sotilgan» kod tushgan chek raqami to'g'ri
+    '1.13-mijoz': ['Kecha shu kod sotilgan chek raqami'],
   };
   const raqammi = id => typeof id === 'string' && Object.prototype.hasOwnProperty.call(RAQAM, id);
   // raqam solishtirish: bo'shliq/ajratgichsiz, vergul = nuqta (12,5 = 12.5), «%» va «so'm» e'tiborsiz
