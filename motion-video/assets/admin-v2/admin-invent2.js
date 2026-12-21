@@ -117,7 +117,7 @@
       { n: 'Примечание', k: v => A.esc(v.izoh), w: 140 }, { n: 'Дата создания', k: v => A.sanaVaqt(v.yaratildi), w: 110 }, { n: 'Кем создан', k: () => 'apteka', w: 70 },
       { n: 'Дата изменения', k: v => A.sanaVaqt(v.ozgardi || v.yaratildi), w: 110 }, { n: 'Кем изменен', k: () => 'apteka', w: 70 }] });
     bd.appendChild(tb);
-    A.sarlavha('Инвентаризация (v2)', { qm: true, tugmalar: [A.tugma('Создать', '', () => yangi(A), true), A.yangilaTugma(() => { M(A).hujjatlar.forEach(v => sinx(A, v, true)); A.saqla(); A.yangila(); }),
+    A.sarlavha('Инвентаризация (v2)', { qm: true, tugmalar: [A.tugma('Создать документ', '', () => yangi(A), true), A.yangilaTugma(() => { M(A).hujjatlar.forEach(v => sinx(A, v, true)); A.saqla(); A.yangila(); }),
       A.tugma('Экспорт в Excel', 'gh', () => A.excel()), A.filtrTugma(), A.qidiruv(v => { q = v; tb.qayta(ruy()); })] });
     A.inv2 = Object.assign(A.inv2 || {}, { tb, yangi: () => yangi(A) });
   });

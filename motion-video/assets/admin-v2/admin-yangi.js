@@ -185,13 +185,56 @@
   });
 
   // ======================= ДОКУМЕНТЫ GPP (2.3) =======================
-  // Etalon a5-dokumenty-gpp (1.1.8): oddiy hujjatlar ro'yxati — № · Дата создания · Название; tugma yo'q; test bazada bo'sh («Отсутствуют данные»).
-  //   Bu xodimlar sertifikati jadvali EMAS: GPP muddati — «Управления → Пользователи» dagi «Срок действия сертификата GPP», ogohlantirish — «Уведомления».
-  //   Ma'lumot: D.gppHujjatlar = [{ sana:'YYYY-MM-DD HH:MM', nom }] (hozircha hech kim to'ldirmaydi).
+  // 1.1.9 (haqiqiy testabdullox, 21.12.2026): sarlavhada «Добавить» · «Обновить»; ro'yxat № · Дата создания · Название.
+  //   «Добавить» → «Новый документ»: Тип документа (20 ta GPP shabloni), Название (turdan), Филиал ((ТТ)/(С)), turga qarab jadval qatorlari soni; «Сохранить».
+  //   GPP muddati — «Управления → Пользователи» dagi «Срок действия сертификата GPP», ogohlantirish — «Уведомления».
+  const GPP_TUR = [
+    ['Qabul qilish, saqlash va realizatsiya', [['Журнал рецептов', 2]], 1],
+    ['SIFAT BOYICHA QO’LLANMA', [['Информация о компании', ''], ['Номер лицензии', ''], ['Организационная структура предприятия', ''], ['Директор', '']], 1],
+    ['Chetlanishlar va SARA', [['Журнал исключении', 1], ['Корректирующие и предупредительные действия', 1]], 1],
+    ['Harorat, tozalik va zarakunandalarga qarshi kurash', [['Записи температуры, чистоты, вредителей и кварцевых ламп', 6]], 1],
+    ['Hujjatlar', [], 1],
+    ['Ta’minotchi va autsorserlarni baholash', [], 1],
+    ['Shikoyatlar', [['Журнал жалоб', 1]], 1],
+    ['Nomuvofiq mahsulot, qaytarish, muomaladan chaqirib olish va yo’q qilish', [['Журнал учета несоответствующей продукции', 1]], 1],
+    ['Xodimlarni o’qitish va gigiena', [['Годовая программа обучения', 2], ['Отчет об обучении', 1], ['Отчет об обучении 2', 2]], 1],
+    ['O’z-o’zini tekshirish', [['План самопроверки', 1]], 1],
+    ['Sifat tizimini baholash va havflarni boshqarish', [['Оценка эффективности системы качества', 2], ['Отчет о плане действий по предотвращению рисков 1', 4], ['Отчет о плане действий по предотвращению рисков 2', 2]], 1],
+    ['DORIXONA XONALARIGA BEGONA SHAXSLAR RUXSATSIZ KIRISHINING OLDINI OLISH BO’YICHA CHORA-TADBIRLARNI TASHKILLASHTIRISH', [['План корректирующих и предупреждающих действий', 3]], 2],
+    ['DORI PRЕPARATLARI, TIBBIYOTDA QO‘LLANADIGAN BUYUMLARDAN OQILONA FOYDALANISH, SHU JUMLADAN SOG‘LOM TURMUSH TARZI VA KASALLIKLAR PROFILAKTIKASINI TARG‘IB QILISH BO‘YICHA CHORA- TADBIRLARNI TASHKILLASHTIRISH', [['Название компании', ''], ['Таблица', 1], ['Колонки таблицы', 1]], 2],
+    ['DORI VOSITALARI, TIBBIY BUYUMLAR VA DORIXONA MAXSULOTLARINI XAVFSIZ SAQLASH', [['Записи форм и ссылающиеся документы', 1], ['Журнал учета просроченных препаратов', 8]], 2],
+    ['DORI VOSITALARI, TIBBIYOTDA QO‘LLANADIGAN BUYUMLAR VA DORIXONA ASSORTIMЕNTI MAHSULOTLARINI RЕALIZATSIYA QILISH / TARQATISHNI TASHKILLASHTIRISH', [['Название аптеки', ''], ['Журнал записей с ошибками в рецептах', 1]], 2],
+    ['HUJJATLAR VA YOZUVLARNI BOSHQARISH', [['График разработки и обновления документов', 3], ['Реестр копий', 1], ['Реестр копий 2', 3], ['Реестр документов', 2]], 2],
+    ['LAVOZIM YOʻRIQNOMALARINI ISHLAB CHIQISH VA BOSHQARISH', [['Образец заголовка для руководства по позициям', 1], ['Образец заголовка для руководства по позициям 2', 1]], 2],
+    ['NOMUVOFIQ MAHSULOTLARNI BOSHQARISH', [['Журнал несоответствующих записей о продукции', 5]], 2],
+    ["O'Z-O'ZINI INSPEKSIYA QILISHNI TASHKILLASHTIRISH VA O'TKAZISH TARTIBI", [['График самообслуживания', 1], ['Самообслуживание', 3]], 2],
+    ["QALBAKILASHTIRILGAN, SIFATSIZ, KONTRAFAKT DORIXONA ASSORTIMENTI MAHSULOTLARINING XARIDORGA TUSHISHIGA YO'L QO'YMASLIK BO'YICHA CHORALARNI TASHKILLASHTIRISH", [], 2],
+  ];
   AdminSim.sahifa('gpp', (A, bd) => {
-    const { D } = A;
-    A.sarlavha('Документы GPP');
-    bd.appendChild(A.jadval({ qatorlar: D.gppHujjatlar || [], ustunlar: [{ n: 'Дата создания', k: x => A.sanaVaqt(x.sana), w: 130 }, { n: 'Название', k: x => A.esc(x.nom || '') }] }));
+    const { D, h } = A; const L = () => D.gppHujjatlar || (D.gppHujjatlar = []);
+    let tb;
+    const yangi = () => {
+      const t = h('div', 'gpp-f'); t.style.cssText = 'display:grid;grid-template-columns:1fr 1fr;gap:14px 24px';
+      const turF = A.maydon('Тип документа', 'select', '0', { variantlar: GPP_TUR.map((x, i) => [String(i), x[0]]) }); turF.style.gridColumn = '1 / 3'; turF.inp.dataset.t = 'gpp-tur';
+      const nomF = A.maydon('Название', 'text', GPP_TUR[0][0]); nomF.style.gridColumn = '1 / 3'; nomF.inp.dataset.t = 'gpp-nom';
+      const filF = A.maydon('Филиал', 'select', '', { variantlar: [['', '']].concat(D.filiallar.slice().sort((a, b) => (a.tur === 'ТТ' ? 0 : 1) - (b.tur === 'ТТ' ? 0 : 1) || a.nom.localeCompare(b.nom, 'ru')).map(f => [f.id, `(${f.tur}) ${f.nom}`])) });
+      filF.inp.dataset.t = 'gpp-fil';
+      t.append(turF, nomF);
+      let qism = [];
+      const chiz = () => { qism.forEach(x => x.remove()); const [nom, mx, gr] = GPP_TUR[+turF.inp.value];
+        const ozn = gr === 1 ? [['Ознакомился с документом', 5], ['Лист регистрации изменений', 4]] : [['Введение', 3]];
+        const all = mx.concat(ozn).map(([l, v]) => { const f = A.maydon(typeof v === 'number' ? l + ' (кол-во строк в таблице)' : l, typeof v === 'number' ? 'number' : 'text', v, { n: typeof v === 'number' }); return f; });
+        qism = [filF, ...all]; t.append(...qism); nomF.inp.value = nom; };
+      turF.inp.onchange = chiz; chiz();
+      const m = A.modal('Новый документ', t, { w: 700, keng: true, tugmalar: [['Сохранить', 'pr', () => {
+        if (!filF.inp.value) { filF.xato('Выберите филиал'); return false; }
+        L().push({ sana: D.bugun + ' ' + new Date().toTimeString().slice(0, 5), nom: nomF.inp.value.trim() || GPP_TUR[+turF.inp.value][0], fil: filF.inp.value }); A.saqla && A.saqla();
+        A.xabar('Документ создан', 's'); tb.qayta(L().slice().reverse()); }]] });
+      m.el.querySelector('.mf').style.cssText += ';justify-content:center'; m.el.querySelector('.mf .btn').style.cssText += ';flex:0 0 300px;background:#3B78DB;color:#fff';
+    };
+    A.sarlavha('Документы GPP', { tugmalar: [A.tugma('Добавить', '', yangi, true), A.yangilaTugma(() => tb.qayta(L().slice().reverse()))] });
+    tb = A.jadval({ qatorlar: L().slice().reverse(), ustunlar: [{ n: 'Дата создания', k: x => A.sanaVaqt(x.sana), w: 130 }, { n: 'Название', k: x => A.esc(x.nom || '') }] });
+    bd.appendChild(tb);
   });
 
   // ======================= ОПЛАТА ПОСТАВЩИКАМ =======================
