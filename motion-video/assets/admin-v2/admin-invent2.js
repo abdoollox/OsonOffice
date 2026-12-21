@@ -188,8 +188,8 @@
     const md = A.modal('Инвентаризация (v2) | Новый', t, { w: 1100 });
     const mf = h('div', 'mf'); const bN = A.tugma('Назад', 'wh', () => { if (b > 0) { b--; chiz(); } }), bS = A.tugma('Следующий', 'wh', () => { if (b < YOR.length - 1) { b++; chiz(); } }), bZ = A.tugma('Завершить', '', zav);
     if (TL118()) {
-      // haqiqiy 1.1.8: «Основное» da Создать | Следующий (filial tanlanmasa o'tmaydi), keyingi yorliqlarda Назад | Создать | Следующий
-      bZ.textContent = 'Создать'; bS.onclick = () => { if (b === 0 && !F.fil.size) { A.inv2.forma.filW.classList.add('err'); return A.xabar('Выберите филиал', 'e'); } if (b < YOR.length - 1) { b++; chiz(); } };
+      // haqiqiy 1.1.9 (21.12): «Основное» da «Создать документ» | Следующий (filial tanlanmasa o'tmaydi), keyingi yorliqlarda Назад | Создать | Следующий
+      bZ.textContent = 'Создать документ'; bS.onclick = () => { if (b === 0 && !F.fil.size) { A.inv2.forma.filW.classList.add('err'); return A.xabar('Выберите филиал', 'e'); } if (b < YOR.length - 1) { b++; chiz(); } };
       const c0 = chiz; chiz = () => { c0(); bN.style.display = b ? '' : 'none'; };
       mf.append(bN, bZ, bS);
     } else mf.append(bN, bS, bZ);
@@ -213,12 +213,12 @@
     A.toliq(true);
     const qora = v.holat === 'Черновик', akt = v.holat === 'Активированные';
     const S = summa(A, v);
-    const tug = qora ? [A.tugma('Удалить', 'rd', () => AdminSim.ochirOyna(A, () => { M(A).hujjatlar = M(A).hujjatlar.filter(x => x !== v); A.saqla(); A.och('invent2'); }))]
+    const tug = qora ? [A.tugma('Удалить документ', 'rd', () => AdminSim.ochirOyna(A, () => { M(A).hujjatlar = M(A).hujjatlar.filter(x => x !== v); A.saqla(); A.och('invent2'); }))]
       : [A.tugma('Экспорт EXCEL', 'gh', () => A.excel()), A.tugma('Печать', 'lt', () => { const tb = [...A.app.querySelectorAll('.bd2 table')].find(t => t.offsetParent); return AdminSim.talaba && AdminSim.talaba() && tb ? A.chop(tb, (A.app.querySelector('.hd .tt') || {}).textContent) : A.xabar('Печать: simulyatsiyada chop etilmaydi', 'w'); })];
     A.sarlavha('Инвентаризация (v2)', { orqaga: () => A.och('invent2'), tugmalar: tug });
     const ust0 = h('div', 'kr-top'); bd.appendChild(ust0);
     const tg = h('div', 'kr-lt');
-    if (qora) tg.append(A.tugma('Начать', '', nachat));
+    if (qora) tg.append(A.tugma('Начать инвентаризацию', '', nachat));
     if (v.holat === 'Завершен') tg.append(A.tugma('Активировать', '', aktiv), A.tugma('Отменить', 'kr-wb', otmen), A.tugma('Пересчет', 'kr-wb', qayta));
     if (v.holat === 'В процессе' || v.holat === 'Пересчет') tg.append(A.tugma('Отменить', 'kr-wb', otmen));
     ust0.appendChild(tg);
