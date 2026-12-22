@@ -74,10 +74,10 @@ async function xonaId(p) {
   return btoa(String.fromCharCode.apply(null, d)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '').slice(0, 22);
 }
 
-/* taqdimot.bin = iv(12) + AES-GCM(gzip(html)) */
-async function ochish(k) {
+/* taqdimot.bin (va pult ro'yxati) = iv(12) + AES-GCM(gzip(matn)) */
+async function ochish(k, fayl) {
   bosqich('Taqdimot yuklab olinmoqda…');
-  var r = await fetch('taqdimot.bin', { cache: 'no-cache' });
+  var r = await fetch(fayl || 'taqdimot.bin', { cache: 'no-cache' });
   if (!r.ok) throw new Error('fayl');
   var b = new Uint8Array(await r.arrayBuffer());
   bosqich('Taqdimot shifrdan ochilmoqda…');
