@@ -282,7 +282,7 @@ $('parda').onclick = yopVaraq;
 $('qayt').onclick = function () { history.back() };
 $('hav').onclick = function () { this.select() };
 $('h-yubor').hidden = !navigator.share; $('h-nusxa').classList.toggle('asosiy', !navigator.share);
-$('h-yubor').onclick = function () { navigator.share({ title: S.t.sarlavha, text: S.t.sarlavha + ' — taqdimot', url: $('hav').value }).then(yopVaraq).catch(function () {}) };
+$('h-yubor').onclick = function () { navigator.share({ title: S.t.korish || S.t.sarlavha, text: (S.t.korish || S.t.sarlavha) + ' — taqdimot', url: $('hav').value }).then(yopVaraq).catch(function () {}) };
 $('h-nusxa').onclick = function () {
   var sp = this.querySelector('span'), ok = function () { sp.textContent = 'Nusxalandi'; setTimeout(function () { sp.textContent = 'Nusxalash' }, 1800) };
   if (navigator.clipboard) navigator.clipboard.writeText($('hav').value).then(ok).catch(function () { $('hav').select() }); else { $('hav').select(); try { document.execCommand('copy'); ok() } catch (e) {} }
@@ -308,7 +308,7 @@ function royxatChiz() {
     b.onclick = function () { history.pushState({ n: t.nom }, '', location.href); ochNom(t.nom) };
   });
 }
-function ochNom(n) { var t = royxat.find(function (x) { return x.nom === n }); if (!t) return royxatKor(); boshqar({ sarlavha: t.sarlavha, k: t.k, p: t.p, fayl: '../' + t.nom + '/taqdimot.bin', joy: new URL('../' + t.nom + '/', location.href.split('#')[0].split('?')[0]).href + location.search }) }
+function ochNom(n) { var t = royxat.find(function (x) { return x.nom === n }); if (!t) return royxatKor(); boshqar({ sarlavha: t.sarlavha, korish: t.korish, k: t.k, p: t.p, fayl: '../' + t.nom + '/taqdimot.bin', joy: new URL('../' + t.nom + '/', location.href.split('#')[0].split('?')[0]).href + location.search }) }
 /* qaysi taqdimotni hozir kimdir ochib turibdi */
 var sonT; async function sonlar() {
   clearTimeout(sonT); if ($('bet-r').hidden) return;
@@ -324,7 +324,7 @@ addEventListener('popstate', function (e) { if (YAKKA) return; if (e.state && e.
   if (!window.crypto || !crypto.subtle || !window.DecompressionStream) return xato('Brauzer eski', 'Pultni Chrome yoki Safari’ning yangi versiyasida oching.');
   if (YAKKA) {
     var k = kalitlar(); if (!k) return xato('Havola to‘liq emas', 'Pult havolasini to‘liq nusxalab oching.');
-    return boshqar({ sarlavha: YAKKA.sarlavha, k: k[0], p: k[1], fayl: 'taqdimot.bin', joy: location.href.split('#')[0].replace(/pult\.html/, '') });
+    return boshqar({ sarlavha: YAKKA.sarlavha, korish: YAKKA.korish, k: k[0], p: k[1], fayl: 'taqdimot.bin', joy: location.href.split('#')[0].replace(/pult\.html/, '') });
   }
   /* kalit havolada keladi; shu telefonda eslab qolinadi — keyin manzilning o'zi yoki ekrandagi belgi yetadi */
   var m = location.hash.slice(1), eski = ''; try { eski = localStorage.getItem('oson-pult') || '' } catch (e) {} if (m.length < 30) m = eski;
