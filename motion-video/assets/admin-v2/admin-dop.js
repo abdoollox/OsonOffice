@@ -99,7 +99,7 @@
       const b = udl.querySelector('b'); if (b) b.remove(); if (on) udl.insertAdjacentHTML('beforeend', `<b>${bel.size}</b>`); };
     A.sarlavha('Ограничения на продажу', { orqaga: () => A.och('dop'), tugmalar: [udl, A.tugma('Создать', '', yangi, true), A.yangilaTugma(), A.filtrTugma(), A.qidiruv(() => {})] });
     // etalon cheklov-royxat.png: sarlavha yonida «Система скидок» havolasi (asl: a._discount-system-link, ml-3)
-    { const fb = A.app.querySelector('.hd .flt'); if (fb) { fb.querySelectorAll('svg,.fsep').forEach(e => e.remove()); fb.style.padding = '0 12px'; } }   // etalon: voronka belgisi yo'q, qizil nuqta «Фильтр» tugmasining o'zida
+    { const fb = A.app.querySelector('.hd .flt'); if (fb && !window.SIM_ASL) { fb.querySelectorAll('svg,.fsep').forEach(e => e.remove()); fb.style.padding = '0 12px'; } }   // etalon: voronka belgisi yo'q, qizil nuqta «Фильтр» tugmasining o'zida
     { const tt = A.app.querySelector('.hd .tt'); if (tt) tt.after(h('a', null, 'Система скидок', 'margin-left:12px;color:#1976D2;text-decoration:underline;font-size:14px;cursor:pointer;white-space:nowrap')); }
     udlH();
     const ochir = c => A.modal('Уведомление об удалении', '<div>Вы не можете вернуть свое действие</div>', { w: 380, tugmalar: [['Отменить', 'wh'], ['Подтвердить', '', () => { Mm.cheklovlar = Mm.cheklovlar.filter(x => x !== c); A.saqla(); A.yangila(); }]] });
@@ -266,10 +266,10 @@
       [tv, ich, fl, kt, sh].forEach(x => { x.style.position = 'relative'; x.insertAdjacentHTML('beforeend', '<span class="mm-cx">' + CX + '</span>'); });
       const holat = () => fl.classList.toggle('mm-on', !!fl.inp.value);
       fl.tanla = v => { fl.inp.value = v; ddYop(); holat(); }; sh.tanla = v => { sh.inp.value = v; ddYop(); };
-      fl.och = () => { ddYop(); fl.classList.add('mm-op'); const r = fl.inp.getBoundingClientRect(); const m = h('div', 'mm-dl fil');
+      fl.och = () => { ddYop(); fl.classList.add('mm-op'); const r = A.rect(fl.inp); const m = h('div', 'mm-dl fil');
         D.filiallar.forEach(x => { const d = h('div', x.id === fl.inp.value ? 'on' : '', `<span class="cb"></span><span>${A.esc(A.filNom(x.id))}</span>`); d.dataset.v = x.id; d.onclick = () => fl.tanla(x.id); m.appendChild(d); });
         m.style.cssText = `left:${r.left}px;top:${r.bottom + 2}px;width:${r.width}px`; A.app.appendChild(m); m.band = v => m.querySelector(`[data-v="${v}"]`); return m; };
-      sh.och = () => { ddYop(); const r = sh.inp.getBoundingClientRect(); const m = h('div', 'mm-dl');
+      sh.och = () => { ddYop(); const r = A.rect(sh.inp); const m = h('div', 'mm-dl');
         SHART.forEach(([v, n]) => { const d = h('div', v === sh.inp.value ? 'on' : '', A.esc(n)); d.dataset.v = v; d.onclick = () => sh.tanla(v); m.appendChild(d); });
         m.style.cssText = `left:${r.left}px;top:${r.top + 4}px;width:${r.width}px`; A.app.appendChild(m); m.band = v => m.querySelector(`[data-v="${v}"]`); return m; };
       const ddYop = () => { A.app.querySelectorAll('.mm-dl').forEach(x => x.remove()); fl.classList.remove('mm-op'); };

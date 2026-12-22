@@ -124,7 +124,7 @@
   }
   // ochiluvchi ro'yxat — asl MUI: maydondan torroq (≈½), ichkariroqdan boshlanadi, mayda shrift (etalon a3-spis-filial)
   AdminSim.spDd = (A, fld, items, on) => {
-    const m = AdminSim.ddOch(A, fld, items, on); const r = (fld.inp || fld).getBoundingClientRect();
+    const m = AdminSim.ddOch(A, fld, items, on); const r = A.rect(fld.inp || fld);
     m.classList.add('sp-dd'); m.style.minWidth = '0'; m.style.width = Math.round(r.width * 0.5) + 'px'; m.style.left = Math.round(r.left + r.width * 0.115) + 'px';
     m.style.top = (r.bottom + 6) + 'px';
     [...m.children].forEach(d => { d.onclick = () => { const i = fld.inp; i.value = d.dataset.v; i.dispatchEvent(new (i.ownerDocument.defaultView.Event)('change')); AdminSim.ddYop(A); }; });

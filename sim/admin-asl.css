@@ -1,0 +1,116 @@
+/* Admin (o'quvchi simulyatsiyasi) — haqiqiy Admin 1.1.9 dan 1920×1020 oynada o'lchangan ranglar, chiziqlar va o'lchamlar (22.12).
+   Admin zoom 1,25 bilan chiziladi: bu yerdagi px × 1,25 = haqiqiy px. Video darslar sahifalariga ta'sir qilmaydi. */
+.asl5 .ad { font-family:Arial, sans-serif; color:rgba(0,0,0,.87); }
+/* --- chap menyu --- */
+.asl5 .ad .sb { width:211.2px; background:#053A4B; } .asl5 .ad .mn { left:211.2px; } .asl5 .ad.tl .mn { left:0; }
+.asl5 .ad .sb .lg { height:48.8px; padding-left:23px; gap:0; }
+.asl5 .ad .sb .lg .fs { margin-right:14px; } .asl5 .ad .sb .lg .fs svg { width:14px; height:14px; stroke:#9AA7C0; }
+.asl5 .ad .sb .lg .ic { width:29px; height:29px; background:#3873D3; border-radius:50% 50% 0 50%; margin-top:-6px; } .asl5 .ad .sb .lg .ic i { width:20px; height:20px; }
+.asl5 .ad .sb .lg b { font-size:15.2px; margin:-5px 0 0 6px; letter-spacing:0; }
+.asl5 .ad .sb .lg .clp { right:-10px; top:12px; width:26px; height:26px; background:none; border:none; box-shadow:none; } .asl5 .ad .sb .lg .clp svg { stroke:none; }
+.asl5 .ad .sb .lng { margin:0 16px 5.6px; height:23.2px; padding:0; gap:0; border-radius:5px; background:#115064; } .asl5 .ad .sb .lng span { font-size:11.2px; font-weight:600; letter-spacing:.4px; border-radius:3.2px; } .asl5 .ad .sb .lng span.on { background:#FFD831; color:#053A4B; }
+.asl5 .ad .sb .mnu { padding:6.4px 0 0; margin-right:4px; scrollbar-width:auto; scrollbar-color:auto; }
+.asl5 .ad .sb .mnu::-webkit-scrollbar { width:4.8px; } .asl5 .ad .sb .mnu::-webkit-scrollbar-track { background:#ECEFF1; } .asl5 .ad .sb .mnu::-webkit-scrollbar-thumb { background:#B4B8BC; }
+.asl5 .ad .sb .it { height:35.2px; margin:0 11px 6.4px 12.8px; padding:0 6.4px; gap:9.6px; border-radius:3.2px; font-size:12px; color:#fff; }
+.asl5 .ad .sb .it svg { color:#9AA7C0; opacity:1; } .asl5 .ad .sb .it:hover { background:rgba(255,255,255,.08); }
+.asl5 .ad .sb .it.on { background:#FFD831; color:#053A4B; } .asl5 .ad .sb .it.on svg { color:#053A4B; } .asl5 .ad .sb .it.on > span:not(.bd) { font-weight:500; }
+.asl5 .ad .sb .it .bd, .asl5 .ad .sb .sub div .bd { right:-4px; top:-4px; min-width:16.8px; height:16.8px; line-height:16.8px; padding:0 3px; border-radius:9px; background:#F00; font-size:10.4px; }
+.asl5 .ad .sb .sub { margin:0 11px 0 12.8px; } .asl5 .ad .sb .sub div { height:35.2px; line-height:35.2px; margin-bottom:6.4px; padding-left:35.2px; font-size:12.8px; color:#fff; } .asl5 .ad .sb .sub div.on { background:transparent; color:#FFD831; font-weight:500; }
+.asl5 .ad .sb .us { height:57.6px; padding:0 12px 10px 25px; gap:16px; } .asl5 .ad .sb .us .nm { font-size:12.8px; } .asl5 .ad .sb .us .ex { font-size:9.6px; opacity:.9; } .asl5 .ad .sb .us .vr { font-size:9.6px; right:7px; bottom:3px; } .asl5 .ad .sb .us .gr { margin-right:10px; opacity:1; }
+/* --- sarlavha --- */
+.asl5 .ad .hd { padding:0 12.8px; } .asl5 .ad .hd .tt { font-size:16px; letter-spacing:.2px; color:rgba(0,0,0,.87); } .asl5 .ad .hd .qm2 { display:grid; margin-left:-2px; }
+.asl5 .ad .hd .btn.gh { background:#fff; color:#182239; } .asl5 .ad .hd .btn[disabled] { background:rgba(0,0,0,.12) !important; color:rgba(0,0,0,.26) !important; } .asl5 .ad .hd .btn[disabled] .bel { opacity:.5; }
+.asl5 .ad .btn { font-weight:500; } .asl5 .ad .btn > svg:last-child:not(:only-child) { margin-left:2px; }
+.asl5 .ad .asl-sy { width:28.8px; min-width:0; height:28.8px; padding:0 !important; justify-content:center; flex:none; background:#6CA4FF; color:#fff; border-radius:4px; }
+/* --- jadvallar --- */
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) { border:.8px solid #E0E0E0; border-radius:3.2px; }
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table :is(th,th.n) { text-align:left; background:#fff; }
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table :is(th,td):not(:last-child) { border-right:.8px solid rgba(0,0,0,.14); }
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table td { border-bottom:.8px solid rgba(0,0,0,.14); } .asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table th { box-shadow:inset 0 -.8px 0 rgba(0,0,0,.14); }
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table tr:is(.sel,.sp-on,.asl-on) td { background:#E1EFFF; border-bottom-color:#EC3E34; }
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table tr.jm td { background:#F8F8F8; border-bottom-color:#E0E0E0; border-top:none; }
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table td.em { font-size:12.8px; color:rgba(0,0,0,.38); }
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table input[type=checkbox] { width:14px; height:14px; margin:0; vertical-align:middle; accent-color:#3873D3; }
+.asl5 .ad .bd2 .ft { height:24px; padding:0 6.4px; gap:0; border-top:none !important; font-size:9.6px !important; color:rgba(0,0,0,.87) !important; }
+.asl5 .ad .bd2 .ft select { height:18.4px !important; width:59px; margin:0 9.6px 0 4px; padding:0 0 0 8px; border:.8px solid rgba(0,0,0,.38); border-radius:3.2px; font-size:9.6px; background:#fff; } .asl5 .ad .bd2 .ft .pgr { display:flex; align-items:center; margin-left:9.6px; color:rgba(0,0,0,.3); opacity:1; }
+.asl5 .ad .bd2 .ft .pgr b { width:48px; height:16px; line-height:15px; text-align:right; padding:0 5px; border:.8px solid rgba(0,0,0,.14); border-radius:3.2px; font-weight:400; font-size:9.6px; color:#000; }
+.asl5 .ad .asl-ch { display:inline-grid; place-items:center; }
+/* --- oynalar --- */
+.asl5 .ad .ov { background:rgba(33,33,33,.46); }
+.asl5 .ad .md:not(.m5-md,.sp-md) { border-radius:6.4px; } .asl5 .ad .fld :is(input,select,textarea) { border-color:rgba(0,0,0,.38); border-radius:3.2px; color:rgba(0,0,0,.87); }
+.asl5 .ad .fld label { color:rgba(0,0,0,.6); }
+.asl5 .ad .md .mh .x { border-color:#676B92; } .asl5 .ad .md .mh .x svg { stroke:#676B92; }
+.asl5 .ad .md .mf .btn:not(.rd,.wh,.og-no,.og-ok,.gr,.or) { background:#3873D3; }
+/* --- «Отказ» --- */
+html.asl5 .ad[data-oyna=otkaz] .bd2 > div:first-child { width:66.3% !important; } html.asl5 .ad[data-oyna=otkaz] .bd2 > .ok-ong { left:66.3% !important; }
+/* --- «Мотивация», «Чеки», «Смены»: panellar oyna balandligiga ulush bilan (haqiqiyda 54/46, 50/50) --- */
+html.asl5 .ad[data-oyna="motiv-plan"] .m5-part:nth-child(1):not(:only-child) { height:57.5% !important; } html.asl5 .ad[data-oyna="motiv-plan"] .m5-part:nth-child(2) { top:57.8% !important; bottom:6px !important; }
+html.asl5 .ad[data-oyna="motiv-grad"] .m5-part:nth-child(1) { height:51% !important; } html.asl5 .ad[data-oyna="motiv-grad"] .m5-part:nth-child(2) { top:51.6% !important; bottom:6px !important; }
+html.asl5 .ad:is([data-oyna="tt"],[data-oyna="tt-smeny"]) .bd2 > div:nth-child(1) { height:55.5% !important; } html.asl5 .ad:is([data-oyna="tt"],[data-oyna="tt-smeny"]) .bd2 > div:nth-child(2) { top:55.5% !important; }
+/* --- DMED --- */
+.asl5 .ad .dm-w { display:flex; flex-direction:column; align-items:center; padding-top:41.6px; }
+.asl5 .ad .dm-k { background:#fff; border-radius:16px; padding:12.8px 18.4px; font-size:12.8px; line-height:19.2px; margin-bottom:40px; } .asl5 .ad .dm-w img { width:256px; margin-bottom:38px; }
+.asl5 .ad .btn.dm-b { height:44.8px; padding:0 12.8px; gap:9.6px; font-size:11.2px; letter-spacing:.8px; background:#3873D3; }
+/* --- mayda farqlar --- */
+.asl5 .ad .bd2 :is(.tb,.m5-tb,.sp-tb) table td svg { vertical-align:middle; margin-top:-1px; } .asl5 .ad .bd2 .tb table.g td { padding-top:0; padding-bottom:0; }
+.asl5 .ad .asl-sec { background:transparent !important; font-size:12.8px !important; font-weight:700 !important; color:rgba(0,0,0,.87); display:flex; align-items:center; gap:7px; padding:0 2px !important; border:none !important; }
+.asl5 .ad .bd2 .ft select, .asl5 .ad .fld:not(.plus) select:not(.kr-up) { appearance:none; -webkit-appearance:none; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' fill-opacity='.54' d='M7,10L12,15L17,10H7Z'/%3E%3C/svg%3E") right 7px center/19px no-repeat; }
+.asl5 .ad .btn:not(.lt,.gr,.rd,.or,.wh,.gh,.sp-or,.sp-ex,.og-no,.og-ok,.asl-sy) { background-color:#3873D3; }
+.asl5 .ad .md:not(.m5-md,.sp-md,.ok-full) { max-height:94%; } .asl5 .ad .md.pf-md .fld { margin-bottom:17px; }
+/* --- «Главная»: 4 teng ustun, kartalar soyali --- */
+.asl5 .ad .gl { grid-template-columns:repeat(4,1fr); grid-template-rows:32px 61px 1fr; gap:7px; padding:6px 7px; }
+.asl5 .ad .gl :is(.kp,.ch,.top) { border-radius:3.2px; box-shadow:0 1px 3px rgba(0,0,0,.2); }
+.asl5 .ad .gl .tp { font-size:12px; } .asl5 .ad .gl .tp :is(select,.per) { height:30px; border-color:#E0E0E0; border-radius:3.2px; } .asl5 .ad .gl .per :is(b,span) { height:28px; line-height:28px; }
+.asl5 .ad .gl .seg { border-color:#E0E0E0; border-radius:3.2px; overflow:hidden; } .asl5 .ad .gl .seg div { height:28px; line-height:28px; font-size:11.2px; font-weight:500; letter-spacing:.8px; } .asl5 .ad .gl .seg div.on { background:#3873D3; }
+.asl5 .ad .gl .kp b { font-size:12.8px; font-weight:700; } .asl5 .ad .gl .kp small { font-size:11.2px; color:rgba(0,0,0,.38); } .asl5 .ad .gl .rt .kp { height:61px; } .asl5 .ad .gl .rt { gap:7px; }
+/* --- «Отказ»: ustunlar siqilmaydi, jadval gorizontal suriladi (haqiqiydek) --- */
+html.asl5 .ad[data-oyna=otkaz] .bd2 table.g { width:max-content; min-width:100%; }
+html.asl5 .ad .bd2 table .asl-stk { position:sticky; right:0; background:#fff; z-index:1; border-left:.8px solid rgba(0,0,0,.14); text-align:center; } html.asl5 .ad .bd2 table th.asl-stk { z-index:2; } html.asl5 .ad .bd2 table .asl-yo { display:none; }
+.asl5 .ad .pen, .asl5 .ad .bd2 .m5-pen { width:17px !important; height:17px !important; opacity:1; margin:0 2px; }
+/* yoqib-o'chirgich: 44×22, och ko'k yo'lak + ko'k doira */
+.asl5 .ad .tg { width:35px; height:18px; border-radius:11px; background:#BFD2F1; } .asl5 .ad .tg:after { left:18px; right:auto; top:2px; width:14px; height:14px; background:#3873D3; box-shadow:none; } .asl5 .ad .tg.off { background:rgba(0,0,0,.14); } .asl5 .ad .tg.off:after { left:2px; background:#fff; box-shadow:0 0 1px rgba(0,0,0,.4); }
+.asl5 .ad .btn.rd { background:#FF5252; }
+/* «Главная»: Топ 10 / Проценты */
+.asl5 .ad .gl .top .th { padding:2px 4px 10px; font-size:11.2px; } .asl5 .ad .gl .top .kr { position:static; width:auto; height:auto; background:transparent; border:none; padding:0; }
+/* «Торговые точки → Еще»: sarlavha paneli yo'q, kartalar 160×133 */
+html.asl5 .ad[data-oyna="tt-eshe"] .hd { display:none; } .asl5 .ad .e118-g { gap:11px; } .asl5 .ad .e118-k { width:128px; height:106.4px; padding:12px 6px 0; border-radius:9.6px; } .asl5 .ad .e118-k .ic { width:34px; height:34px; margin:0 auto 8px; } .asl5 .ad .e118-k .nm { font-size:11.2px; line-height:16.8px; font-weight:600; } .asl5 .ad .e118 h3 { font-size:15.2px; font-weight:400; }
+/* «Уведомления» */
+.asl5 .ad .uv-l { left:12.8px; right:19px; top:11px; } .asl5 .ad .uv-r { padding:9px 6px 9px 7px; margin:0 6px; } .asl5 .ad .uv-r small { font-size:8.4px; } .asl5 .ad .uv-r b { font-size:10.6px; margin-top:3px; }
+/* «Инвентаризация (v2)»: chakana summalar — ko'k, xarid summalari — sariq sarlavha */
+html.asl5 .ad[data-oyna="invent2"] .bd2 table th.v2k { background:#11A9D9; color:#000; } html.asl5 .ad[data-oyna="invent2"] .bd2 table th.v2s { background:#FF0; color:#000; }
+/* «Справочники» ikki panelli sahifalari: 48/52 */
+html.asl5.asl5.asl5.asl5 .ad .bd2 > .sp-pnl:nth-child(1) { width:48.2% !important; } html.asl5.asl5.asl5.asl5 .ad .bd2 > .sp-pnl:nth-child(2) { left:49.1% !important; right:6px !important; }
+html.asl5.asl5.asl5.asl5 .ad:is([data-oyna="sprav-analog"],[data-oyna="sprav-zamena"]) .bd2 > .sp-pnl:nth-child(1) { overflow:hidden; }
+html.asl5 .ad[data-oyna="spisanie"] .bd2 > div:nth-child(2):not(:has(table)):after, html.asl5 .ad[data-oyna="vozvrat"] .bd2 > div:nth-child(2):not(:has(table)):after { content:'Отсутствуют данные'; position:absolute; left:6px; right:6px; top:32px; bottom:6px; background:#fff; text-align:center; padding-top:8px; color:rgba(0,0,0,.38); font-size:12.8px; }
+/* yaratish va filtr oynalari: --u = 1 haqiqiy px */
+html.asl5.asl5 .ad .md.asl-fm { --u:.8px; border-radius:calc(8*var(--u)); max-height:92%; } html.asl5.asl5 .ad .md.asl-fm.asl-z { --u:1px; zoom:.8; max-height:calc(92vh); }
+html.asl5.asl5 .ad .md.asl-fm .mh { height:calc(66*var(--u)); padding:0 calc(24*var(--u)); font-size:calc(20*var(--u)); color:rgba(0,0,0,.87); } html.asl5.asl5 .ad .md.asl-fm .mh :is(small,span span) { font-size:calc(16*var(--u)) !important; }
+html.asl5.asl5 .ad .md.asl-fm .mh .x { width:calc(40*var(--u)); height:calc(36*var(--u)); border:calc(1.2*var(--u)) solid #676B92; border-radius:calc(4*var(--u)); } html.asl5.asl5 .ad .md.asl-fm .mh .x svg { width:calc(18*var(--u)); height:calc(18*var(--u)); }
+html.asl5.asl5 .ad .md.asl-fm .mb { padding:calc(2*var(--u)) calc(24*var(--u)) 0; }
+html.asl5.asl5 .ad .md.asl-fm :is(.fld,.hb-fl,.m5-f) { margin-bottom:calc(27*var(--u)); } html.asl5.asl5 .ad .md.asl-fm :is(.fld,.m5-f,.hb-fl,.mb div) > label:not(.chk,.rad) { font-size:calc(13*var(--u)); line-height:calc(18*var(--u)); margin:0 0 calc(4*var(--u)); color:rgba(0,0,0,.6); }
+html.asl5.asl5 .ad .md.asl-fm :is(.fld input:not([type=checkbox],[type=radio]),.fld select,.hb-in,.m5-f .in:not(.ta)) { height:calc(41*var(--u)); font-size:calc(15*var(--u)); } html.asl5.asl5 .ad .md.asl-fm .hb-in input { font-size:15px; }
+html.asl5.asl5 .ad .md.asl-fm .fld textarea, html.asl5.asl5 .ad .md.asl-fm .m5-f .in.ta { height:calc(58*var(--u)); font-size:calc(15*var(--u)); }
+html.asl5.asl5 .ad .md.asl-fm .fld label b { display:none; }
+html.asl5.asl5 .ad .md.asl-fm :is(.row,.sp-row,.ds-row,.hb-2,.m5-row) { gap:calc(24*var(--u)) !important; }
+html.asl5.asl5 .ad .md.asl-fm .mf { padding:0 calc(27*var(--u)) calc(20*var(--u)) !important; gap:calc(16*var(--u)); } html.asl5.asl5 .ad .md.asl-fm .mf .btn { height:calc(36*var(--u)); font-size:calc(14*var(--u)); font-weight:500; justify-content:center; } html.asl5.asl5 .ad .md.asl-fm .mf .btn:only-child { width:calc(300*var(--u)) !important; flex:none !important; }
+html.asl5.asl5 .ad .md.asl-fm .chk { font-size:calc(14.5*var(--u)); } html.asl5.asl5 .ad .md.asl-fm .chk input, html.asl5.asl5 .ad .md.asl-fm .rad input { width:calc(18*var(--u)); height:calc(18*var(--u)); vertical-align:middle; } html.asl5.asl5 .ad .md.asl-fm label.chk[style*="block"] input { margin-right:calc(8*var(--u)); } html.asl5.asl5 .ad .md.asl-fm .rad { font-size:calc(15*var(--u)); margin:calc(16*var(--u)) 0; }
+html.asl5.asl5 .ad .md.asl-fm .hb-ck { font-size:13px; color:rgba(0,0,0,.6); margin:0 0 7px 5px; } html.asl5.asl5 .ad .md.asl-fm .hb-bug { top:63px; }
+html.asl5.asl5 .ad[data-oyna="strah"] .md.asl-fm .fld { margin-bottom:9px; }
+/* «Оплата»: Поставщик|Дата, Договор, Сумма|Тип оплаты, Описание */
+html.asl5 .ad[data-oyna="oplata"] .md.asl-fm:not(.hb-md) .mb > div { display:grid; grid-template-columns:1fr 1fr; column-gap:19.2px; } html.asl5 .ad[data-oyna="oplata"] .md.asl-fm:not(.hb-md) .mb > div > .fld:is(:nth-child(3),:nth-child(6)) { grid-column:1/3; }
+html.asl5 .ad[data-oyna="gpp"] .gpp-f { gap:0 19.2px !important; }
+/* hujjatlar filtri: Док. номер — yarim, Товар va Производитель — to'liq qator */
+html.asl5 .ad:is([data-oyna="spisanie"],[data-oyna="ishod"],[data-oyna="vhod"],[data-oyna="pereots"],[data-oyna="distr"],[data-oyna="invent"],[data-oyna="invent2"],[data-oyna="vozvrat"]) .f118 .hb-2:not(.bg) { display:block; } html.asl5 .ad .f118 .mb > div > .hb-fl:has(> .hb-in > input:only-child) { width:calc(50% - 12px); }
+/* «Инвентаризация (v2) | Новый»: filiallar — ochiladigan ro'yxat */
+.asl5 .ad .asl-tan { height:33px; border:.8px solid rgba(0,0,0,.38); border-radius:3.2px; padding:0 30px 0 10px; line-height:31px; font-size:12px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; cursor:pointer; background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23000' fill-opacity='.54' d='M7,10L12,15L17,10H7Z'/%3E%3C/svg%3E") right 7px center/19px no-repeat; } .asl5 .ad .i2-fil.asl-yop { display:none; }
+html.asl5 .ad[data-oyna="invent2"] .md.asl-fm .i2-tana > .fld:first-child { width:32%; } html.asl5.asl5 .ad .md.asl-fm .chk input[type=radio] { margin-right:8px; }
+html.asl5 .ad[data-oyna="klient"] .md.asl-fm .btn[title="Сгенерировать"] { margin-bottom:21.6px; height:33px !important; }
+html.asl5.asl5 .ad .md.asl-fm.hb-md .hb-ck { margin-top:3px; } html.asl5.asl5 .ad .md.asl-fm.hb-md .mb > div > .hb-ck:last-child { margin-bottom:17px; }
+html.asl5 .ad[data-oyna="otkaz"] .md.f118 .hb-2:not(.bg):not(:has(.hb-bug)) { display:block; }
+html.asl5 .ad:is([data-oyna="klient"],[data-oyna="strah"],[data-oyna="postavshik"]) .md:is(.hb-md) { width:400px !important; } html.asl5 .ad[data-oyna="postavshik"] .md:not(.pf-md,.hb-md) { width:320px !important; }
+/* «Представитель товаров»: chap 528, o'ng — to'liq balandlik */
+html.asl5.asl5.asl5.asl5 .ad[data-oyna="dop-vakil"] .bd2 > div:nth-child(1) { width:33% !important; } html.asl5.asl5.asl5.asl5 .ad[data-oyna="dop-vakil"] .bd2 > div:nth-child(2) { left:33.8% !important; bottom:6px !important; }
+html.asl5 .ad[data-oyna="dop-vakil"] .bd2 > div:nth-child(2) > :last-child { flex:1; background:#fff; }
+/* uzun filtr oynalari (Чеки, Пользователи) ekrandan oshmaydi — ichi suriladi, tugmalar ko'rinib turadi */
+html.asl5.asl5 .ad:is([data-oyna="tt"],[data-oyna="tt-smeny"],[data-oyna^="polz"]) .m5-md:has(.btn.rd,.m5-btn.rd,.rd) { max-height:calc(92vh) !important; overflow:auto; }
+html.asl5.asl5 .ad[data-oyna="tt"] .m5-md:has(.rd) { height:auto !important; } html.asl5.asl5 .ad[data-oyna="tt"] .m5-md:has(.rd) > .m5-mb { flex:none; height:auto !important; padding-bottom:20px; }

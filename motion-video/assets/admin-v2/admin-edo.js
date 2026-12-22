@@ -365,8 +365,8 @@
     if (e) return A.och('edoVhod', k.id + '|bog'); // ↗ — bog'langan hujjatni ochish (taxmin: Didox'dagi hujjat)
     A.app.querySelectorAll('.ke-pm').forEach(x => x.remove());
     const m = h('div', 'ke-pm', '<div data-o="Faktura.uz">FAKTURA.UZ</div><div data-o="Didox">DIDOX.UZ</div>');
-    const r = (el || A.app.querySelector('[data-edo]') || A.app).getBoundingClientRect(), a = A.app.getBoundingClientRect();
-    m.style.left = (r.left - a.left) + 'px'; m.style.top = (r.bottom - a.top + 2) + 'px'; m.style.width = r.width + 'px';
+    const r = A.rect(el || A.app.querySelector('[data-edo]') || A.app);
+    m.style.left = r.left + 'px'; m.style.top = (r.bottom + 2) + 'px'; m.style.width = r.width + 'px';
     m.querySelectorAll('[data-o]').forEach(d => d.onclick = ev => { ev.stopPropagation(); m.remove(); if (D.edoKirgan) A.och('edoVhod', k.id + '|bog'); else A.och('eriKirish', k.id + '|' + d.dataset.o); });
     A.app.appendChild(m);
     setTimeout(() => A.app.addEventListener('click', function f(ev) { if (!m.contains(ev.target)) { m.remove(); A.app.removeEventListener('click', f); } }), 0);

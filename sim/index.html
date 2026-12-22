@@ -15,6 +15,7 @@
   else window.SIM_INIT = sessionStorage.getItem('oson-sim-init') || '';
 } catch (e) { window.SIM_INIT = window.SIM_INIT || ''; } })();
 </script>
+<script>window.SIM_ASL = true;   // Admin — haqiqiy 1.1.9 ko'rinishida (admin-m5-asl.js, admin-belgi.js, admin-asl.css), 1920×1020 da o'lchangan</script>
 <link rel="stylesheet" href="../../motion-video/assets/admin-v2/admin.css">
 <style>
   html, body { margin:0; height:100%; background:#1B2029; font-family:'Segoe UI', Tahoma, sans-serif; overflow:hidden; }
@@ -30,6 +31,7 @@
   #st { position:absolute; left:0; right:0; top:45px; bottom:0; display:grid; place-items:center; }
   .vp { position:relative; overflow:hidden; box-shadow:0 10px 40px rgba(0,0,0,.5); display:none; }
   .vp.on { display:block; }
+  #st:has(#vpA.on) { place-items:start; } #vpA { box-shadow:none; }
   #toast { position:fixed; left:50%; bottom:22px; transform:translateX(-50%) translateY(10px); max-width:min(820px, 90vw); background:#12161D; color:#fff; border:1px solid #3A4456;
     padding:11px 18px; border-radius:8px; font-size:15px; line-height:1.4; opacity:0; transition:opacity .2s, transform .2s; pointer-events:none; z-index:999; box-shadow:0 6px 24px rgba(0,0,0,.4); }
   #toast.on { opacity:1; transform:translateX(-50%); }
@@ -59,6 +61,7 @@
   #topM .rq input { width:100%; box-sizing:border-box; font:inherit; font-size:16px; padding:7px 10px; border:1px solid #C9CFD8; border-radius:6px; }
   #topM button { font:inherit; font-size:14px; border:1px solid #C9CFD8; background:#F4F6F9; border-radius:6px; padding:7px 16px; cursor:pointer; }
 </style>
+<link rel="stylesheet" href="admin-asl.css">
 </head>
 <body>
 <div id="bar">
@@ -108,6 +111,7 @@
 <script src="../../motion-video/assets/admin-v2/admin-m5-asl.js"></script>
 <script src="../../motion-video/assets/admin-v2/admin-markirovka.js"></script>
 <script src="../../motion-video/assets/admin-v2/admin-118.js"></script>
+<script src="admin-asl.js"></script>
 <script src="../../motion-video/assets/kassa-real.js"></script>
 <script src="../../motion-video/assets/kassa-sync.js"></script>
 <script src="sim-ombor.js"></script>
@@ -187,7 +191,9 @@
   function moslash() {
     const st = $('#st'), w = st.clientWidth - 16, hh = st.clientHeight - 16;
     const kk = Math.min(w / KassaSim.W, hh / KassaSim.H); vpK.style.width = KassaSim.W * kk + 'px'; vpK.style.height = KassaSim.H * kk + 'px'; if (KS) KS.app.style.transform = `scale(${kk})`;
-    const ka = Math.min(w / 2048, hh / 1042); vpA.style.width = 2048 * ka + 'px'; vpA.style.height = 1042 * ka + 'px'; if (A) A.app.style.transform = `scale(${ka})`;
+    // Admin — siqilmaydi: haqiqiysidek oynaga moslashadi. Nusxa o'lchovlari haqiqiysining 0,8 qismi → zoom 1,25; 1500 px dan tor oynada mutanosib kichrayadi
+    const W = st.clientWidth, H = st.clientHeight, z = 1.25 * Math.min(1, W / 1500, H / 640);
+    vpA.style.width = W + 'px'; vpA.style.height = H + 'px'; if (A) { A.app.style.zoom = z; A.app.style.width = W / z + 'px'; A.app.style.height = H / z + 'px'; }
   }
   addEventListener('resize', moslash);
   addEventListener('pagehide', () => SIM.saqla());   // filtrlar kabi saqlash chaqirmaydigan o'zgarishlar ham qolsin

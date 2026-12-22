@@ -92,6 +92,9 @@
 
     const A = { app, D, h, esc, fmt, fmtq, sana, sanaVaqt, muddat, svg, IK, PEN, joriy: null, param: null, tarix: [] };
 
+    // element joyi — nusxa (A.app) koordinatalarida: simulyatsiyada nusxa kattalashtirilgan/surilgan bo'lsa ham menyu o'z tugmasi ostida ochiladi (video rejimida k = 1)
+    A.rect = e => { const r = e.getBoundingClientRect(), a = app.getBoundingClientRect(), k = a.width / app.offsetWidth || 1, X = v => (v - a.left) / k, Y = v => (v - a.top) / k;
+      return { left: X(r.left), right: X(r.right), top: Y(r.top), bottom: Y(r.bottom), width: r.width / k, height: r.height / k }; };
     A.saqla = () => AdminData.saqla(D);
     A.toliq = v => app.classList.toggle('tl', !!v);
     // xabar (yuqori markaz): oq fon, chapda belgi (muvaffaqiyat — yashil ✓; xato/ogohlantirish — to'q sariq uchburchak ⚠), o'ngda kulrang ✕ (asl «4.1» 24:57, «4.2» 12:08)

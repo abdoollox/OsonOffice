@@ -314,7 +314,7 @@
   // «Действия» menyusi (etalon a5-tovary-deystviya: 280 px, 2 band)
   function deyMenyu(A, dey) {
     A.app.querySelectorAll('.sp-dd').forEach(e => e.remove());
-    const r = dey.getBoundingClientRect(), a = A.app.getBoundingClientRect(), k = a.width / 2048;
+    const r = dey.getBoundingClientRect(), a = A.app.getBoundingClientRect(), k = a.width / A.app.offsetWidth;
     const m = A.h('div', 'sp-dd', '<div>Добавить мин. кол-во для продажи</div><div>Добавить в ассортиментные исключения</div>', `left:${(r.left - a.left) / k}px;top:${(r.bottom - a.top) / k + 4}px;width:280px`);
     A.app.appendChild(m);
     m.children[0].onclick = () => { m.remove(); minKolOyna(A); };
@@ -529,7 +529,7 @@
     const m = modal(A, 'Настройки', '', t, 550);
     let dd = null, tan = '';
     const och = v => { if (dd) { dd.remove(); dd = null; } if (v === false) return; f1.inp.classList.add('fk');
-      const a = A.app.getBoundingClientRect(), k = a.width / 2048, r = f1.inp.getBoundingClientRect();
+      const a = A.app.getBoundingClientRect(), k = a.width / A.app.offsetWidth, r = f1.inp.getBoundingClientRect();
       dd = h('div', 'sp-dd', '<div></div><div>Включить все группы</div><div>Отключить все группы</div>', `left:${(r.left - a.left) / k}px;width:${r.width / k}px;top:${(r.bottom - a.top) / k + 2}px;z-index:30`); A.app.appendChild(dd);
       [...dd.children].forEach(d => { d.onclick = e => { e.stopPropagation(); tanla(d.textContent); }; }); N.dd = dd; };
     const tanla = v => { tan = v; f1.val(v); och(false); };
@@ -563,7 +563,7 @@
   function tanlovFld(A, lb, opts, v0) {
     const f = fld(A, lb, v0 || '', { sel: 1 }); let dd = null;
     const yop = () => { if (dd) { dd.remove(); dd = null; } f.inp.classList.remove('fk'); };
-    f.inp.onclick = e => { e.stopPropagation(); if (dd) return yop(); f.inp.classList.add('fk'); const a = A.app.getBoundingClientRect(), k = a.width / 2048, r = f.inp.getBoundingClientRect();
+    f.inp.onclick = e => { e.stopPropagation(); if (dd) return yop(); f.inp.classList.add('fk'); const a = A.app.getBoundingClientRect(), k = a.width / A.app.offsetWidth, r = f.inp.getBoundingClientRect();
       dd = A.h('div', 'sp-dd sp-dd2', opts.map(x => `<div>${A.esc(x)}</div>`).join(''), `left:${(r.left - a.left) / k}px;min-width:${r.width / k}px;top:${(r.bottom - a.top) / k + 2}px;z-index:30;max-height:320px;overflow:auto`);
       A.app.appendChild(dd); [...dd.children].forEach(d => { d.onclick = ev => { ev.stopPropagation(); f.val(d.textContent); yop(); }; }); };
     f.yop = yop; return f;
@@ -702,7 +702,7 @@
     const m = modal(A, 'Мой вариант наименования товара', 'Новый', t, 700);
     let dd = null, tov = null;
     const och = q => { if (dd) { dd.remove(); dd = null; } if (q === false) { f1.inp.classList.remove('fk'); return; } f1.inp.classList.add('fk'); f2.inp.classList.remove('fk'); f1.val(q || '');
-      const a = A.app.getBoundingClientRect(), k = a.width / 2048, r = f1.inp.getBoundingClientRect(); const s = (q || '').toLowerCase();
+      const a = A.app.getBoundingClientRect(), k = a.width / A.app.offsetWidth, r = f1.inp.getBoundingClientRect(); const s = (q || '').toLowerCase();
       const L = TL() ? sp.tv.filter(x => x.nom.toLowerCase().includes(s)) : sp.tv.filter(x => x.nom.toLowerCase().includes(s)).slice(0, 7);
       dd = h('div', 'sp-dd sp-dd2', L.map(x => `<div>${A.esc(x.nom + ' (' + prz(x) + ')')}</div>`).join(''), `left:${(r.left - a.left) / k}px;min-width:${r.width / k}px;top:${(r.bottom - a.top) / k + 2}px` + (TL() ? ';max-height:320px;overflow:auto' : '')); A.app.appendChild(dd);
       [...dd.children].forEach((d, i) => { d.t = L[i]; d.onclick = e => { e.stopPropagation(); tanla(L[i]); }; }); };

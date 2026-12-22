@@ -80,7 +80,7 @@
   //   ustida — «Тип поступления» kabi Select: tanlangan band maydon ustiga tushadi; aks holda maydon ostida (Autocomplete)
   AdminSim.ddOch = (A, fld, items, on, o = {}) => {
     AdminSim.ddYop(A);
-    const inp = fld.inp || fld.querySelector('select,input') || fld, r = inp.getBoundingClientRect();
+    const inp = fld.inp || fld.querySelector('select,input') || fld, r = A.rect(inp);
     const m = A.h('div', 'kr-dd');
     (items.length ? items : [['', 'Отсутствуют данные']]).forEach(([v, n]) => { const d = A.h('div', items.length ? (String(v) === String(on) ? 'on' : '') : 'em', A.esc(n)); d.dataset.v = v; m.appendChild(d); });
     A.app.appendChild(m);
@@ -98,7 +98,7 @@
   AdminSim.asbobMenyu = (A, k, btn) => {
     const { D, h } = A;
     A.app.querySelectorAll('.kr-edm').forEach(x => x.remove());
-    const r = btn.getBoundingClientRect(), m = h('div', 'kr-dd kr-edm');
+    const r = A.rect(btn), m = h('div', 'kr-dd kr-edm');
     const b1 = h('div', null, 'Скидка'), b2 = h('div', null, 'Автозаполнение цены');
     const qayta = q => { q.xaridCheg = Math.round(q.xaridQqs * (1 - (q.chegirma || 0) / 100) * 100) / 100; q.chakana = Math.round(q.xaridCheg * (1 + (q.ustama ?? k.ustama) / 100) / 100) * 100; };
     b1.onclick = e => { e.stopPropagation(); m.remove();
@@ -119,7 +119,7 @@
   // «Импорт из EDO» — asl dasturda tugma ostida ochiladigan ro'yxat: FAKTURA.UZ, DIDOX.UZ (etalon/postuplenie-import-edo-menyu.jpg)
   AdminSim.edoMenyu = (A, k, btn) => {
     A.app.querySelectorAll('.kr-edm').forEach(x => x.remove());
-    const r = btn.getBoundingClientRect(), m = A.h('div', 'kr-dd kr-edm');
+    const r = A.rect(btn), m = A.h('div', 'kr-dd kr-edm');
     const kirish = op => { m.remove(); if (A.D.edoKirgan) return A.och('edoVhod', k.id); if (A.sahifaBor && A.sahifaBor('eriKirish')) return A.och('eriKirish', k.id + '|' + op); if (AdminSim.edoTanlov) AdminSim.edoTanlov(A, k); else A.och('edoVhod', k.id); };
     const b2 = A.h('div', null, 'FAKTURA.UZ'), b1 = A.h('div', null, 'DIDOX.UZ');
     b2.onclick = e => { e.stopPropagation(); kirish('Faktura.uz'); }; b1.onclick = e => { e.stopPropagation(); kirish('Didox'); };

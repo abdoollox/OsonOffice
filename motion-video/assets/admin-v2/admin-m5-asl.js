@@ -3,7 +3,7 @@
 // shuning uchun kartalar, oynalar, sarlavhalar menyuga nisbatan 1,25 barobar katta edi. O'lchovlar: oson-kassa-kurs/admin/etalon/a5-2048-*.json (08.12.2026).
 // Hammasi CSS: lesson skriptlari va A.sp / A.m5 / A.m5b API'si o'zgarmaydi; sahifa id'si — .ad[data-oyna] (admin.js, A.och).
 (function () {
-  AdminSim.asl5 = new URLSearchParams(location.search).has('m5');
+  AdminSim.asl5 = new URLSearchParams(location.search).has('m5') || !!window.SIM_ASL;   // SIM_ASL — o'quvchi simulyatsiyasi (22.12)
   if (!AdminSim.asl5) return;
   document.documentElement.classList.add('asl5');
   const R = '.asl5 .ad ', P = id => `.asl5 .ad[data-oyna="${id}"] `;
@@ -91,7 +91,7 @@ ${R}.bd2 > div > .tb { left:7px; right:6px; } ${R}.m5-past-h { left:7px; backgro
   const U = (tn, n, o = {}) => {
     const j = n.reduce((a, b) => a + b, 0);
     css.push(`${tn} table { table-layout:fixed !important; width:${o.keng ? j + 'px' : '100%'} !important; min-width:100% !important; }`);
-    n.forEach((w, i) => css.push(`${tn} :is(col,th):nth-child(${i + 1}) { width:${w}px !important; min-width:0 !important; max-width:none !important; }`));
+    n.forEach((w, i) => css.push(`${tn} :is(col,th):nth-child(${i + 1}) { width:${window.SIM_ASL && !o.keng ? (w / j * 100).toFixed(3) + '%' : w + 'px'} !important; min-width:0 !important; max-width:none !important; }`));   // simda oyna kengligi har xil — ulush bilan
     if (o.th) css.push(`${tn} table thead th { height:${o.th}px; }`); if (o.td) css.push(`${tn} table tbody td { height:${o.td}px; }`);
     if (n[n.length - 1] === 0) css.push(`${tn} :is(th,td):last-child { padding:0 !important; }`);
   };

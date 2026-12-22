@@ -88,7 +88,7 @@
 .ad .ds-split { position:absolute; top:6px; bottom:6px; width:12px; background:#C9D1DB; cursor:col-resize; display:grid; place-items:center; z-index:2; }
 .ad .ds-split:before { content:''; position:absolute; left:5px; top:0; bottom:0; width:2px; background:#5B6B84; }
 .ad .ds-split i { position:relative; width:8px; height:42px; border-radius:3px; background:#5B6B84; }
-.ds-ddl { position:fixed; z-index:60; background:#fff; border:1px solid #9AA3AF; box-shadow:0 4px 14px rgba(0,0,0,.18); font-size:13px; color:#1F2937; }
+.ds-ddl { position:absolute; z-index:60; background:#fff; border:1px solid #9AA3AF; box-shadow:0 4px 14px rgba(0,0,0,.18); font-size:13px; color:#1F2937; }
 .ds-ddl .ddv { padding:5px 8px; white-space:nowrap; } .ds-ddl .ddv.cur { background:#E8EEF8; }
 /* 02.12 audit (farqlar-d): etalon a3-distr-* bo'yicha qo'shimchalar */
 .ad .srch.ds-ol { width:190px; height:30px; border:1px solid #9AA0A8; border-radius:3px; padding:0 8px; justify-content:space-between; }
@@ -393,10 +393,10 @@
       }]] });
       md.el.classList.add('ds-v', 'ds-avto');
       // «Метод распределения» bosilganda brauzerning ochiq select ro'yxati (video uchun ko'rinadigan nusxa; variant bosilsa tanlanadi)
-      const royxat = () => { const sel = us.inp, r = sel.getBoundingClientRect(), dd = sel.ownerDocument; dd.querySelectorAll('.ds-ddl').forEach(e => e.remove());
+      const royxat = () => { const sel = us.inp, r = A.rect(sel), dd = sel.ownerDocument; dd.querySelectorAll('.ds-ddl').forEach(e => e.remove());
         const l = h('div', 'ds-ddl'); l.style.cssText = `left:${r.left}px;top:${r.bottom}px;width:${r.width}px`;
         [...sel.options].forEach(o => { const v = h('div', 'ddv' + (o.value === sel.value ? ' cur' : ''), A.esc(o.textContent)); v.onclick = () => { sel.value = o.value; l.remove(); }; l.appendChild(v); });
-        dd.body.appendChild(l); return l; };
+        A.app.appendChild(l); return l; };
       A.avtoForma = { el: md.el, kn, dn, mm, pr, us, as, sk, ok, royxat };
     }
     function avtoTaqsim() {

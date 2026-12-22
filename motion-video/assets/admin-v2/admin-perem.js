@@ -426,8 +426,8 @@
     function pechatMenu(btn) {
       const bor = A.app.querySelector('.pm-dd'); if (bor) { bor.remove(); return; }
       const dd = h('div', 'pm-dd', '<div>Накладная на внутреннее перемещение без покупной цены</div><div>Накладная на внутреннее перемещение</div><div>Сборочный лист</div>');
-      const r = btn.getBoundingClientRect(), ar = A.app.getBoundingClientRect();
-      dd.style.left = Math.round(r.left - ar.left - 40) + 'px'; dd.style.top = Math.round(r.bottom - ar.top + 4) + 'px';
+      const r = A.rect(btn);
+      dd.style.left = Math.round(r.left - 40) + 'px'; dd.style.top = Math.round(r.bottom + 4) + 'px';
       dd.children[0].onclick = dd.children[1].onclick = () => { dd.remove(); A.xabar('Накладная', 'w'); };
       dd.children[2].onclick = () => { dd.remove(); sbList(); };
       A.app.appendChild(dd);

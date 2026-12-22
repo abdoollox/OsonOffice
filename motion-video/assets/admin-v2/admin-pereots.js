@@ -297,8 +297,8 @@
   // ======================= ПЕРЕОЦЕНКА В EXCEL → Экспорт / Импорт (asl 06:27, 09:57; faylda faqat yashil «Новая цена» o'zgartiriladi) =======================
   function excelMenyu(A, r, btn) {
     const old = A.app.querySelector('.pe-dd'); if (old) { old.remove(); return; }
-    const b = btn.getBoundingClientRect(), a = A.app.getBoundingClientRect();
-    const m = A.h('div', 'pe-dd', null, `right:${a.right - b.right}px;top:${b.bottom - a.top + 2}px;width:${b.width}px`);
+    const b = A.rect(btn);
+    const m = A.h('div', 'pe-dd', null, `right:${A.app.offsetWidth - b.right}px;top:${b.bottom + 2}px;width:${b.width}px`);
     const it = (n, fn) => { const x = A.h('div', null, n); x.onclick = () => { m.remove(); fn(); }; m.appendChild(x); return x; };
     it('Экспорт', () => {});
     it('Импорт', () => excelImport(A, r));
