@@ -80,16 +80,33 @@
   const api = (jd, extra) => Object.assign({ jadval: jd, qator: trN(jd), th: thE(jd), ustun: ustE(jd), namuna: () => { const i = jd.rows.findIndex(z => z.nam); return i < 0 ? null : trN(jd)(i + 1); },
     sur: nom => { const tw = jd.querySelector('.tw'), th = thE(jd)(nom); if (tw && th) tw.scrollLeft = Math.max(0, th.offsetLeft - 120); } }, extra);
 
+  // 8-hisobot filtri (haqiqiy 1.1.9, 22.12): Дата с / По · Товар · Производитель | Поставщик · Рассчитать по · Скрыть товары с нулями
+  const M8 = () => ({ tov: [], ich: [], post: [], nol: false });
+  const m8Filtr = (A, S, r) => { const f = S.f || M8(); return r.filter(z => (!f.tov.length || f.tov.includes(z.tovar)) && (!f.ich.length || f.ich.includes(A.tovar(z.tovar).ich)) && (!f.post.length || f.post.includes(z.post))
+    && !(f.nol && ['b', 'pr', 'vx', 'ix', 's', 'sp', 'e'].every(c => !z[c]))); };
+  function m8Oyna(A, S, qayta) {
+    const { D, h } = A; const f = S.f || M8(); const t = h('div'); const F = {}; const tn = { tov: new Set(f.tov), ich: new Set(f.ich), post: new Set(f.post), roz: new Set([S.roz ? 'roz' : 'xar']) };
+    const r1 = h('div', 'hb-2 bg'); F.dan = sanaF(A, 'Дата с', S.dan, { bugun: true }); F.po = sanaF(A, 'По', S.po); r1.append(F.dan, F.po); t.appendChild(r1);
+    t.appendChild(tanlov(A, 'Товар', D.tovarlar.map(x => [x.id, x.nom]), tn.tov));
+    const r2 = h('div', 'hb-2'); r2.append(tanlov(A, 'Производитель', [...new Set(D.tovarlar.map(x => x.ich))].sort().map(x => [x, x]), tn.ich), tanlov(A, 'Поставщик', D.postavshiklar.map(p => [p.id, p.nom]), tn.post)); t.appendChild(r2);
+    t.appendChild(tanlov(A, 'Рассчитать по', [['roz', 'Розничная цена'], ['xar', 'Покупная цена']], tn.roz, { multi: false }));
+    t.appendChild(F.nol = belgiF(A, 'Скрыть товары с нулями', f.nol));
+    const md = A.modal('Фильтр', t, { w: 492, keng: true, tugmalar: [['Сбросить', 'rd', () => { Object.assign(S, { dan: oyOldin(A), po: D.bugun, roz: true, f: M8() }); qayta(); }],
+      ['Применить', '', () => { Object.assign(S, { dan: F.dan.iso || S.dan, po: F.po.iso || S.po, roz: tn.roz.has('roz'), f: { tov: [...tn.tov], ich: [...tn.ich], post: [...tn.post], nol: F.nol.on } }); qayta(); }]] });
+    md.el.classList.add('hb-md'); yopDd(md.el); return md;
+  }
+
   // ======================= 8. МАТЕРИАЛЬНЫЙ ОТЧЕТ ПО ПАРТИИ =======================
   AdminSim.sahifa('otchet-mat8', (A, bd) => {
     const { h } = A; const S = st(A, 'm8', () => ({ dan: oyOldin(A), po: A.D.bugun, fil: 'f2', roz: true, q: '' })); A.toliq(true);
     A.sarlavha('Материальный отчет по партии', { orqaga: () => A.och('otchet'), tugmalar: [exB(A)] });
     // asboblar (etalon a4-r08): Филиал (bitta tanlov) · Поиск (F2) · Обновить · Фильтр
     const fs = h('div', 'hd-osel', `<label>Филиал</label>${A.esc(A.filNom(S.fil))}${TRI}`);
-    const qayta = () => jd.qayta(m8Rows(A, S));
-    bd.appendChild(bar(A, [fs, qidB(A, 'Поиск (F2)', S.q, v => { S.q = v; qayta(); }), obB(A, qayta), ftB(A, () => A.xabar('Фильтр: simulyatsiyada yo\'q (etalon olinmagan)', 'w'))]));
+    const qayta = () => jd.qayta(window.SIM_ASL ? m8Filtr(A, S, m8Rows(A, S)) : m8Rows(A, S));
+    if (window.SIM_ASL) { const s = h('select', 'asl-fs', filR(A).map(([id, n]) => `<option value="${id}"${id === S.fil ? ' selected' : ''}>${A.esc(n)}</option>`).join('')); s.onchange = () => { S.fil = s.value; A.yangila(); }; fs.appendChild(s); }
+    bd.appendChild(bar(A, [fs, qidB(A, 'Поиск (F2)', S.q, v => { S.q = v; qayta(); }), obB(A, qayta), ftB(A, () => window.SIM_ASL ? m8Oyna(A, S, qayta) : A.xabar('Фильтр: simulyatsiyada yo\'q (etalon olinmagan)', 'w'))]));
     const T = z => A.tovar(z.tovar);
-    const jd = jadval(A, { key: 'm8', thL: true, cb: false, rows: m8Rows(A, S), jami: true, ust: [
+    const jd = jadval(A, { key: 'm8', thL: true, cb: false, rows: window.SIM_ASL ? m8Filtr(A, S, m8Rows(A, S)) : m8Rows(A, S), jami: true, ust: [
       { n: 'Поставщик', k: z => A.esc(A.post(z.post).nom || ''), w: 61 }, { n: 'Наименование', k: z => A.esc(T(z).nom), w: 246, o: 'nm', so: 1 }, { n: 'Производитель', k: z => A.esc(T(z).ich || ''), w: 164 },
       { n: 'НДС ставка', k: z => T(z).markirovka ? '12' : '0', o: 'n', w: 49 }, { n: 'Срок годности', k: z => A.sana(z.muddat), w: 80 }, { n: 'Серия', k: z => z.seriya, w: 38 }].concat(harUst(A)) });
     jd.style.top = '46px'; jd.classList.add('hd-mat'); bd.appendChild(jd);

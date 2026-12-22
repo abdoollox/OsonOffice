@@ -6,7 +6,7 @@ window.AdminBelgi = (() => {
   const TUR = [[window.SIM_ASL ? /^(Создать|Добавить|Создать документ)$/ : /^(Создать|Добавить)$/, 'add'], [/^Обновить$/, 'refresh-2'], [/^Фильтр$/, 'filter'], [window.SIM_ASL ? /^Экспорт( EXCEL| в Excel)?$/ : /^Экспорт( EXCEL)?$/, 'export'], [/^Импорт([/]Экспорт)?$/, 'excel-upload']];
   let css = false;
   return el => {
-    if (yoq || !el.classList || el.querySelector('.bel') || !/btn|flt|m5-ex|hb-ex|hb-ft/.test(el.className)) return el;
+    if (yoq || !el.classList || el.querySelector('.bel') || !(window.SIM_ASL ? /btn|flt|m5-ex|hb-ex|hb-ft|hb-ob/ : /btn|flt|m5-ex|hb-ex|hb-ft/).test(el.className)) return el;
     const t = el.textContent.trim(), x = TUR.find(([r]) => r.test(t)); if (!x) return el;
     if (!css) { css = true; const s = document.createElement('style'); s.textContent = '.ad .bel{position:relative;display:inline-block;width:20px;height:20px;margin-left:20px;margin-right:-4px;flex:none;vertical-align:middle}.ad .bel svg{width:20px;height:20px;display:block}.ad .bel:before{content:"";position:absolute;left:-9px;top:-4px;bottom:-4px;border-left:1px solid #053A4B}.ad .hb-ex .bel,.ad .btn.sp-ex .bel,.ad .m5-ex .bel,.ad .btn.wh .bel{color:#676B92}.ad .btn:has(> .bel),.ad [class*=flt]:has(> .bel){gap:0}.ad .btn:has(> .bel) .pl{display:none}.ad .hd .btn:not(.lt):not(.gh):not(.wh):not(.rd):not(.or):not(.gr):not(.sp-ex){background:#3873D3}'; document.head.append(s); }
     const b = document.createElement('span'); b.className = 'bel'; b.innerHTML = SVG[x[1]]; el.append(b); return el;

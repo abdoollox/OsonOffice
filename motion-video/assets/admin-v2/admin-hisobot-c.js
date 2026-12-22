@@ -99,7 +99,7 @@
       const t = h('div'); const F = {}; const ttF = filR(A).filter(([id]) => A.filial(id).tur === 'ТТ'); const sf = new Set(S.fil || ttF.map(x => x[0]));
       const fl = h('div', 'hb-fl'); fl.innerHTML = '<label>Филиалы</label>'; t.appendChild(fl);
       F.hamma = belgiF(A, 'Выбрать все филиалы', sf.size === ttF.length); F.hamma.classList.add('km-all'); fl.appendChild(F.hamma);
-      F.fil = tanlov(A, 'Филиалы', ttF.map(([id]) => [id, A.filial(id).nom]), sf, { ozgar: () => { const on = sf.size === ttF.length; F.hamma.on = on; F.hamma.querySelector('.hb-cb').classList.toggle('on', on); } });
+      F.fil = tanlov(A, 'Филиалы', ttF.map(([id]) => [id, A.filial(id).nom]), sf, { ozgar: () => { const on = sf.size === ttF.length; F.hamma.on = on; F.hamma.querySelector('.hb-cb').classList.toggle('on', on); }, hamma: false });
       F.fil.querySelector('label').remove(); fl.appendChild(F.fil);
       const ho = F.hamma.onclick; F.hamma.onclick = () => { ho(); F.fil.tanla(F.hamma.on ? ttF.map(x => x[0]) : []); };
       const r1 = h('div', 'hb-2 bg'); F.dan = sanaF(A, 'Дата с', S.dan, { bugun: true }); F.po = sanaF(A, 'По', S.po); r1.append(F.dan, F.po); t.appendChild(r1);

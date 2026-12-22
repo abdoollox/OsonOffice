@@ -389,7 +389,7 @@
     ap.append(qidir(), refT(A));
     if (!kir && !akt && !T) { const b = A.tugma('Подбор товаров', 'gr pm-pd', () => A.och('peremPodbor', p.id)); b.insertAdjacentHTML('beforeend', `<span class="pm-pdi">${IK.pod}</span>`); ap.appendChild(b); }
     dr.appendChild(ap);
-    dr.appendChild(jad(A, { cb: !kir, jami: true, inset: '46px 6px 6px 6px', ustunlar: kir ? qatorUstKir(A, p) : qatorUstChiq(A, p), qatorlar: p.qatorlar,
+    dr.appendChild(jad(A, { cb: !kir && !(window.SIM_ASL && akt), jami: true, inset: '46px 6px 6px 6px', ustunlar: kir ? qatorUstKir(A, p) : qatorUstChiq(A, p), qatorlar: p.qatorlar,
       post: t => { t.querySelector('table.g').style.width = 'max-content'; t.querySelector('table.g').style.minWidth = '100%'; } }));
 
     function aktiv() {

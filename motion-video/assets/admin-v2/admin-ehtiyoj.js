@@ -107,7 +107,7 @@
     const exB = A.tugma('Экспорт EXCEL', 'ehx', () => A.excel());
     const opB = A.tugma('Отправить в OsonPrice', 'ehx', () => A.xabar('Отправить в OsonPrice: simulyatsiyada yuborilmaydi', 'w'));
     // asl: «Фильтр» — faqat matn, qizil nuqta tugmaning o'zida; yonida alohida voronka belgisi yo'q (etalon ehtiyoj-jadval.png)
-    const fT = A.filtrTugma(filtr); fT.querySelectorAll('svg,.fsep').forEach(e => e.remove());
+    const fT = A.filtrTugma(filtr); if (!window.SIM_ASL) fT.querySelectorAll('svg,.fsep').forEach(e => e.remove());
     A.sarlavha('Потребность', { orqaga: () => A.och('otchet'), qm: true, tugmalar: [exB, opB, (() => { const s = A.qidiruv(() => {}); s.classList.add('eh-ol'); return s; })(), A.yangilaTugma(), fT] });   // asl: «Поиск (F2)» — chegarali maydon
     const fls = filArr(S);
     const o0 = { dan: S.dan, gacha: S.gacha, kunlar: S.kunlar, otkazKun: S.otkazKun, minmax: S.minmax, yaxlit: S.yaxlit, abc: S.abc, analizFil: S.analiz };
@@ -164,7 +164,9 @@
       hamma.inp.onchange = () => tt.tanla(hamma.inp.checked ? TT(A).map(f => f.id) : []);
       // Склад/Торговая точка (для анализа остатков) — tanlangan filialning o'zi tanlanmaydi (12.1 [01:57])
       const f2 = h('div', 'fld eh-fs'); f2.appendChild(h('label', null, 'Склад/Торговая точка (для анализа остатков)'));
-      sk = kopTanlov(A, D.filiallar.map(f => [f.id, A.filNom(f.id)]), skT, { ochiq: id => ttT.has(id) }); f2.appendChild(sk.wrap);
+      sk = kopTanlov(A, D.filiallar.map(f => [f.id, A.filNom(f.id)]), skT, { ochiq: id => ttT.has(id), ozgar: () => { if (h2) h2.inp.checked = skT.size > 0 && skT.size === skR().length; } });
+      const skR = () => D.filiallar.map(f => f.id).filter(id => !ttT.has(id)); const h2 = window.SIM_ASL ? A.belgi('Выбрать все филиалы', false) : null;
+      if (h2) { h2.inp.checked = skT.size > 0 && skT.size === skR().length; h2.inp.onchange = () => sk.tanla(h2.inp.checked ? skR() : []); f2.appendChild(h2); } f2.appendChild(sk.wrap);
       t.append(f1, f2);
       const r1 = h('div', 'row'); const d1 = A.maydon('Продажа от', 'date', S.dan), d2 = A.maydon('Продажа по', 'date', S.gacha); r1.append(d1, d2); t.appendChild(r1);
       const mm = A.belgi('Учитывать мин/макс', S.minmax); t.appendChild(mm);

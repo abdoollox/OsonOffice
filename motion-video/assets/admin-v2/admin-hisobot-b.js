@@ -182,6 +182,7 @@
       const t = h('div'); const F = {}; const sf = new Set(S.fil), sp = new Set(S.pol);
       const r1 = h('div', 'hb-2'); r1.style.marginBottom = '18px'; r1.append(F.fil = tanlov(A, 'Филиал', filR(A), sf), F.pol = tanlov(A, 'Пользователь', A.D.xodimlar.map(x => [x, x]), sp)); t.appendChild(r1);
       t.appendChild(davr(A, S, F, 'Дата с')); F.bug = F.dan.querySelector('.hb-bug'); F.post = belgiF(A, 'Учитывать оплата поставщикам', S.post); t.appendChild(F.post);
+      if (window.SIM_ASL) { t.innerHTML = ''; const q1 = h('div', 'hb-2 bg'), q2 = h('div', 'hb-2'); q1.append(F.pol, F.dan); q2.append(F.po, h('div')); t.append(F.fil, q1, q2, F.post); }
       const md = A.modal('Фильтр', t, { w: 492, keng: true, tugmalar: [['Сбросить', 'rd', () => { Object.assign(S, { dan: pulDan(A), po: '', fil: [], pol: [], post: false }); qayta(); }],
         ['Применить', '', () => { Object.assign(S, { dan: F.dan.iso || S.dan, po: F.po.iso || '', fil: [...sf], pol: [...sp], post: F.post.on }); qayta(); }]] });
       md.el.classList.add('hb-md'); ochiq(md); yopDd(md.el); A.pul.F = Object.assign({ el: md.el, yop: md.yop, btn: fBtn(md.el) }, F); return md;
@@ -321,7 +322,7 @@
     const sonF = (lbl, v) => { const f = h('div', 'hb-fl', `<label>${A.esc(lbl)}</label>`); const i = h('div', 'hb-in', '<input>'); i.style.paddingRight = '9px'; const inp = i.querySelector('input'); inp.value = v ?? ''; f.appendChild(i); f.inp = inp; return f; };
     const r1 = h('div', 'hb-row2'); F.dan = oyF('Срок годности с', oy[0]); F.po = oyF('Срок годности по', oy[5]); r1.append(F.dan, F.po);
     const r2 = h('div', 'hb-row2'); F.rez = sonF('Резерв до окончания срока, дней', S.rez); F.koef = sonF('Коэффициент надёжности прогноза %', S.koef); F.koef.inp.style.textAlign = 'right'; r2.append(F.rez, F.koef);
-    const stF = new Set(S.fil); F.fil = tanlov(A, 'Филиалы', TT(A).map(id => [id, A.filial(id).nom]), stF);
+    const stF = new Set(S.fil); F.fil = tanlov(A, 'Филиалы', TT(A).map(id => [id, A.filial(id).nom]), stF, { hamma: false });
     { const hm = A.belgi('Выбрать все филиалы', stF.size === TT(A).length); hm.style.cssText += ';margin:3px 0 5px 6px;color:#2F6FD0;display:flex;align-items:center;gap:7px'; const lb = F.fil.querySelector('label'); if (lb) lb.after(hm); else F.fil.prepend(hm); F.hamma = hm; }   // sahifa-4.mhtml
     t.append(r1, r2, F.fil);
     const md = A.modal('Фильтр', t, { w: 650, keng: true, tugmalar: [['Сбросить', 'rd', () => { Object.assign(S, { rez: 3, koef: 75, fil: TT(A) }); qayta(); }],

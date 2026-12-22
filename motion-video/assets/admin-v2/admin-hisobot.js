@@ -257,8 +257,12 @@
     const rows = royxat.map(([id, nom]) => { const r = h('div', 'hb-dr' + (multi ? '' : ' yak'), (multi ? CB : '') + `<span>${A.esc(nom)}</span>`); r.dataset.id = id;
       r.onclick = e => { e.stopPropagation(); if (multi) { tanl.has(id) ? tanl.delete(id) : tanl.add(id); } else { tanl.clear(); tanl.add(id); och(false); } yangi(); o.ozgar && o.ozgar(); }; dd.appendChild(r); return r; });
     if (!royxat.length) dd.appendChild(h('div', 'hb-dr yak', '<span style="color:#9E9E9E">' + (o.bosh || 'Нет данных') + '</span>'));
+    let hm = null;
+    if (window.SIM_ASL && multi && royxat.length && /^Филиал(ы|\(ы\))?$/.test(lbl) && o.hamma !== false) { hm = h('div', 'hb-ck asl-hm', CB + '<span>Выбрать все филиалы</span>');
+      hm.onclick = e => { e.stopPropagation(); const bor = tanl.size === royxat.length; tanl.clear(); if (!bor) royxat.forEach(([id]) => tanl.add(id)); yangi(); o.ozgar && o.ozgar(); }; fl.appendChild(hm); }
     fl.append(inp, dd);
-    function yangi() { inp.querySelector('.tx').textContent = royxat.filter(([id]) => tanl.has(id)).map(([, n]) => n).join(', ');
+    function yangi() { if (hm) hm.querySelector('.hb-cb').classList.toggle('on', tanl.size === royxat.length);
+      inp.querySelector('.tx').textContent = royxat.filter(([id]) => tanl.has(id)).map(([, n]) => n).join(', ');
       // o.ph — bo'sh bo'lsa kulrang matn («Все»); o.tozala — tanlangan bo'lsa ko'k ✕ (etalon: PM videosi 2026-11-19, «Источник МХИК»)
       if (o.ph && !tanl.size) inp.querySelector('.tx').innerHTML = `<span style="color:#9E9E9E">${A.esc(o.ph)}</span>`;
       if (o.tozala) { let x = inp.querySelector('.hb-tz'); if (!x) { x = h('span', 'hb-tz', '<svg width="16" height="16" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2F6BCE"/><path d="M8 8l8 8M16 8l-8 8" stroke="#fff" stroke-width="2.4"/></svg>');
@@ -616,7 +620,7 @@
   AdminSim.sahifa('otchet-potovar', (A, bd) => {
     const { D, h } = A; const S = S0(A).pt; A.toliq(true);
     A.sarlavha('Остатки по товарам', { orqaga: () => A.och('otchet') });
-    const ps = () => partiyalar(A).filter(p => (!S.fil.length || S.fil.includes(p.filial)) && (!S.ich.length || S.ich.includes(T(A, p).ich)) && (!S.post.length || S.post.includes(kp(A, p).post)) && (!S.muddat || (p.muddat || '') <= S.muddat));
+    const ps = () => partiyalar(A).filter(p => (!S.fil.length || S.fil.includes(p.filial)) && (!S.ich.length || S.ich.includes(T(A, p).ich)) && (!S.post.length || S.post.includes(kp(A, p).post)) && (!S.muddat || (p.muddat || '') <= S.muddat) && (!(S.kat || []).length || S.kat.includes(KAT(T(A, p).nom))));
     const br = bronlar(A), yl = yolda(A);
     const bronT = (t, f) => br.filter(b => b.p.tovar === t && (!f || b.p.filial === f)).reduce((s, b) => s + b.dona / (b.p.qadoqdagi || 1), 0);
     const yolT = (t, f) => yl.filter(y => y.tovar === t && (!f || y.filial === f)).reduce((s, y) => s + y.dona / (A.tovar(t).qadoq || 1), 0);
@@ -687,12 +691,13 @@
     function filtr() {
       const t = h('div'); const st = { ich: new Set(S.ich), fil: new Set(S.fil), post: new Set(S.post) }; const F = {};
       t.appendChild(F.ich = tanlov(A, 'Производитель', [...new Set(D.tovarlar.map(x => x.ich))].sort().map(x => [x, x]), st.ich));
-      t.appendChild(F.muddat = sanaF(A, 'Срок годности', S.muddat));
+      t.appendChild(F.muddat = sanaF(A, window.SIM_ASL ? 'Срок годности до' : 'Срок годности', S.muddat, { bugun: !!window.SIM_ASL })); if (window.SIM_ASL) F.muddat.classList.add('asl-bg');
       t.appendChild(F.fil = tanlov(A, 'Филиалы', D.filiallar.map(f => [f.id, A.filNom(f.id)]), st.fil));
       t.appendChild(F.post = tanlov(A, 'Поставщик', D.postavshiklar.map(p => [p.id, p.nom]), st.post));
+      const kt = new Set(S.kat || []); if (window.SIM_ASL) t.appendChild(tanlov(A, 'Категория', [['OTC (Безрецептурные)', 'OTC (Безрецептурные)'], ['Rx (Рецептурные)', 'Rx (Рецептурные)']], kt));
       t.appendChild(F.yoq = belgiF(A, 'Показать товары, которых нет в наличии', S.yoq)); t.appendChild(F.guruh = belgiF(A, 'Группировать по партии', S.guruh));
-      const md = A.modal('Фильтр', t, { w: 492, keng: true, tugmalar: [['Сбросить', 'rd', () => { Object.assign(S, { ich: [], fil: [], post: [], muddat: '', yoq: false, guruh: false }); A.yangila(); }],
-        ['Применить', '', () => { Object.assign(S, { ich: [...st.ich], fil: [...st.fil], post: [...st.post], muddat: F.muddat.iso, yoq: F.yoq.on, guruh: F.guruh.on }); A.yangila(); }]] });
+      const md = A.modal('Фильтр', t, { w: 492, keng: true, tugmalar: [['Сбросить', 'rd', () => { Object.assign(S, { ich: [], fil: [], post: [], muddat: '', yoq: false, guruh: false, kat: [] }); A.yangila(); }],
+        ['Применить', '', () => { Object.assign(S, { ich: [...st.ich], fil: [...st.fil], post: [...st.post], muddat: F.muddat.iso, yoq: F.yoq.on, guruh: F.guruh.on, kat: [...kt] }); A.yangila(); }]] });
       md.el.classList.add('hb-md'); yopDd(md.el); A.pt.F = Object.assign({ el: md.el, yop: md.yop }, F); return md;
     }
   });
@@ -913,7 +918,7 @@
     // «Фильтр» (etalon a4-r05-filtr, 500 px): Филиалы · Поставщик · Тип документа · Сбросить | Применить
     function filtr() {
       const t = h('div'); const F = {}; const tn = { fil: new Set(S.fil), post: new Set(S.post), tur: new Set(S.tur) };
-      t.appendChild(F.fil = tanlov(A, 'Филиалы', filR(A), tn.fil)); t.appendChild(F.post = tanlov(A, 'Поставщик', D.postavshiklar.map(p => [p.id, p.nom]), tn.post));
+      t.appendChild(F.fil = tanlov(A, 'Филиалы', filR(A), tn.fil, { hamma: false })); t.appendChild(F.post = tanlov(A, 'Поставщик', D.postavshiklar.map(p => [p.id, p.nom]), tn.post));
       t.appendChild(F.tur = tanlov(A, 'Тип документа', DT_TUR.map(x => [x, x]), tn.tur));
       const md = A.modal('Фильтр', t, { w: 410, keng: true, tugmalar: [['Сбросить', 'rd', () => { Object.assign(S, { fil: [], post: [], tur: [] }); rj.qayta(dtRows(A)); }],
         ['Применить', '', () => { Object.assign(S, { fil: [...tn.fil], post: [...tn.post], tur: [...tn.tur] }); rj.qayta(dtRows(A)); }]] });

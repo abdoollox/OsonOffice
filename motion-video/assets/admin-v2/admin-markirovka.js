@@ -162,7 +162,7 @@
     const S = A._mkd || (A._mkd = { tab: 1, tanl: null, q: '' });
     const M = malumot(A);
     const sy = h('span', 'mkd-hd-ic', SYNC); sy.onclick = () => { ochir(); A.xabar('Обновлено'); };
-    const ft = h('span', 'mkd-ft', `<span>Фильтр</span><span class="fv">${VOR}<i></i></span>`); ft.onclick = () => A.xabar('Фильтр: simulyatsiyada barcha EDO kirimlari ko\'rsatilmoqda', 'w');
+    const ft = h('span', 'mkd-ft', `<span>Фильтр</span><span class="fv">${VOR}<i></i></span>`); ft.onclick = () => window.SIM_ASL ? filtr() : A.xabar('Фильтр: simulyatsiyada barcha EDO kirimlari ko\'rsatilmoqda', 'w');
     const ex = h('span', 'mkd-ex', `<span>Экспорт EXCEL</span><b>${XLS}</b>`); ex.onclick = () => A.excel();
     A.sarlavha(NOM, { orqaga: () => A.och('otchet'), tugmalar: [sy, ft, ex] });
     const tabs = h('div', 'mkd-tabs', '<span>Детализация товаров</span><span>История маркировок</span>');
@@ -174,13 +174,22 @@
       box.innerHTML = ''; [...tabs.children].forEach((s, i) => s.classList.toggle('on', i + 1 === S.tab));
       if (S.tab === 1) detal(); else tarix();
     }
+    // «Фильтр» (haqiqiy 1.1.9, 22.12): Поставщик · Номер прихода · Дата с / Дата по · Производитель · Код маркировки
+    function filtr() {
+      const U = AdminSim.HB, f = S.f || { post: [], raqam: '', dan: '', po: '', ich: [], kod: '' }; const t = h('div'); const p = new Set(f.post), ic = new Set(f.ich);
+      const matn = (l, v) => { const x = h('div', 'hb-fl', '<label>' + l + '</label><div class="hb-in"><input></div>'); x.inp = x.querySelector('input'); x.inp.value = v; return x; };
+      const rq = matn('Номер прихода', f.raqam), kd = matn('Код маркировки', f.kod); const r = h('div', 'hb-2'), d1 = U.sanaF(A, 'Дата с', f.dan), d2 = U.sanaF(A, 'Дата по', f.po); r.append(d1, d2);
+      t.append(U.tanlov(A, 'Поставщик', D.postavshiklar.map(x => [x.id, x.nom]), p), rq, r, U.tanlov(A, 'Производитель', [...new Set(M.map(z => z.ich))].sort().map(x => [x, x]), ic), kd);
+      const md = A.modal('Фильтр', t, { w: 492, keng: true, tugmalar: [['Сбросить', 'rd', () => { S.f = null; ochir(); }], ['Применить', '', () => { S.f = { post: [...p], raqam: rq.inp.value.trim(), dan: d1.iso, po: d2.iso, ich: [...ic], kod: kd.inp.value.trim() }; ochir(); }]] });
+      md.el.classList.add('hb-md'); U.yopDd(md.el); return md;
+    }
     // --- «Детализация товаров»
     function detal() {
       const L = h('div', 'mkd-pan', null, 'left:6px;width:calc(54% - 8px)'), R = h('div', 'mkd-pan', null, 'right:6px;left:calc(54% + 8px)');
       const sp = h('div', 'mkd-split', '<i></i>', 'left:calc(54% - 1px)');
       const qd = h('label', 'mkd-q', `${LUPA}<input placeholder="Наименование, штрих-код или код маркировки"><span class="sk">${SKAN}</span>`);
       const inp = qd.querySelector('input'); inp.value = S.q;
-      const rows = () => M.filter(z => !S.q || [z.nom, (A.tovar(z.tovar) || {}).shtrix || ''].some(v => v.toLowerCase().includes(S.q)) || z.kodlar.some(k => k.kod.toLowerCase().includes(S.q)));
+      const rows = () => M.filter(z => { const f = S.f; return !window.SIM_ASL || !f || ((!f.post.length || f.post.includes(z.post)) && (!f.raqam || String(z.raqam) === f.raqam) && (!f.dan || z.sana >= f.dan) && (!f.po || z.sana <= f.po) && (!f.ich.length || f.ich.includes(z.ich)) && (!f.kod || z.kodlar.some(k => k.kod.toLowerCase().includes(f.kod.toLowerCase())))); }).filter(z => !S.q || [z.nom, (A.tovar(z.tovar) || {}).shtrix || ''].some(v => v.toLowerCase().includes(S.q)) || z.kodlar.some(k => k.kod.toLowerCase().includes(S.q)));
       const lj = jadval(A, { key: 'mkdL', cb: false, rows: rows(), sel: z => z.id === S.tanl, onRow: z => { S.tanl = z.id; ong(); },
         ust: [{ n: 'Наименование', k: z => A.esc(z.nom), w: 262, o: 'nm' }, { n: 'Производитель', k: z => A.esc(z.ich), w: 150 }, { n: 'Дата', k: z => A.sana(z.sana), w: 82 },
           { n: 'Поставщик', k: z => A.esc((A.post(z.post) || {}).nom || ''), w: 150 }, { n: 'Номер прихода', k: z => z.raqam, o: 'n', w: 76 },
