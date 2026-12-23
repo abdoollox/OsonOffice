@@ -189,6 +189,10 @@ function toliqEkran() {
 /* F yoki ikki marta bosish — to'liq ekran; sichqoncha 2 s qimirlamasa yashirinadi */
 document.addEventListener('keydown', function (e) { if (e.code === 'KeyF' && !e.ctrlKey && !e.metaKey) { e.preventDefault(); toliqEkran() } });
 document.getElementById('qopqoq').addEventListener('dblclick', toliqEkran);
+/* slayddagi havola bosilsa — yangi yorliqda ochiladi (qatlam faqat varaqlashni to'sadi, havolani emas) */
+function havola(e) { try { var el = fr.contentDocument.elementFromPoint(e.clientX, e.clientY); return el && el.closest('a[href^="http"]') } catch (x) { return null } }
+document.getElementById('qopqoq').addEventListener('click', function (e) { var a = havola(e); if (a) window.open(a.href, '_blank', 'noopener') });
+document.getElementById('qopqoq').addEventListener('mousemove', function (e) { this.style.cursor = havola(e) ? 'pointer' : '' });
 var jimT; document.addEventListener('mousemove', function () { document.body.classList.remove('jim'); clearTimeout(jimT); jimT = setTimeout(function () { document.body.classList.add('jim') }, 2000) });
 </script>
 </body>
