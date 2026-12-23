@@ -47,6 +47,7 @@ const ar = [
 const odamlar = { 2: { rol: 'rahbar', ism: "Bo'lim rahbari" }, 3: { rol: 'hr', ism: 'HR mutaxassisi' }, 1: { rol: 'admin', ism: 'Abdulloh' } };
 const vaqt = '2026-12-18 18:40:00';
 export const NAMUNA = {
+  bosh: { rol: 'admin', id: 1, ism: 'Abdulloh', vaqt, kanal: '@osonapteka_jobs', buyurtmalar: [], arizalar: [], odamlar }, // hali ish boshlanmagan holat
   admin: { rol: 'admin', id: 1, ism: 'Abdulloh', vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar, odamlar },
   hr: { rol: 'hr', id: 3, ism: 'HR mutaxassisi', vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar },
   rahbar: { rol: 'rahbar', id: 2, ism: "Bo'lim rahbari", vaqt, kanal: '@osonapteka_jobs', buyurtmalar: bm, arizalar: ar },
