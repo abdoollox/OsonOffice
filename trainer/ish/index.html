@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Vakansiya — Oson Apteka</title>
+<meta property="og:title" content="Oson Apteka jamoasiga xodim kerak">
+<meta property="og:description" content="Ariza Telegram botda topshiriladi, 3–5 daqiqa oladi.">
+<!-- Vakansiya sahifasi: saytlar, Instagram va boshqa joylardagi e'lonlar uchun kodli havola (trainer/marketing.mjs). Ochilishi va tugma bosilishi sanaladi
+     (trainer/api/server.py → /k/<kod>); ariza Telegram botda topshiriladi. Ko'rish: ?namuna -->
+<style>
+:root{--bg:#F5F7FA;--card:#fff;--fg:#0F172A;--muted:#475569;--line:#E2E8F0;--btn:#2563EB;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#17191D;--card:#1E2126;--fg:#EEF0F3;--muted:#B9C0CA;--line:#2C3037;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:400 17px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:640px;margin:0 auto;padding:24px 16px 120px}
+.brend{display:flex;align-items:center;gap:10px;color:var(--muted);font-weight:600;font-size:16px}.brend img{border-radius:9px}
+h1{font-size:28px;line-height:1.2;margin:24px 0 16px;text-wrap:balance;overflow-wrap:anywhere}
+.matn{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0}
+.past{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom))}
+.past div{max-width:640px;margin:0 auto}.tugma{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:12px;background:var(--btn);color:#fff;font-weight:600;font-size:17px;text-decoration:none}
+.tugma:hover{background:#1D4ED8}.tugma:focus-visible{outline:3px solid #93C5FD;outline-offset:2px}.izoh{color:var(--muted);font-size:15px;text-align:center;margin:6px 0 0}
+</style>
+</head>
+<body>
+<main aria-live="polite"><div class="brend"><img src="../trainer/logo.jpg" alt="" width="36" height="36">Oson Apteka</div><h1 id="h">Yuklanmoqda…</h1><p class="matn" id="m" hidden></p></main>
+<div class="past" id="p" hidden><div><a class="tugma" id="t" rel="noopener">Ariza topshirish</a><p class="izoh" id="i">Telegram bot ochiladi, 3–5 daqiqa oladi</p></div></div>
+<script>
+const API = 'https://updater-api.osonacademy.uz/trainer-api/k/', kod = (location.search.slice(1).match(/^[a-z0-9]{3,8}(?=$|&)/) || [])[0], $ = (x) => document.getElementById(x);
+function chiz(d) {
+  const kanal = 'https://t.me/' + String(d.kanal || '@osonapteka_jobs').replace('@', '');
+  if (d.ochiq) { $('h').textContent = d.lavozim; document.title = d.lavozim + ' — Oson Apteka'; $('m').textContent = d.matn; $('m').hidden = false; $('t').href = d.havola; $('t').onclick = () => { try { fetch(API + kod, { method: 'POST', keepalive: true }); } catch {} }; }
+  else { $('h').textContent = d.lavozim ? 'Bu vakansiya yopilgan' : 'Vakansiya topilmadi'; $('t').textContent = "Ochiq vakansiyalarni ko'rish"; $('t').href = kanal; $('i').textContent = 'Telegram kanalimizda'; }
+  $('p').hidden = false;
+}
+if (location.search === '?namuna') chiz({ ochiq: true, lavozim: 'Texnik yordam mutaxassisi', matn: "Oson Apteka jamoasiga texnik yordam mutaxassisi kerak.\n\nVazifalar\n• Dorixonalarga Oson Kassa o'rnatish\n• Qo'ng'iroqlarga javob berish\n\nTalablar\n• Windows'ni yaxshi bilish\n• O'zbek va rus tili\n\nIsh vaqti: Du–Ju, 9:00–18:00\nManzil: Toshkent", havola: '#' });
+else if (!kod) chiz({});
+else fetch(API + kod).then((r) => r.json()).then(chiz).catch(() => chiz({}));
+</script>
+</body>
+</html>
