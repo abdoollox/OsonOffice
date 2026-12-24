@@ -5,7 +5,7 @@
 // Kalendar (18.12): suhbatlar hafta/oy ko'rinishida (HR va rahbar); arizadan «Suhbatga taklif» — sana, soat, joy → nomzodga botda taklif.
 // To'g'ridan-to'g'ri ochish: bot xabaridagi «Panelda ochish» — ?ochish=a_A-001 | b_B-001 | kalendar va boshqa bo'lim nomi (shaxsiy chat) yoki startapp (guruh).
 // Brauzerda ko'rish: ?namuna=admin|hr|rahbar|nomzod (namuna.js).
-import { IK } from './ikonlar.js?v=20261224a';
+import { IK } from './ikonlar.js?v=20261224b';
 
 const API = 'https://updater-api.osonacademy.uz/trainer-api';
 const tg = window.Telegram?.WebApp;
@@ -53,7 +53,7 @@ let oxirgiIz = '';
 // foydalanuvchi yozayotgan yoki tanlayotgan bo'lsa, fon yangilanishi sahifani qayta chizmaydi (yozgani o'chib ketmasin)
 const yozyapti = () => { const f = document.activeElement; return !!f && ilova.contains(f) && (f.tagName === 'SELECT' || (/^(TEXTAREA|INPUT)$/.test(f.tagName) && !!f.value)); };
 async function yukla(fon = false) {
-  if (NAMUNA) { S.d = structuredClone((await import('./namuna.js?v=20261224a')).NAMUNA[NAMUNA] || {}); chiz(); return boshlashOch(); }
+  if (NAMUNA) { S.d = structuredClone((await import('./namuna.js?v=20261224b')).NAMUNA[NAMUNA] || {}); chiz(); return boshlashOch(); }
   if (!INIT) { S.xato = "Bu panel Telegram'da, Oson Trainer botidagi «Panel» tugmasi orqali ochiladi."; return chiz(); }
   try {
     const r = await fetch(`${API}/men`, { cache: 'no-store', headers: { 'X-Init-Data': INIT } });
@@ -468,7 +468,7 @@ function hisobot() {
 // ── Marketing (24.12): qayerda e'lon qilamiz va qaysi kanal natija beradi. Ma'lumot alohida olinadi (/marketing, faqat HR va admin) ──
 const MKT = ['reklama', 'joylash', 'kanallar'];
 async function mkYukla() {
-  if (NAMUNA) S.mk = structuredClone((await import('./namuna.js?v=20261224a')).MARKETING);
+  if (NAMUNA) S.mk = structuredClone((await import('./namuna.js?v=20261224b')).MARKETING);
   else { const r = await fetch(`${API}/marketing`, { cache: 'no-store', headers: { 'X-Init-Data': INIT } }); if (!r.ok) throw new Error((await r.json().catch(() => ({}))).xato || r.status); S.mk = await r.json(); }
 }
 const mkOl = () => { if (S.mkBand) return; S.mkBand = true; mkYukla().then(() => { S.mkXato = null; }).catch((e) => { S.mkXato = e.message; }).finally(() => { S.mkBand = false; if (!yozyapti()) chiz(); }); };
@@ -509,24 +509,50 @@ function reklama() {
       : `<ul class="jamoa">${q.map((x) => `<li><span></span><span><b>${esc(x.k.nom)}</b><small>${raqam(x.korish)} ko'rish · ${x.start} botga kirdi · ${som(x.narx)}</small></span><span class="vk-son"><b>${x.ariza}</b> ariza</span></li>`).join('')}</ul>`) + (kodsiz.length ? `<p class="jd-son">Yana ${kodsiz.length} ta nomzod kodsiz kelgan (${[...new Set(kodsiz.map((a) => MANBA[a.manba || 'bot'] || a.manba))].join(', ')}).</p>` : ''), hammasi('joylash', 'Joylashlar'))}
     <div class="ish teng"><div>${ozB}</div><div>${quti("Qanday o'lchanadi", `<dl class="malumot"><div><dt>Post ko'rildi</dt><dd>Telegram postining o'zidan, har soatda. Saytlar uchun qo'lda yoziladi.</dd></div><div><dt>Sahifa ochildi, tugma bosildi</dt><dd>Faqat sayt va Instagram uchun havolada. Telegram kanalda havola to'g'ridan-to'g'ri botni ochadi, Telegram bu bosishni bermaydi.</dd></div><div><dt>Botga kirdi</dt><dd>Havoladan kelib botni ishga tushirgan odamlar, har kishi bir marta.</dd></div></dl>`)}</div></div>`;
 }
-const MK_SEG = [['tavsiya', 'Tavsiya'], ['', 'Hammasi'], ['it', 'IT'], ['operator', 'Operator'], ['umumiy', 'Umumiy'], ['kasb', 'Moliya va tibbiyot'], ['viloyat', 'Viloyatlar'], ['sayt', 'Saytlar va boshqa']];
-const mkMos = (k, y) => (y === 'tavsiya' ? !!k.tavsiya : y === 'sayt' ? k.tur === 'sayt' : y === 'kasb' ? ['moliya', 'tibbiyot'].includes(k.yonalish) : y ? k.tur === 'telegram' && k.yonalish === y : true);
+// Kanallar sahifasi (24.12 kech, Abdulloh: «aralashib ketibdi — tartibli ajratish kerak»): avval turi (Telegram / sayt / o'z manbalarimiz), Telegram ichida — yo'nalish guruhlari
+const K_TUR = [['telegram', 'Telegram kanallar', 'send'], ['sayt', 'Ish saytlari', 'globe'], ['oz', "O'z manbalarimiz", 'users']];
+const kTur = (k) => k.guruh || (k.tur === 'telegram' ? 'telegram' : 'sayt');
+const K_GR = [['it', 'IT va zamonaviy kasblar', 'dasturchi, QA, texnik yordam, dizayn, marketing'], ['operator', 'Call-markaz operatori', ''], ['moliya', 'Moliya va buxgalteriya', ''], ['tibbiyot', 'Tibbiyot va farmatsevtika', ''],
+  ['toshkent', 'Umumiy: Toshkent', 'har xil kasblar'], ['uzb', "Umumiy: butun O'zbekiston", 'har xil kasblar'], ['viloyat', 'Viloyatlar', '']];
+const kGr = (k) => (k.yonalish === 'umumiy' ? (/^toshkent$/i.test(k.hudud) ? 'toshkent' : 'uzb') : K_GR.some(([i]) => i === k.yonalish) ? k.yonalish : 'uzb');
 const kStat = (k) => ({ ob: k.stat?.ob, korish: k.stat?.korish, kuniga: k.stat?.kuniga, er: k.stat?.ob && k.stat?.korish ? k.stat.korish / k.stat.ob : null });
+const kTavsiya = (k) => (k.tavsiya === 1 ? ` ${belgi('tayyor', '1-navbat')}` : '');
+const kElon = (k) => { const n = S.mk.joylashlar.filter((j) => j.kanal === k.id).length; return n ? `${n} ta` : '—'; };
+const kIzoh = (k) => [k.nega, k.izoh].filter(Boolean).map((x) => x[0].toUpperCase() + x.slice(1).replace(/\.$/, '')).join('. ');
+const KATTA = 6; // guruhda avval ko'rinadigani
 function kanalJadval() {
-  const y = S.ky ?? 'tavsiya', sr = S.ksr;
-  const x = S.mk.kanallar.filter((k) => !k.oz && mkMos(k, y) && mos(`${k.id} ${k.nom} ${k.hudud} ${YON[k.yonalish] || ''} ${k.aloqa}`))
-    .sort((p, q) => sr ? ((kStat(p)[sr.k] ?? -1) - (kStat(q)[sr.k] ?? -1)) * (sr.t ? 1 : -1) : (y === 'tavsiya' ? (p.tavsiya || 9) - (q.tavsiya || 9) : 0) || (q.stat?.korish || 0) - (p.stat?.korish || 0));
-  if (!x.length) return bosh0('search', 'Mos kanal topilmadi', "Boshqa yo'nalishni tanlang yoki kanalni o'zingiz qo'shing.");
-  const th = (k, n) => `<th scope="col" class="son" aria-sort="${sr?.k === k ? (sr.t ? 'ascending' : 'descending') : 'none'}"><button data-ksr="${k}">${n}${sr?.k === k ? ik(sr.t ? 'arrow-up' : 'arrow-down') : ''}</button></th>`;
-  const joy = (k) => S.mk.joylashlar.filter((j) => j.kanal === k.id).length;
-  if (!KENG.matches) return `<div class="royxat">${x.map((k) => `<button class="qator" data-kanal="${esc(k.id)}"><span><span class="q-nom">${esc(k.nom)}</span>${k.tavsiya === 1 ? '<span class="yorliq-suhbat tayyor">birinchi navbat</span>' : ''}<p class="q-ost">${k.stat?.ob ? `${raqam(k.stat.ob)} obunachi · post ~${raqam(k.stat.korish)} ko'rish` : esc(k.izoh || k.nega || k.hudud)}</p></span>${ik('chevron-right')}</button>`).join('')}</div>`;
-  return `<div class="jd"><table class="kanal-jd"><thead><tr><th scope="col">Kanal</th><th scope="col">Yo'nalish</th>${th('korish', "Post ko'rishi")}${th('ob', 'Obunachi')}${th('er', 'Faollik')}${th('kuniga', 'Kuniga post')}<th scope="col">Shart</th><th scope="col" class="son">Bizning e'lon</th></tr></thead>
-    <tbody>${x.map((k) => { const s = kStat(k); return `<tr data-kanal="${esc(k.id)}"><td><button class="t-nom" data-kanal="${esc(k.id)}">${esc(k.nom)}</button>${k.tavsiya === 1 ? ` ${belgi('tayyor', 'birinchi navbat')}` : ''}<small>${esc(k.nega || k.izoh || (k.tur === 'telegram' ? '@' + k.id : ''))}</small></td><td>${esc(YON[k.yonalish] || k.yonalish)}<small>${esc(k.hudud)}</small></td><td class="son"><b>${raqam(s.korish)}</b></td><td class="son">${raqam(s.ob)}</td><td class="son">${s.er == null ? '—' : foiz(s.korish, s.ob)}</td><td class="son">${s.kuniga ?? '—'}</td><td>${k.tolov ? belgi(k.tolov === 'bepul' ? 'tayyor' : 'ora', k.tolov) : '<span class="yoq">so\'raladi</span>'}</td><td class="son">${joy(k) || '—'}</td></tr>`; }).join('')}</tbody></table></div><p class="jd-son">${x.length} ta. «Post ko'rishi» — oxirgi postlarning o'rtacha (mediana) ko'rishi; obunachi sonidan muhimroq, chunki ba'zi katta kanallarni deyarli hech kim o'qimaydi. «Faollik» — ko'rishning obunachiga nisbati.</p>`;
+  const sr = S.ksr, izlash = (S.q || '').trim();
+  const hammasi = S.mk.kanallar.filter((k) => mos(`${k.id} ${k.nom} ${k.hudud} ${YON[k.yonalish] || ''} ${k.aloqa || ''}`));
+  const tur = S.kt || 'telegram', turlar = izlash ? K_TUR.map(([i]) => i).filter((i) => hammasi.some((k) => kTur(k) === i)) : [tur];
+  if (!turlar.length || !hammasi.some((k) => turlar.includes(kTur(k)))) return bosh0('search', 'Mos kanal topilmadi', "Boshqa so'z bilan qidiring yoki kanalni o'zingiz qo'shing.");
+  const tart = (x) => x.sort((p, q) => sr ? ((kStat(p)[sr.k] ?? -1) - (kStat(q)[sr.k] ?? -1)) * (sr.t ? 1 : -1) : (p.tavsiya === 1 ? 0 : 1) - (q.tavsiya === 1 ? 0 : 1) || (q.stat?.korish || 0) - (p.stat?.korish || 0) || (p.tavsiya || 9) - (q.tavsiya || 9));
+  return turlar.map((t) => {
+    const x = hammasi.filter((k) => kTur(k) === t), nom = izlash ? `<h2 class="tur-nom">${K_TUR.find(([i]) => i === t)[1]}</h2>` : '';
+    return nom + (t === 'telegram' ? tgJadval(x, tart, izlash) : oddiyJadval(tart(x), t));
+  }).join('');
 }
+function tgJadval(x, tart, izlash) {
+  const y = izlash ? '' : S.ky || '', sr = S.ksr;
+  // guruhlar: viloyat tanlansa — har viloyat alohida; aks holda yo'nalishlar
+  const g = y === 'viloyat' ? [...new Set(x.filter((k) => kGr(k) === 'viloyat').map((k) => k.hudud))].sort((a, b) => a.localeCompare(b)).map((h) => [`v:${h}`, h, '', x.filter((k) => kGr(k) === 'viloyat' && k.hudud === h)])
+    : K_GR.filter(([i]) => !y || i === y).map(([i, n, z]) => [i, n, z, x.filter((k) => kGr(k) === i)]);
+  const bor = g.filter(([, , , l]) => l.length).map(([i, n, z, l]) => { const och = izlash || y || S.gOch?.has(i) || l.length <= KATTA + 1; return { i, n, z, jami: l.length, l: tart(l).slice(0, och ? undefined : KATTA) }; });
+  const yana = (r) => (r.jami > r.l.length ? `<button class="havola" data-goch="${esc(r.i)}">Yana ${r.jami - r.l.length} ta${ik('chevron-right')}</button>` : '');
+  const kichik = (k, r) => `@${esc(k.id)}${r.i === 'viloyat' ? ` · ${esc(k.hudud)}` : ''}${k.nega ? ` · ${esc(k.nega)}` : ''}`;
+  if (!KENG.matches) return bor.map((r) => `<section class="gr-m"><h3>${esc(r.n)}<b>${r.jami}</b></h3>${r.l.map((k) => `<button class="qator" data-kanal="${esc(k.id)}"><span><span class="q-nom">${esc(k.nom)}</span>${kTavsiya(k)}<p class="q-ost">@${esc(k.id)}${r.i === 'viloyat' ? ` · ${esc(k.hudud)}` : ''}</p><p class="q-holat">Post ~${raqam(k.stat?.korish)} ko'rish · ${raqam(k.stat?.ob)} obunachi</p></span>${ik('chevron-right')}</button>`).join('')}${yana(r)}</section>`).join('');
+  const th = (k, n) => `<th scope="col" class="son" aria-sort="${sr?.k === k ? (sr.t ? 'ascending' : 'descending') : 'none'}"><button data-ksr="${k}">${n}${sr?.k === k ? ik(sr.t ? 'arrow-up' : 'arrow-down') : ''}</button></th>`;
+  return `<div class="jd"><table class="kanal-jd"><thead><tr><th scope="col">Kanal</th>${th('korish', "Post ko'rishi")}${th('ob', 'Obunachi')}${th('er', 'Faollik')}${th('kuniga', 'Kuniga post')}<th scope="col">E'lon uchun aloqa</th><th scope="col" class="son">Bizning e'lon</th></tr></thead>
+    ${bor.map((r) => `<tbody><tr class="gr"><th scope="rowgroup" colspan="7"><span>${esc(r.n)}</span><b>${r.jami}</b>${r.z ? `<small>${esc(r.z)}</small>` : ''}</th></tr>${r.l.map((k) => { const s = kStat(k); return `<tr data-kanal="${esc(k.id)}"><td><button class="t-nom" data-kanal="${esc(k.id)}">${esc(k.nom)}</button>${kTavsiya(k)}<small>${kichik(k, r)}</small></td><td class="son"><b>${raqam(s.korish)}</b></td><td class="son">${raqam(s.ob)}</td><td class="son">${s.er == null ? '—' : foiz(s.korish, s.ob)}</td><td class="son">${s.kuniga ?? '—'}</td><td>${k.aloqa ? esc(k.aloqa) : '<span class="yoq">—</span>'}${k.tolov ? ` ${belgi(k.tolov === 'bepul' ? 'tayyor' : 'ora', k.tolov)}` : ''}</td><td class="son">${kElon(k)}</td></tr>`; }).join('')}${r.jami > r.l.length ? `<tr class="gr-yana"><td colspan="7">${yana(r)}</td></tr>` : ''}</tbody>`).join('')}</table></div>
+    <p class="jd-son">Guruh ichida avval 1-navbatda sinaladiganlari, keyin ko'rishi ko'p bo'lganlari turadi. «Post ko'rishi» — oxirgi postlarning medianasi, «Faollik» — uning obunachiga nisbati.</p>`;
+}
+const oddiyJadval = (x, t) => (!KENG.matches ? `<div class="royxat">${x.map((k) => `<button class="qator" data-kanal="${esc(k.id)}"><span><span class="q-nom">${esc(k.nom)}</span>${kTavsiya(k)}<p class="q-ost">${esc(kIzoh(k))}</p></span>${ik('chevron-right')}</button>`).join('')}</div>`
+  : `<div class="jd"><table class="kanal-jd"><thead><tr><th scope="col">${t === 'sayt' ? 'Sayt' : 'Manba'}</th><th scope="col">${t === 'sayt' ? "Shartlari" : 'Qanday ishlatiladi'}</th>${t === 'sayt' ? "<th scope=\"col\">To'lov</th><th scope=\"col\">Aloqa</th>" : '<th scope="col" class="son">Obunachi</th>'}<th scope="col" class="son">Bizning e'lon</th></tr></thead><tbody>${x.map((k) => `<tr data-kanal="${esc(k.id)}"><td><button class="t-nom" data-kanal="${esc(k.id)}">${esc(k.nom)}</button>${kTavsiya(k)}${k.url ? `<small>${esc(k.tur === 'telegram' ? '@' + k.id : k.url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, ''))}</small>` : ''}</td><td class="k-izoh">${esc(kIzoh(k)) || '—'}</td>${t === 'sayt' ? `<td>${k.tolov ? belgi(k.tolov === 'bepul' ? 'tayyor' : 'ora', k.tolov) : '<span class="yoq">noma\'lum</span>'}</td><td>${esc(k.aloqa || '—')}</td>` : `<td class="son">${raqam(k.stat?.ob)}</td>`}<td class="son">${kElon(k)}</td></tr>`).join('')}</tbody></table></div>`);
 function kanallarSahifa() {
-  const sh = sarlavha('Kanallar', "O'zbekistonda vakansiya joylanadigan kanal va saytlar. Raqamlar har kuni yangilanadi.", `<button class="tugma oddiy" data-kanal-qosh>${ik('plus')}Kanal qo'shish</button>`);
-  const k = mkKut(); if (k) return sh + k; const y = S.ky ?? 'tavsiya';
-  return sh + `<div class="qt"><div class="asbob"><div class="seg" role="group" aria-label="Yo'nalish">${MK_SEG.map(([i, n]) => `<button data-ky="${i}" aria-pressed="${y === i}">${n}<b>${S.mk.kanallar.filter((x) => !x.oz && mkMos(x, i)).length}</b></button>`).join('')}</div>${qidirM('Kanal, hudud yoki aloqa')}</div><div id="jadval">${kanalJadval()}</div></div>`;
+  const sh = sarlavha('Kanallar', "Vakansiyani qayerda e'lon qilish mumkin. Telegram raqamlari har kuni yangilanadi.", `<button class="tugma oddiy" data-kanal-qosh>${ik('plus')}Kanal qo'shish</button>`);
+  const kt = mkKut(); if (kt) return sh + kt;
+  const tur = S.kt || 'telegram', son = (i) => S.mk.kanallar.filter((k) => kTur(k) === i).length, tg = S.mk.kanallar.filter((k) => kTur(k) === 'telegram');
+  return sh + `<nav class="turlar" aria-label="Manba turi">${K_TUR.map(([i, n, c]) => `<button data-kt="${i}" aria-pressed="${tur === i}">${ik(c)}<span>${n}</span><b>${son(i)}</b></button>`).join('')}</nav>
+    <div class="qt"><div class="asbob">${qidirM('Nom, hudud yoki aloqa')}${tur === 'telegram' ? `<select data-filtr="ky" aria-label="Yo'nalish"><option value="">Hamma yo'nalishlar</option>${K_GR.map(([i, n]) => `<option value="${i}"${S.ky === i ? ' selected' : ''}>${esc(n)} (${tg.filter((k) => kGr(k) === i).length})</option>`).join('')}</select>` : ''}</div><div id="jadval">${kanalJadval()}</div></div>`;
 }
 function joylashJadval() {
   const x = [...S.mk.joylashlar].reverse().filter((j) => (!S.dv || j.vakansiya === S.dv) && mos(`${j.id} ${kanalT(j.kanal).nom} ${buyurtma(j.vakansiya)?.lavozim} ${j.izoh || ''}`));
@@ -563,11 +589,11 @@ function oyna(html, sinf = '') { // umumiy oyna: Esc va tashqi bosish yopadi
   document.body.append(p); p.querySelector('input,select,button')?.focus(); return p;
 }
 function kanalOyna(id) {
-  const k = kanalT(id), s = kStat(k), bm = (S.d.buyurtmalar || []).filter((b) => b.holat === 'elon-qilindi');
-  const p = oyna(`<h2>${esc(k.nom)}</h2><p>${esc(k.nega || '')}${k.nega && k.izoh ? '. ' : ''}${esc(k.izoh || '')}</p>
+  const k = kanalT(id), s = kStat(k), bm = k.oz ? [] : (S.d.buyurtmalar || []).filter((b) => b.holat === 'elon-qilindi');
+  const p = oyna(`<h2>${esc(k.nom)}</h2><p>${esc(kIzoh(k))}</p>
     ${s.ob ? `<dl class="kst"><div><dt>Post ko'rishi</dt><dd>${raqam(s.korish)}</dd></div><div><dt>Obunachi</dt><dd>${raqam(s.ob)}</dd></div><div><dt>Kuniga post</dt><dd>${s.kuniga ?? '—'}</dd></div></dl>` : ''}
     <p class="kal-a">${k.url ? `<a href="${esc(k.url)}">${k.tur === 'telegram' ? '@' + esc(k.id) : esc(k.url.replace(/^https?:\/\/(www\.)?/, ''))}</a>` : ''}${k.aloqa ? `<span>E'lon berish: ${k.aloqa.startsWith('@') ? `<a href="https://t.me/${esc(k.aloqa.slice(1))}">${esc(k.aloqa)}</a>` : esc(k.aloqa)}</span>` : ''}</p>
-    ${bm.length ? `<div class="maydonlar"><label>Vakansiya<select name="v">${bm.map((b) => `<option value="${esc(b.id)}"${b.id === S.mv ? ' selected' : ''}>${esc(b.id)} ${esc(b.lavozim)}</option>`).join('')}</select></label><label>Narxi, so'm (bilsangiz)<input name="narx" inputmode="numeric" placeholder="keyin yozsa ham bo'ladi"></label></div><p class="band">Platforma shu kanal uchun alohida havola va tayyor matn beradi. Kanalga hech narsa o'zi yuborilmaydi.</p>` : `<p class="band">E'lon berish uchun avval vakansiya tasdiqlanib, o'z kanalimizga chiqishi kerak.</p>`}
+    ${bm.length ? `<div class="maydonlar"><label>Vakansiya<select name="v">${bm.map((b) => `<option value="${esc(b.id)}"${b.id === S.mv ? ' selected' : ''}>${esc(b.id)} ${esc(b.lavozim)}</option>`).join('')}</select></label><label>Narxi, so'm (bilsangiz)<input name="narx" inputmode="numeric" placeholder="keyin yozsa ham bo'ladi"></label></div><p class="band">Platforma shu kanal uchun alohida havola va tayyor matn beradi. Kanalga hech narsa o'zi yuborilmaydi.</p>` : k.oz ? '' : `<p class="band">E'lon berish uchun avval vakansiya tasdiqlanib, o'z kanalimizga chiqishi kerak.</p>`}
     <div class="tugmalar"><button type="button" class="tugma oddiy" data-y>Yopish</button>${bm.length ? `<button class="tugma">E'lon tayyorlash</button>` : ''}</div>`);
   p.addEventListener('submit', async (e) => { e.preventDefault(); const f = e.target, v = f.v.value, narx = f.narx.value.replace(/\D/g, '') || '0'; p.remove(); const x = await amal('joylash-qosh', v, { kanal: k.id, narx }, { matn: "E'lon tayyorlanyapti…" }); const j = x?.match(/J-\d+/)?.[0]; if (j) ochish({ j }); });
 }
@@ -712,7 +738,8 @@ ilova.addEventListener('click', async (e) => {
   }
   if (D.kanal) return kanalOyna(D.kanal);
   if (D.j) return ochish({ j: D.j });
-  if ('ky' in D) { S.ky = D.ky; S.ksr = null; return chiz(); }
+  if (D.kt) { S.kt = D.kt; S.ky = null; S.ksr = null; S.q = ''; return chiz(); }
+  if (D.goch) { (S.gOch ||= new Set()).add(D.goch); return jadvalYangila(); }
   if (D.ksr) { S.ksr = { k: D.ksr, t: S.ksr?.k === D.ksr ? !S.ksr.t : false }; return jadvalYangila(); }
   if ('kanalQosh' in D) return kanalQoshOyna();
   if ('mkQayta' in D) { S.mkXato = null; return chiz(); }

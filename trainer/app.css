@@ -280,3 +280,15 @@ details.qt summary { list-style: none; cursor: pointer; display: flex; align-ite
   .qadam { grid-auto-flow: column; grid-auto-columns: 1fr; } .qadam li { grid-template-columns: 1fr; align-content: start; gap: 2px; padding: var(--s4); } .qadam li + li { border-top: 0; border-left: 1px solid var(--c-line); } .qadam b { font-size: 26px; } .qadam small { grid-column: auto; }
   .kpi.uch { grid-template-columns: repeat(3, 1fr); } .kpi.uch > div { grid-template-columns: auto 1fr; padding: var(--s4); } .kpi.uch b { grid-column: 1 / -1; font-size: 24px; } .hv { grid-template-columns: minmax(0, 1fr) auto; align-items: center; } .asbob .seg { flex-wrap: wrap; }
 }
+
+/* Kanallar: turlar va guruhlar */
+.turlar { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--s2); margin-bottom: var(--s4); }
+.turlar button { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 2px var(--s2); min-height: 64px; padding: var(--s2) var(--s3); text-align: left; border: 1px solid var(--c-line); border-radius: var(--r); background: var(--c-card); color: var(--c-muted); }
+.turlar span { grid-column: 1 / -1; grid-row: 2; font: 500 13px/1.3 var(--f-head); } .turlar b { justify-self: end; font: 600 18px/1.2 var(--f-head); font-variant-numeric: tabular-nums; color: var(--c-fg); }
+.turlar button[aria-pressed="true"] { border-color: var(--c-wait-strong); background: var(--c-primary-soft); color: var(--c-primary); }
+.jd tr.gr th { height: auto; padding: 20px var(--s4) 8px; background: none; color: var(--c-fg); font: 600 16px/1.3 var(--f-head); border-top: 1px solid var(--c-line); white-space: normal; } .jd tbody:first-of-type tr.gr th { border-top: 0; padding-top: 14px; }
+.gr b, .gr-m h3 b { margin-left: var(--s2); font-weight: 500; font-size: 14px; color: var(--c-faint); font-variant-numeric: tabular-nums; } .gr small { margin-left: var(--s3); }
+.gr-yana td { padding: 2px var(--s4) 6px; } .gr-yana .havola { min-height: 40px; }
+.gr-m { padding: var(--s1) var(--s3) var(--s2); } .gr-m h3 { font-size: 16px; font-weight: 600; margin: var(--s3) 0 var(--s2); } .gr-m .havola { min-height: 44px; }
+.tur-nom { font-size: 17px; font-weight: 600; padding: var(--s4) var(--s4) var(--s2); } .k-izoh { color: var(--c-muted); max-width: 520px; }
+@media (min-width: 900px) { .turlar { grid-template-columns: repeat(3, minmax(0, 260px)); } .turlar button { grid-template-columns: auto 1fr auto; min-height: 56px; padding: 0 var(--s4); } .turlar span { grid-column: auto; grid-row: auto; font-size: 15px; } .turlar button:hover { border-color: var(--c-border); } .kanal-jd td:first-child { max-width: 560px; } }
